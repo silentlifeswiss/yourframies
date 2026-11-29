@@ -1,7 +1,8 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Sparkles } from 'lucide-react'
+import { ArrowRight, Sparkles, UserPlus, LogIn } from 'lucide-react'
 import { useSiteContent } from '../../context/SiteContentContext'
+import { useAuth } from '../../context/AuthContext'
 
 interface HeroBannerProps {
   title?: string
@@ -21,6 +22,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   badgeText,
 }) => {
   const { homepageSections } = useSiteContent()
+  const { isAuthenticated } = useAuth()
   const heroConfig = homepageSections.find((s) => s.type === 'hero')
 
   const finalTitle = title || heroConfig?.title || 'A4 Wall Art & Custom Photo Frames.'
@@ -82,6 +84,37 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             Frame Your Photo
           </Link>
         </div>
+
+        {/* Member Access Section for Non-Logged-in Customers with Green Action Buttons */}
+        {!isAuthenticated && (
+          <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-neutral-950/80 backdrop-blur-xl border border-emerald-500/40 shadow-[0_8px_30px_rgba(16,185,129,0.18)] max-w-xl w-full">
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                Member Access
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-neutral-200 mb-3.5 leading-relaxed font-light">
+              Please sign up or log in to customize frames, save your favorites, and track your orders.
+            </p>
+            <div className="flex items-center gap-3">
+              <Link
+                to="/register"
+                className="flex-1 sm:flex-initial px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-neutral-950 font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-[0_4px_16px_rgba(16,185,129,0.4)] active:scale-95 transition-all flex items-center justify-center gap-1.5"
+              >
+                <UserPlus className="w-4 h-4 stroke-[2.5]" />
+                <span>Sign Up</span>
+              </Link>
+              <Link
+                to="/login"
+                className="flex-1 sm:flex-initial px-5 py-2.5 bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white font-bold text-xs uppercase tracking-wider rounded-xl border border-emerald-400/40 shadow-[0_4px_16px_rgba(16,185,129,0.25)] transition-all flex items-center justify-center gap-1.5"
+              >
+                <LogIn className="w-4 h-4 stroke-[2.5]" />
+                <span>Log In</span>
+              </Link>
+            </div>
+          </div>
+        )}
 
         {/* Mobile-Friendly Highlights */}
         <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-2.5 sm:gap-4 text-xs font-medium">
