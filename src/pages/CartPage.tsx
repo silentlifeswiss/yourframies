@@ -143,15 +143,15 @@ export const CartPage: React.FC = () => {
               {/* Coupon Engine */}
               <div>
                 {appliedCoupon ? (
-                  <div className="flex items-center justify-between p-3 bg-emerald-50 border border-emerald-200 rounded-md text-xs text-emerald-800">
+                  <div className="flex items-center justify-between p-3 bg-emerald-950/60 border border-emerald-500/40 rounded-xl text-xs text-emerald-300">
                     <div className="flex items-center gap-2">
-                      <Tag className="w-4 h-4 text-emerald-600" />
+                      <Tag className="w-4 h-4 text-emerald-400" />
                       <span>Code <strong>{appliedCoupon.code}</strong> applied</span>
                     </div>
                     <button
                       type="button"
                       onClick={removeCoupon}
-                      className="text-emerald-700 hover:text-emerald-900 font-semibold underline"
+                      className="text-emerald-400 hover:text-emerald-200 font-semibold underline text-xs"
                     >
                       Remove
                     </button>
@@ -162,40 +162,40 @@ export const CartPage: React.FC = () => {
                       type="text"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
-                      placeholder="Coupon Code"
-                      className="flex-1 px-3 py-2 border border-neutral-300 rounded text-xs uppercase focus:outline-none focus:ring-1 focus:ring-black"
+                      placeholder="Coupon Code (e.g. WELCOME10)"
+                      className="flex-1 px-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-xs text-white placeholder:text-neutral-500 uppercase tracking-wider focus:outline-none focus:border-white"
                     />
                     <button
                       type="submit"
-                      className="px-4 py-2 bg-neutral-900 text-white text-xs font-semibold uppercase tracking-wider rounded hover:bg-neutral-800"
+                      className="px-4 py-2.5 bg-white text-neutral-950 text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-neutral-200 transition"
                     >
                       Apply
                     </button>
                   </form>
                 )}
-                {couponError && <p className="mt-1 text-xs text-red-600">{couponError}</p>}
+                {couponError && <p className="mt-1 text-xs text-red-400">{couponError}</p>}
               </div>
 
               {/* Breakdown */}
-              <div className="space-y-2 text-xs text-neutral-600 pt-4 border-t border-neutral-200">
+              <div className="space-y-2 text-xs text-neutral-300 pt-4 border-t border-white/10">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="font-semibold text-neutral-900">{formatINR(subtotalINR)}</span>
+                  <span className="font-semibold text-white">{formatINR(subtotalINR)}</span>
                 </div>
                 {discountINR > 0 && (
-                  <div className="flex justify-between text-emerald-600 font-semibold">
+                  <div className="flex justify-between text-emerald-400 font-semibold">
                     <span>Discount</span>
                     <span>-{formatINR(discountINR)}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span>Express Shipping</span>
-                  <span className="font-semibold text-neutral-900">
-                    {shippingFeeINR === 0 ? <strong className="text-emerald-600">FREE</strong> : formatINR(shippingFeeINR)}
+                  <span>Shipping</span>
+                  <span className="font-semibold text-white">
+                    {shippingFeeINR === 0 ? <strong className="text-emerald-400">FREE</strong> : formatINR(shippingFeeINR)}
                   </span>
                 </div>
-                <div className="flex justify-between text-base font-bold text-neutral-900 pt-4 border-t border-neutral-200">
-                  <span>Estimated Total</span>
+                <div className="flex justify-between text-base font-bold text-white pt-4 border-t border-white/10">
+                  <span>Total Payable</span>
                   <span>{formatINR(totalINR)}</span>
                 </div>
               </div>
@@ -203,14 +203,14 @@ export const CartPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/checkout')}
-                className="w-full py-4 bg-neutral-950 hover:bg-neutral-800 text-white text-xs uppercase tracking-widest font-semibold rounded-sm shadow-md transition-all flex items-center justify-center gap-2"
+                className="w-full py-4 bg-white hover:bg-neutral-200 text-neutral-950 text-xs uppercase tracking-widest font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
               >
                 <span>Proceed To Checkout</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
               <div className="flex items-center justify-center gap-2 text-[10px] text-neutral-400">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                 <span>256-Bit SSL Encryption • Transit Damage Guarantee</span>
               </div>
             </div>

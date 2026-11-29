@@ -15,6 +15,7 @@ import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
 import { CartDrawer } from './components/cart/CartDrawer'
 import { MobileBottomNav } from './components/layout/MobileBottomNav'
+import { WhatsAppButton } from './components/common/WhatsAppButton'
 import { ScrollToTop } from './components/common/ScrollToTop'
 
 // Primary Home Route (eager for instant First Contentful Paint)
@@ -110,6 +111,7 @@ const AppContent: React.FC = () => {
         </Suspense>
       </main>
 
+      <WhatsAppButton />
       <MobileBottomNav />
       <Footer />
       </div>

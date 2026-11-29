@@ -12,6 +12,7 @@ import {
   ShoppingBag,
   ChevronDown,
   ChevronUp,
+  Tag,
 } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useOrders } from '../context/OrderContext'
@@ -38,9 +39,21 @@ function loadRazorpayScript(): Promise<boolean> {
 
 export const CheckoutPage: React.FC = () => {
   const navigate = useNavigate()
-  const { items, subtotalINR, discountINR, shippingFeeINR, clearCart } = useCart()
+  const { items, subtotalINR, discountINR, shippingFeeINR, clearCart, appliedCoupon, applyCoupon, removeCoupon } = useCart()
   const { createOrder } = useOrders()
   const { user, addresses } = useAuth()
+
+  // Coupon State
+  const [couponInput, setCouponInput] = useState('')
+  const [couponMsg, setCouponMsg] = useState<{ text: string; isError: boolean } | null>(null)
+
+  const handleApplyCoupon = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!couponInput.trim()) return
+    const res = applyCoupon(couponInput.trim())
+    setCouponMsg({ text: res.message, isError: !res.success })
+    if (res.success) setCouponInput('')
+  }
 
   // Form Fields
   const [fullName, setFullName] = useState(user?.name || '')
@@ -375,6 +388,49 @@ export const CheckoutPage: React.FC = () => {
                 ))}
               </div>
 
+              {/* Mobile Coupon Input */}
+              <div className="pt-3 border-t border-white/10">
+                {appliedCoupon ? (
+                  <div className="flex items-center justify-between p-2 bg-emerald-950/60 border border-emerald-500/40 rounded-lg text-xs text-emerald-300">
+                    <div className="flex items-center gap-1.5">
+                      <Tag className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>Code <strong>{appliedCoupon.code}</strong> applied</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={removeCoupon}
+                      className="text-emerald-400 hover:text-emerald-200 text-[11px] underline font-semibold"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-1">
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value)}
+                        placeholder="Promo Code (e.g. WELCOME10)"
+                        className="flex-1 px-2.5 py-1.5 bg-black/40 border border-white/20 rounded-lg text-xs text-white placeholder:text-neutral-500 uppercase tracking-wider outline-none focus:border-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleApplyCoupon}
+                        className="px-3 py-1.5 bg-white text-neutral-950 text-xs font-bold uppercase rounded-lg hover:bg-neutral-200 transition"
+                      >
+                        Apply
+                      </button>
+                    </div>
+                    {couponMsg && (
+                      <p className={`text-[10px] ${couponMsg.isError ? 'text-red-400' : 'text-emerald-400'}`}>
+                        {couponMsg.text}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+
               <div className="pt-3 border-t border-white/10 space-y-1.5 text-neutral-300 text-[11px]">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
@@ -643,25 +699,25 @@ export const CheckoutPage: React.FC = () => {
 
           {/* Right Column: Order Review & Submit */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="bg-white p-6 sm:p-8 rounded-xl border border-neutral-200 space-y-5">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-neutral-900">
+            <div className="bg-white/5 backdrop-blur-md p-6 sm:p-8 rounded-2xl border border-white/10 text-white shadow-xl space-y-5">
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
                 Order Items ({items.length})
               </h3>
 
-              <div className="max-h-60 overflow-y-auto divide-y divide-neutral-100 pr-1">
+              <div className="max-h-60 overflow-y-auto divide-y divide-white/10 pr-1">
                 {items.map((i) => (
                   <div key={i.id} className="py-3 flex items-center gap-3">
                     <img
                       src={i.customization.photoUrl || i.product.images[0]}
                       alt=""
-                      className="w-12 h-14 object-cover rounded border border-neutral-200 shrink-0"
+                      className="w-12 h-14 object-cover rounded border border-white/20 shrink-0"
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-neutral-900 truncate">{i.product.title}</p>
-                      <p className="text-[10px] text-neutral-500">
+                      <p className="text-xs font-semibold text-white truncate">{i.product.title}</p>
+                      <p className="text-[10px] text-neutral-400">
                         {i.customization.frameSize === 'A4' ? 'A4' : `${i.customization.frameSize}"`} • {i.customization.moulding} (x{i.quantity})
                       </p>
-                      <p className="text-xs font-bold text-neutral-900 mt-0.5">
+                      <p className="text-xs font-bold text-white mt-0.5">
                         {formatINR(i.priceINR * i.quantity)}
                       </p>
                     </div>
@@ -669,38 +725,81 @@ export const CheckoutPage: React.FC = () => {
                 ))}
               </div>
 
+              {/* Promo Code Engine */}
+              <div className="pt-3 border-t border-white/10">
+                {appliedCoupon ? (
+                  <div className="flex items-center justify-between p-2.5 bg-emerald-950/60 border border-emerald-500/40 rounded-xl text-xs text-emerald-300">
+                    <div className="flex items-center gap-2">
+                      <Tag className="w-4 h-4 text-emerald-400" />
+                      <span>Code <strong>{appliedCoupon.code}</strong> applied</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={removeCoupon}
+                      className="text-emerald-400 hover:text-emerald-200 text-xs underline font-semibold"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-1">
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value)}
+                        placeholder="Discount Code (WELCOME10)"
+                        className="flex-1 px-3 py-2 bg-black/40 border border-white/20 rounded-xl text-xs text-white placeholder:text-neutral-500 uppercase tracking-wider outline-none focus:border-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleApplyCoupon}
+                        className="px-4 py-2 bg-white text-neutral-950 text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-neutral-200 transition"
+                      >
+                        Apply
+                      </button>
+                    </div>
+                    {couponMsg && (
+                      <p className={`text-[11px] ${couponMsg.isError ? 'text-red-400' : 'text-emerald-400'}`}>
+                        {couponMsg.text}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+
               {/* Price Breakdown */}
-              <div className="space-y-2 text-xs text-neutral-600 pt-4 border-t border-neutral-200">
+              <div className="space-y-2 text-xs text-neutral-300 pt-4 border-t border-white/10">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="font-semibold text-neutral-900">{formatINR(subtotalINR)}</span>
+                  <span className="font-semibold text-white">{formatINR(subtotalINR)}</span>
                 </div>
                 {discountINR > 0 && (
-                  <div className="flex justify-between text-emerald-600 font-semibold">
+                  <div className="flex justify-between text-emerald-400 font-semibold">
                     <span>Discount</span>
                     <span>-{formatINR(discountINR)}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
                   <span>Express Shipping</span>
-                  <span className="font-semibold text-neutral-900">
-                    {shippingFeeINR === 0 ? <strong className="text-emerald-600">FREE</strong> : formatINR(shippingFeeINR)}
+                  <span className="font-semibold text-white">
+                    {shippingFeeINR === 0 ? <strong className="text-emerald-400">FREE</strong> : formatINR(shippingFeeINR)}
                   </span>
                 </div>
                 {paymentMethod === 'COD' && (
-                  <div className="flex justify-between text-amber-700 font-medium">
+                  <div className="flex justify-between text-amber-400 font-medium">
                     <span>COD Verification Fee</span>
                     <span>+{formatINR(codCharge)}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-base font-bold text-neutral-900 pt-4 border-t border-neutral-200">
+                <div className="flex justify-between text-base font-bold text-white pt-4 border-t border-white/10">
                   <span>Total Amount</span>
                   <span>{formatINR(totalPayable)}</span>
                 </div>
               </div>
 
               {errorMsg && (
-                <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded">
+                <div className="p-3 bg-red-500/10 border border-red-500/30 text-red-300 text-xs rounded-xl">
                   {errorMsg}
                 </div>
               )}
@@ -708,7 +807,7 @@ export const CheckoutPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isProcessing}
-                className="w-full py-4 bg-neutral-950 hover:bg-neutral-800 text-white text-xs uppercase tracking-widest font-semibold rounded-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full py-4 bg-white hover:bg-neutral-200 text-neutral-950 text-xs uppercase tracking-widest font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isProcessing ? (
                   <span>Processing Order...</span>

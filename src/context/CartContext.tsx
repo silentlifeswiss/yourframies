@@ -15,19 +15,31 @@ export const AVAILABLE_COUPONS: Coupon[] = [
   {
     code: 'WELCOME10',
     discountPercent: 10,
-    minOrderINR: 999,
-    description: '10% off on your first order above ₹999',
+    minOrderINR: 0,
+    description: '10% off on your order (No minimum order required)',
+  },
+  {
+    code: 'FIRST10',
+    discountPercent: 10,
+    minOrderINR: 0,
+    description: '10% off on your first order',
   },
   {
     code: 'FRAMIES100',
     discountAmountINR: 100,
-    minOrderINR: 1499,
-    description: 'Flat ₹100 off on orders above ₹1,499',
+    minOrderINR: 499,
+    description: 'Flat ₹100 off on orders above ₹499',
+  },
+  {
+    code: 'FRAMIES50',
+    discountAmountINR: 50,
+    minOrderINR: 0,
+    description: 'Flat ₹50 off on any order',
   },
   {
     code: 'FREESHIP',
     discountAmountINR: 99,
-    minOrderINR: 499,
+    minOrderINR: 0,
     description: 'Free express shipping on all orders',
   },
 ]

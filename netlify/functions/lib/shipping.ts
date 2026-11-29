@@ -99,8 +99,8 @@ export class ShippingManager {
   constructor() {
     this.delhiveryToken = process.env.DELHIVERY_API_TOKEN || 'a83902984b7d61ecb111ccc79229c7a1e1f3e472'
     this.delhiveryMode = process.env.DELHIVERY_MODE || 'production'
-    this.shadowfaxToken = process.env.SHADOWFAX_API_TOKEN || '7da41fe09a2b98c2d00e5961b95912c1d29a12f6'
-    this.shadowfaxMode = (process.env.SHADOWFAX_MODE as any) === 'production' ? 'production' : 'staging'
+    this.shadowfaxToken = process.env.SHADOWFAX_API_TOKEN || 'a03cc4196a63359852a981b47fcf4b8b67eb03d2'
+    this.shadowfaxMode = (process.env.SHADOWFAX_MODE as any) === 'staging' ? 'staging' : 'production'
     this.shadowfaxBaseUrl =
       this.shadowfaxMode === 'production'
         ? 'https://api.shadowfax.in'
@@ -355,19 +355,19 @@ export class ShippingManager {
           },
           pickup_details: {
             pickup_type: 'seller',
-            name: process.env.SHADOWFAX_PICKUP_NAME || 'TechStore Pvt Ltd',
+            name: process.env.SHADOWFAX_PICKUP_NAME || 'Your Framies Atelier',
             contact: process.env.SHADOWFAX_PICKUP_CONTACT || '9876543211',
-            address_line_1: process.env.SHADOWFAX_PICKUP_ADDRESS || 'Connaught Place',
-            city: process.env.SHADOWFAX_PICKUP_CITY || 'NEW DELHI',
-            pincode: parseInt(process.env.SHADOWFAX_PICKUP_PINCODE || '110001', 10),
+            address_line_1: process.env.SHADOWFAX_PICKUP_ADDRESS || 'Main Market, Bageshwar',
+            city: process.env.SHADOWFAX_PICKUP_CITY || 'Bageshwar',
+            pincode: parseInt(process.env.SHADOWFAX_PICKUP_PINCODE || '263642', 10),
           },
           return_details: {
             return_type: 'seller',
-            name: process.env.SHADOWFAX_PICKUP_NAME || 'TechStore Pvt Ltd',
+            name: process.env.SHADOWFAX_PICKUP_NAME || 'Your Framies Atelier',
             contact: process.env.SHADOWFAX_PICKUP_CONTACT || '9876543211',
-            address_line_1: process.env.SHADOWFAX_PICKUP_ADDRESS || 'Connaught Place',
-            city: process.env.SHADOWFAX_PICKUP_CITY || 'NEW DELHI',
-            pincode: parseInt(process.env.SHADOWFAX_RETURN_PINCODE || process.env.SHADOWFAX_PICKUP_PINCODE || '110001', 10),
+            address_line_1: process.env.SHADOWFAX_PICKUP_ADDRESS || 'Main Market, Bageshwar',
+            city: process.env.SHADOWFAX_PICKUP_CITY || 'Bageshwar',
+            pincode: parseInt(process.env.SHADOWFAX_RETURN_PINCODE || process.env.SHADOWFAX_PICKUP_PINCODE || '263642', 10),
           },
           product_details:
             order.items && order.items.length > 0
@@ -451,7 +451,7 @@ export class ShippingManager {
             ],
             pickup_location: {
               name: 'Your Framies Atelier',
-              pin: '560103', // Bangalore hub
+              pin: '263642', // Bageshwar, Uttarakhand
             },
           }),
         }
