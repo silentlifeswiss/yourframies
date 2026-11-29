@@ -17,34 +17,39 @@ export const AnnouncementBar: React.FC = () => {
     return null
   }
 
-  // 5 staggered copies continuously gliding across with non-linear physics:
-  // rapid sweep near edges, slow & legible cruise approaching the center
-  const copies = [0, 1, 2, 3, 4]
-  const totalDuration = 7.5
-  const step = totalDuration / copies.length
+  // 10 items in twin continuous tracks: guaranteed zero overlap with flex layout
+  const copies = Array.from({ length: 10 })
 
   return (
     <div
-      className="relative h-7 sm:h-8 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-300 text-neutral-950 text-[11px] sm:text-xs font-bold overflow-hidden tracking-wide shadow-sm transition-all border-b border-amber-500/30 select-none"
+      className="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-300 text-neutral-950 text-[11px] sm:text-xs font-bold py-1.5 overflow-hidden tracking-wide shadow-sm transition-all border-b border-amber-500/30 select-none"
       style={{
-        maskImage: 'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
-        WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
+        maskImage: 'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)',
+        WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)',
       }}
     >
-      {copies.map((i) => (
-        <div
-          key={`ticker-${i}`}
-          className="ticker-item-motion"
-          style={{
-            animationDelay: `-${(i * step).toFixed(2)}s`,
-          }}
-        >
-          <span className="inline-flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 animate-pulse" />
-            <span>{displayText}</span>
-          </span>
+      <div className="animate-marquee-smooth flex items-center">
+        {/* Track 1 */}
+        <div className="flex items-center shrink-0">
+          {copies.map((_, i) => (
+            <span key={`t1-${i}`} className="inline-flex items-center gap-2 mx-6 shrink-0 whitespace-nowrap">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 animate-pulse" />
+              <span>{displayText}</span>
+              <span className="text-amber-800/50 font-black ml-4">•</span>
+            </span>
+          ))}
         </div>
-      ))}
+        {/* Track 2 (seamless continuation) */}
+        <div className="flex items-center shrink-0" aria-hidden="true">
+          {copies.map((_, i) => (
+            <span key={`t2-${i}`} className="inline-flex items-center gap-2 mx-6 shrink-0 whitespace-nowrap">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 animate-pulse" />
+              <span>{displayText}</span>
+              <span className="text-amber-800/50 font-black ml-4">•</span>
+            </span>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
