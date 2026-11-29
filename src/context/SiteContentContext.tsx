@@ -47,7 +47,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   brandName: 'Your Framies',
   tagline: 'A4 Wall Art & Photo Frames',
   logoText: 'Your Framies',
-  announcementText: 'Free Shipping Above ₹999',
+  announcementText:
+    'Free Shipping Above ₹999 • Use Code WELCOME10 for 10% Off • Fast Pan-India Delivery',
   announcementActive: true,
   contactEmail: 'silentlifeswiss@gmail.com',
   contactPhone: '+91 79009 43025',
@@ -174,9 +175,7 @@ function normalizeSettings(raw: Partial<SiteSettings>): SiteSettings {
     !raw.announcementText ||
     raw.announcementText.includes('Museum-Quality Frames') ||
     raw.announcementText.includes('A4 Frames') ||
-    raw.announcementText.includes('Deep Black & Minimalist White') ||
-    raw.announcementText.includes('WELCOME10') ||
-    raw.announcementText.includes('Pan-India')
+    raw.announcementText.includes('Deep Black & Minimalist White')
   ) {
     merged.announcementText = DEFAULT_SITE_SETTINGS.announcementText
   }

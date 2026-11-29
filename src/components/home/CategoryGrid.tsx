@@ -29,9 +29,8 @@ export const CategoryGrid: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 sm:mb-10">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Starting at ₹225</span>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
+              Curated Collections
             </span>
             <h2 className="font-serif text-2xl sm:text-4xl text-white mt-1">
               Shop by Category
@@ -67,14 +66,9 @@ export const CategoryGrid: React.FC = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
 
                 <div className="relative z-10 text-white">
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-[10px] uppercase tracking-wider text-neutral-300 font-medium">
-                      {count} {count === 1 ? 'Design' : 'Designs'}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 font-bold text-xs font-mono shadow-[0_2px_8px_rgba(251,191,36,0.4)]">
-                      ₹225
-                    </span>
-                  </div>
+                  <span className="text-[10px] uppercase tracking-wider text-neutral-200 font-medium">
+                    {count} {count === 1 ? 'Design' : 'Designs'}
+                  </span>
                   <h3 className="font-serif text-base sm:text-2xl font-normal text-white mt-0.5 sm:mt-1 group-hover:translate-x-1 transition-transform leading-snug">
                     {cat.name}
                   </h3>
