@@ -17,13 +17,32 @@ export const AnnouncementBar: React.FC = () => {
     return null
   }
 
+  // 10 items duplicated into two seamless tracks for infinite moving marquee
+  const copies = Array.from({ length: 10 })
+
   return (
-    <div className="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-300 text-neutral-950 text-[11px] sm:text-xs font-bold py-1.5 px-3 text-center tracking-wide shadow-sm transition-all border-b border-amber-500/30">
-      <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 flex-wrap">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-          <span>{displayText}</span>
-        </span>
+    <div className="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-300 text-neutral-950 text-[11px] sm:text-xs font-bold py-1.5 overflow-hidden tracking-wide shadow-sm transition-all border-b border-amber-500/30 select-none">
+      <div className="animate-marquee flex items-center">
+        {/* Track 1 */}
+        <div className="flex items-center shrink-0">
+          {copies.map((_, i) => (
+            <span key={`t1-${i}`} className="inline-flex items-center gap-2 mx-5 shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 animate-pulse" />
+              <span>{displayText}</span>
+              <span className="text-amber-800/50 font-black ml-3">•</span>
+            </span>
+          ))}
+        </div>
+        {/* Track 2 (seamless continuation) */}
+        <div className="flex items-center shrink-0" aria-hidden="true">
+          {copies.map((_, i) => (
+            <span key={`t2-${i}`} className="inline-flex items-center gap-2 mx-5 shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 animate-pulse" />
+              <span>{displayText}</span>
+              <span className="text-amber-800/50 font-black ml-3">•</span>
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   )

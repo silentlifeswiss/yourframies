@@ -7,7 +7,7 @@ describe('Your Framies E-Commerce App', () => {
     render(<App />)
     const brandTitles = screen.getAllByText(/Your Framies/i)
     expect(brandTitles.length).toBeGreaterThan(0)
-    expect(screen.getByText(/Free Shipping Above ₹999/i)).toBeInTheDocument()
+    expect(screen.getAllByText(/Free Shipping Above ₹999/i).length).toBeGreaterThan(0)
   })
 
   it('renders primary navigation links', () => {
