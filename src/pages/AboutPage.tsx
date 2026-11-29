@@ -48,7 +48,7 @@ export const AboutPage: React.FC = () => {
           <div className="p-6 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10">
             <ShieldCheck className="w-7 h-7 text-emerald-400 mx-auto mb-2.5" />
             <h4 className="font-bold text-xs uppercase tracking-wider text-white">Transit Protection</h4>
-            <p className="text-xs text-neutral-400 mt-1">Multi-layer wrapping with 48-hr damage replacement.</p>
+            <p className="text-xs text-neutral-400 mt-1">Multi-layer shock-absorbent protective packaging.</p>
           </div>
           <div className="p-6 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10">
             <Sparkles className="w-7 h-7 text-amber-300 mx-auto mb-2.5" />

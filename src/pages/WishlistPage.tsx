@@ -20,7 +20,7 @@ export const WishlistPage: React.FC = () => {
         </p>
         <Link
           to="/shop"
-          className="mt-6 px-8 py-3 bg-white text-neutral-900 rounded-full text-xs uppercase tracking-widest font-semibold hover:bg-neutral-200 transition-colors"
+          className="mt-6 px-8 py-3 bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 rounded-full text-xs uppercase tracking-widest font-bold hover:brightness-105 transition-colors shadow-md"
         >
           Explore Catalog
         </Link>
@@ -33,7 +33,7 @@ export const WishlistPage: React.FC = () => {
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center mb-6 sm:mb-8">
           <div>
-            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-neutral-400">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-amber-400">
               Saved Pieces
             </span>
             <h1 className="font-serif text-2xl sm:text-4xl text-white mt-1">

@@ -73,18 +73,6 @@ export const Navbar: React.FC = () => {
               </button>
 
               <nav className="hidden lg:flex items-center space-x-7 text-xs tracking-widest uppercase font-semibold text-neutral-300">
-                <Link to="/shop" className="hover:text-white transition-colors">
-                  Shop All
-                </Link>
-                {categoriesList.slice(0, 3).map((cat) => (
-                  <Link
-                    key={cat.id}
-                    to={`/shop?category=${cat.slug}`}
-                    className="hover:text-white transition-colors whitespace-nowrap"
-                  >
-                    {cat.name}
-                  </Link>
-                ))}
                 <Link
                   to="/customize"
                   className="text-white border-b-2 border-white pb-0.5 hover:text-neutral-300 transition-colors whitespace-nowrap"
@@ -260,23 +248,6 @@ export const Navbar: React.FC = () => {
               </div>
 
               <div className="py-6 space-y-5 text-sm uppercase tracking-wider font-semibold text-neutral-300">
-                <Link
-                  to="/shop"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block hover:text-white transition-colors"
-                >
-                  All Collections
-                </Link>
-                {categoriesList.map((cat) => (
-                  <Link
-                    key={cat.id}
-                    to={`/shop?category=${cat.slug}`}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block hover:text-white transition-colors text-neutral-400"
-                  >
-                    {cat.name}
-                  </Link>
-                ))}
                 <Link
                   to="/customize"
                   onClick={() => setMobileMenuOpen(false)}

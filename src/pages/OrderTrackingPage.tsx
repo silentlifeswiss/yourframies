@@ -57,7 +57,7 @@ export const OrderTrackingPage: React.FC = () => {
       setAdditionalOrders([])
       setError(
         res.message ||
-          `No order found matching "${clean}". Please verify your order number (e.g. YF-2026-XXXX) or registered 10-digit mobile number.`
+        `No order found matching "${clean}". Please verify your order number (e.g. YF-2026-XXXX) or registered 10-digit mobile number.`
       )
     } catch {
       const localMatch = getOrderById(clean)
@@ -146,9 +146,9 @@ export const OrderTrackingPage: React.FC = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="px-6 py-3 bg-white text-neutral-950 rounded text-xs uppercase tracking-widest font-semibold hover:bg-neutral-200 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.98]"
+              className="px-6 py-3 bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 rounded text-xs uppercase tracking-widest font-bold hover:brightness-105 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.98] shadow-sm"
             >
-              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4 stroke-[2.5]" />}
               <span>{isLoading ? 'Searching...' : 'Track'}</span>
             </button>
           </form>
@@ -163,11 +163,10 @@ export const OrderTrackingPage: React.FC = () => {
                   key={ord.id}
                   type="button"
                   onClick={() => setSearchedOrder(ord)}
-                  className={`px-2.5 py-1 text-xs rounded-full border transition-all ${
-                    searchedOrder?.orderNumber === ord.orderNumber
-                      ? 'bg-neutral-900 text-white border-neutral-900'
-                      : 'bg-white text-neutral-700 border-neutral-200 hover:border-black'
-                  }`}
+                  className={`px-2.5 py-1 text-xs rounded-full border transition-all ${searchedOrder?.orderNumber === ord.orderNumber
+                    ? 'bg-neutral-900 text-white border-neutral-900'
+                    : 'bg-white text-neutral-700 border-neutral-200 hover:border-black'
+                    }`}
                 >
                   {ord.orderNumber}
                 </button>
@@ -253,8 +252,8 @@ export const OrderTrackingPage: React.FC = () => {
                     <div
                       className={`absolute -left-6 sm:-left-8 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
                         step.done
-                          ? 'bg-neutral-900 text-white ring-4 ring-white'
-                          : 'bg-neutral-200 text-neutral-400 ring-4 ring-white'
+                          ? 'bg-emerald-500 text-white ring-4 ring-emerald-500/25 shadow-sm'
+                          : 'bg-neutral-800 text-neutral-500 ring-4 ring-neutral-800'
                       }`}
                     >
                       {step.done ? <CheckCircle2 className="w-3.5 h-3.5" /> : idx + 1}
@@ -263,7 +262,7 @@ export const OrderTrackingPage: React.FC = () => {
                     <div>
                       <h4
                         className={`text-xs font-bold uppercase tracking-wider ${
-                          step.done ? 'text-neutral-900' : 'text-neutral-400'
+                          step.done ? 'text-emerald-300' : 'text-neutral-400'
                         }`}
                       >
                         {step.label}

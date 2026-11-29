@@ -57,19 +57,7 @@ export const MobileBottomNav: React.FC = () => {
             <span className="text-[10px] tracking-wider uppercase mt-1">Home</span>
           </Link>
 
-          {/* 2. Shop Catalog */}
-          <Link
-            to="/shop"
-            onClick={handleNavClick}
-            className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors active:scale-95 ${
-              isActive('/shop') ? 'text-white font-semibold' : 'text-neutral-400 hover:text-neutral-200'
-            }`}
-          >
-            <Compass className={`w-5 h-5 ${isActive('/shop') ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />
-            <span className="text-[10px] tracking-wider uppercase mt-1">Catalog</span>
-          </Link>
-
-          {/* 3. Custom Studio (Center Featured) */}
+          {/* 2. Custom Studio (Center Featured) */}
           <Link
             to="/customize"
             onClick={handleNavClick}

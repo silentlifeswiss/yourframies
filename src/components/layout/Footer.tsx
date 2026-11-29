@@ -52,14 +52,14 @@ export const Footer: React.FC = () => {
 
           <div className="flex flex-col md:flex-row items-center gap-4">
             <div className="w-12 h-12 rounded-full bg-neutral-900 flex items-center justify-center text-neutral-200">
-              <RefreshCw className="w-6 h-6" />
+              <Mail className="w-6 h-6" />
             </div>
             <div>
               <h4 className="text-sm font-semibold text-neutral-200 uppercase tracking-wider">
-                Transit Damage Replacement
+                Direct Atelier Support
               </h4>
               <p className="mt-1 text-neutral-400">
-                Damaged on arrival? Send us a photo within 48 hours for a free replacement.
+                Need assistance with your framing order? Connect directly via WhatsApp or email.
               </p>
             </div>
           </div>
@@ -165,7 +165,7 @@ export const Footer: React.FC = () => {
             </li>
             <li>
               <Link to="/policy/returns" className="hover:text-white transition-colors">
-                Return & Refund Policy
+                Cancellation Policy
               </Link>
             </li>
             <li>

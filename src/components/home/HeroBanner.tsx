@@ -83,19 +83,15 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </Link>
         </div>
 
-        {/* Mobile-Friendly Trust Highlights */}
+        {/* Mobile-Friendly Highlights */}
         <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-2.5 sm:gap-4 text-xs font-medium">
           <div className="flex items-center gap-1.5 bg-neutral-900/90 px-3 py-1.5 rounded-full border border-emerald-500/40 text-emerald-300 shadow-sm">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Fast Pan-India Delivery</span>
+            <span>Fast Pan-India Delivery via Shadowfax</span>
           </div>
           <div className="flex items-center gap-1.5 bg-neutral-900/90 px-3 py-1.5 rounded-full border border-amber-400/40 text-amber-300 shadow-sm">
-            <span className="text-amber-300 font-bold">★ 4.9</span>
-            <span>Top Rated Finish</span>
-          </div>
-          <div className="flex items-center gap-1.5 bg-neutral-900/90 px-3 py-1.5 rounded-full border border-emerald-500/40 text-emerald-300 shadow-sm">
-            <span className="text-emerald-400 font-bold">✓</span>
-            <span>Damage Replacement Guarantee</span>
+            <span className="text-amber-300 font-bold">✓</span>
+            <span>100% Solid Pine Wood Frame</span>
           </div>
         </div>
       </div>

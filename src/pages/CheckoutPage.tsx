@@ -417,7 +417,7 @@ export const CheckoutPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={handleApplyCoupon}
-                        className="px-3 py-1.5 bg-white text-neutral-950 text-xs font-bold uppercase rounded-lg hover:bg-neutral-200 transition"
+                        className="px-3 py-1.5 bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 text-xs font-bold uppercase rounded-lg hover:brightness-105 transition shadow-sm"
                       >
                         Apply
                       </button>
@@ -659,7 +659,7 @@ export const CheckoutPage: React.FC = () => {
                     <p className="text-xs font-bold text-neutral-900">
                       Razorpay Online (UPI, Cards, NetBanking, Cred, Wallets)
                     </p>
-                    <span className="text-[10px] uppercase font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
+                    <span className="text-[10px] uppercase font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded">
                       Fast & Recommended
                     </span>
                   </div>
@@ -754,7 +754,7 @@ export const CheckoutPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={handleApplyCoupon}
-                        className="px-4 py-2 bg-white text-neutral-950 text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-neutral-200 transition"
+                        className="px-4 py-2 bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 text-xs font-bold uppercase tracking-wider rounded-xl hover:brightness-105 transition shadow-sm"
                       >
                         Apply
                       </button>
@@ -792,9 +792,9 @@ export const CheckoutPage: React.FC = () => {
                     <span>+{formatINR(codCharge)}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-base font-bold text-white pt-4 border-t border-white/10">
+                <div className="flex justify-between text-base font-bold text-white pt-4 border-t border-white/10 items-baseline">
                   <span>Total Amount</span>
-                  <span>{formatINR(totalPayable)}</span>
+                  <span className="text-amber-300 font-mono text-lg font-bold">{formatINR(totalPayable)}</span>
                 </div>
               </div>
 
@@ -807,13 +807,13 @@ export const CheckoutPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isProcessing}
-                className="w-full py-4 bg-white hover:bg-neutral-200 text-neutral-950 text-xs uppercase tracking-widest font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full py-4 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-300 hover:brightness-105 text-neutral-950 text-xs uppercase tracking-widest font-bold rounded-xl shadow-[0_4px_20px_rgba(251,191,36,0.35)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.98]"
               >
                 {isProcessing ? (
                   <span>Processing Order...</span>
                 ) : (
                   <>
-                    <Lock className="w-4 h-4" />
+                    <Lock className="w-4 h-4 stroke-[2.5]" />
                     <span>Place Order ({formatINR(totalPayable)})</span>
                   </>
                 )}

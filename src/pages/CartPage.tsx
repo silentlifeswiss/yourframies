@@ -44,7 +44,7 @@ export const CartPage: React.FC = () => {
         </p>
         <Link
           to="/shop"
-          className="mt-6 px-8 py-3 bg-white text-neutral-900 rounded-full text-xs uppercase tracking-widest font-semibold hover:bg-neutral-200 transition-colors"
+          className="mt-6 px-8 py-3 bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 rounded-full text-xs uppercase tracking-widest font-bold hover:brightness-105 transition-colors shadow-md"
         >
           Explore Catalog
         </Link>
@@ -163,11 +163,11 @@ export const CartPage: React.FC = () => {
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
                       placeholder="Coupon Code (e.g. WELCOME10)"
-                      className="flex-1 px-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-xs text-white placeholder:text-neutral-500 uppercase tracking-wider focus:outline-none focus:border-white"
+                      className="flex-1 px-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-xs text-white placeholder:text-neutral-500 uppercase tracking-wider focus:outline-none focus:border-amber-400"
                     />
                     <button
                       type="submit"
-                      className="px-4 py-2.5 bg-white text-neutral-950 text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-neutral-200 transition"
+                      className="px-4 py-2.5 bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 text-xs font-bold uppercase tracking-wider rounded-xl hover:brightness-105 transition shadow-sm"
                     >
                       Apply
                     </button>
@@ -194,24 +194,24 @@ export const CartPage: React.FC = () => {
                     {shippingFeeINR === 0 ? <strong className="text-emerald-400">FREE</strong> : formatINR(shippingFeeINR)}
                   </span>
                 </div>
-                <div className="flex justify-between text-base font-bold text-white pt-4 border-t border-white/10">
+                <div className="flex justify-between text-base font-bold text-white pt-4 border-t border-white/10 items-baseline">
                   <span>Total Payable</span>
-                  <span>{formatINR(totalINR)}</span>
+                  <span className="text-amber-300 font-mono text-lg">{formatINR(totalINR)}</span>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={() => navigate('/checkout')}
-                className="w-full py-4 bg-white hover:bg-neutral-200 text-neutral-950 text-xs uppercase tracking-widest font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+                className="w-full py-4 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-300 hover:brightness-105 text-neutral-950 text-xs uppercase tracking-widest font-bold rounded-xl shadow-[0_4px_20px_rgba(251,191,36,0.35)] transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
               >
                 <span>Proceed To Checkout</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
               </button>
 
               <div className="flex items-center justify-center gap-2 text-[10px] text-neutral-400">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                <span>256-Bit SSL Encryption • Transit Damage Guarantee</span>
+                <span>256-Bit SSL Encryption • Express Doorstep Delivery</span>
               </div>
             </div>
           </div>

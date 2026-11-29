@@ -80,7 +80,7 @@ export const ShopPage: React.FC = () => {
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         {/* Header Title */}
         <div className="border-b border-white/10 pb-4 sm:pb-8 mb-4 sm:mb-8">
-          <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-neutral-400">
+          <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-amber-400">
             Catalog & Artworks
           </span>
           <h1 className="font-serif text-2xl sm:text-5xl text-white mt-1">
@@ -89,8 +89,8 @@ export const ShopPage: React.FC = () => {
               : categoriesList.find((c) => c.slug === activeCategorySlug)?.name || 'Collection'}
           </h1>
           {searchQuery && (
-            <p className="mt-1.5 text-xs text-neutral-500">
-              Showing search results for "<strong className="text-white">{searchQuery}</strong>" (
+            <p className="mt-1.5 text-xs text-neutral-400">
+              Showing search results for "<strong className="text-amber-300">{searchQuery}</strong>" (
               {filteredProducts.length} items)
             </p>
           )}
@@ -101,10 +101,10 @@ export const ShopPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleCategoryChange('all')}
-            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-all ${
+            className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
               activeCategorySlug === 'all'
-                ? 'bg-white text-neutral-900 shadow-xs'
-                : 'bg-white/10 border border-white/20 text-neutral-300 hover:border-white'
+                ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 shadow-md'
+                : 'bg-white/10 border border-white/20 text-neutral-300 hover:border-amber-400/50'
             }`}
           >
             All Collections
@@ -114,10 +114,10 @@ export const ShopPage: React.FC = () => {
               key={cat.id}
               type="button"
               onClick={() => handleCategoryChange(cat.slug)}
-              className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-all ${
+              className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
                 activeCategorySlug === cat.slug
-                  ? 'bg-neutral-900 text-white shadow-xs'
-                  : 'bg-white border border-neutral-300 text-neutral-700 hover:border-black'
+                  ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 shadow-md'
+                  : 'bg-white/10 border border-white/20 text-neutral-300 hover:border-amber-400/50'
               }`}
             >
               {cat.name}
@@ -170,7 +170,7 @@ export const ShopPage: React.FC = () => {
                 setSearchParams({})
                 setSelectedSize('all')
               }}
-              className="mt-5 px-5 py-2.5 rounded-full bg-white text-neutral-900 text-xs uppercase tracking-wider font-semibold"
+              className="mt-5 px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 text-xs uppercase tracking-wider font-bold shadow-md hover:brightness-105 transition-all"
             >
               Reset Filters
             </button>

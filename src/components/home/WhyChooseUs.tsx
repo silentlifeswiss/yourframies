@@ -1,5 +1,5 @@
 import React from 'react'
-import { Shield, Sparkles, Truck, RefreshCcw } from 'lucide-react'
+import { Shield, Sparkles, Truck, Package } from 'lucide-react'
 
 export const WhyChooseUs: React.FC = () => {
   const pillars = [
@@ -22,10 +22,10 @@ export const WhyChooseUs: React.FC = () => {
       desc: 'Dispatched with protective packaging and live order tracking across serviceable Indian PIN codes.',
     },
     {
-      icon: <RefreshCcw className="w-5 h-5 text-amber-300" />,
+      icon: <Package className="w-5 h-5 text-amber-300" />,
       iconBg: 'bg-amber-400/15 border-amber-400/30 text-amber-300',
-      title: 'Damage Replacement Guarantee',
-      desc: 'If a frame arrives damaged in transit, send us a photo within 48 hours and we ship a free replacement.',
+      title: 'Protective Packaging',
+      desc: 'Each A4 frame is wrapped in shock-absorbent multi-layer protection and sealed in sturdy corrugated boxes.',
     },
   ]
 

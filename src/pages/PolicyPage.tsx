@@ -22,15 +22,14 @@ export const PolicyPage: React.FC = () => {
       ],
     },
     returns: {
-      title: 'Return & Refund Policy',
-      subtitle: 'Transit Damage Replacement Guarantee',
-      icon: <RefreshCw className="w-6 h-6 text-emerald-400" />,
+      title: 'Cancellation & Order Policy',
+      subtitle: 'Custom Framing Order Guidelines',
+      icon: <ShieldCheck className="w-6 h-6 text-emerald-400" />,
       content: [
-        'Every frame comes with our transit damage replacement guarantee.',
-        'Because custom and personalised photo frames are printed to order for your uploaded image, returns are not accepted once printing begins unless the product arrives damaged or incorrect.',
-        'Transit Damage Claim: If your frame arrives damaged or with print defects, take clear photos of the package and frame and send them on WhatsApp at +91 79009 43025 or email silentlifeswiss@gmail.com within 48 hours of delivery.',
-        'Once reviewed, we dispatch a free replacement frame with zero extra shipping cost.',
-        'Approved refunds for cancelled prepaid orders prior to printing are processed back to the original payment method within 5 to 7 business days via Razorpay.',
+        'Because all frames and prints are custom handcrafted to order, we do not accept returns or offer replacements once an order has been produced and dispatched.',
+        'Order Cancellations: If you need to cancel an order, please contact our team on WhatsApp (+91 79009 43025) immediately before production begins.',
+        'Prepaid refunds for orders cancelled prior to printing are returned to your original payment method via Razorpay within 5 to 7 business days.',
+        'For any questions regarding your order, reach out to our team at silentlifeswiss@gmail.com.',
       ],
     },
     privacy: {
@@ -89,7 +88,7 @@ export const PolicyPage: React.FC = () => {
           </Link>
           <span>•</span>
           <Link to="/policy/returns" className="hover:text-white transition-colors">
-            Returns &amp; Replacement
+            Cancellations
           </Link>
           <span>•</span>
           <Link to="/policy/privacy" className="hover:text-white transition-colors">

@@ -14,8 +14,8 @@ export const FaqPage: React.FC = () => {
       a: 'Upload a high-resolution photo (JPG, PNG, or WebP) directly from your phone or computer on any customizable product or on the Custom Frame Builder page. You can preview how it looks in Deep Black or Minimalist White right away before ordering.',
     },
     {
-      q: 'What happens if my frame arrives damaged during transit?',
-      a: 'Every frame is packed in protective cushioning and corrugated boxes. If your frame arrives damaged, send a photo on WhatsApp (+91 79009 43025) or email silentlifeswiss@gmail.com within 48 hours of delivery and we will send a free replacement.',
+      q: 'How are the frames packaged for shipping?',
+      a: 'Every frame is packed with corner edge guards, shock-absorbent multi-layer cushioning, and heavy corrugated boxes to ensure safe arrival at your doorstep across India.',
     },
     {
       q: 'Do you offer Cash on Delivery (COD)?',
@@ -38,7 +38,7 @@ export const FaqPage: React.FC = () => {
             Frequently Asked Questions
           </h1>
           <p className="mt-2 text-xs sm:text-sm text-neutral-300 font-light">
-            Everything you need to know about our framing craftsmanship, ordering, shipping, and guarantees.
+            Everything you need to know about our framing craftsmanship, ordering, and delivery.
           </p>
         </div>
 

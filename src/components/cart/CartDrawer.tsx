@@ -104,7 +104,7 @@ export const CartDrawer: React.FC = () => {
             </div>
             <div className="w-full h-1.5 bg-neutral-800 rounded-full overflow-hidden">
               <div
-                className="h-full bg-white rounded-full transition-all duration-300"
+                className="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-300"
                 style={{ width: `${freeShippingPercent}%` }}
               />
             </div>
@@ -125,7 +125,7 @@ export const CartDrawer: React.FC = () => {
                     setIsCartOpen(false)
                     navigate('/shop')
                   }}
-                  className="mt-6 px-6 py-2.5 rounded-full bg-white text-neutral-900 text-xs uppercase tracking-widest font-semibold hover:bg-neutral-200 transition-colors"
+                  className="mt-6 px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 text-xs uppercase tracking-widest font-bold hover:brightness-105 transition-colors shadow-md"
                 >
                   Start Shopping
                 </button>
@@ -223,11 +223,11 @@ export const CartDrawer: React.FC = () => {
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value)}
                       placeholder="Discount Code (WELCOME10)"
-                      className="flex-1 px-3 py-2 border border-white/20 bg-black/30 text-white placeholder:text-neutral-500 rounded-sm text-xs focus:outline-none focus:ring-1 focus:ring-white uppercase tracking-wider"
+                      className="flex-1 px-3 py-2 border border-white/20 bg-black/30 text-white placeholder:text-neutral-500 rounded-sm text-xs focus:outline-none focus:ring-1 focus:ring-amber-400 uppercase tracking-wider"
                     />
                     <button
                       type="submit"
-                      className="px-4 py-2 bg-white text-neutral-900 text-xs font-semibold uppercase tracking-wider rounded-sm hover:bg-neutral-200 transition-colors"
+                      className="px-4 py-2 bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 text-xs font-bold uppercase tracking-wider rounded-sm hover:brightness-105 transition-colors shadow-sm"
                     >
                       Apply
                     </button>
@@ -256,9 +256,9 @@ export const CartDrawer: React.FC = () => {
                     {shippingFeeINR === 0 ? <strong className="text-emerald-400">FREE</strong> : formatINR(shippingFeeINR)}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm font-bold text-white pt-2 border-t border-white/10">
+                <div className="flex justify-between text-sm font-bold text-white pt-2 border-t border-white/10 items-baseline">
                   <span>Total Payable</span>
-                  <span>{formatINR(totalINR)}</span>
+                  <span className="text-amber-300 font-mono text-base">{formatINR(totalINR)}</span>
                 </div>
               </div>
 
@@ -269,10 +269,10 @@ export const CartDrawer: React.FC = () => {
                   setIsCartOpen(false)
                   navigate('/checkout')
                 }}
-                className="w-full py-3.5 bg-white hover:bg-neutral-200 text-neutral-950 text-xs uppercase tracking-widest font-semibold rounded-sm shadow-md transition-all flex items-center justify-center gap-2"
+                className="w-full py-3.5 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-300 hover:brightness-105 text-neutral-950 text-xs uppercase tracking-widest font-bold rounded-xl shadow-[0_4px_20px_rgba(251,191,36,0.35)] transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
               >
                 <span>Proceed To Secure Checkout</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
               </button>
 
               <div className="flex items-center justify-center gap-2 text-[10px] text-neutral-400">
