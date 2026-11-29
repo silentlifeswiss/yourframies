@@ -161,10 +161,10 @@ export const ProductDetailPage: React.FC = () => {
   const displayedImage = uploadedPhotoUrl || product.images[activeImageIndex] || product.images[0]
 
   return (
-    <div className="min-h-screen py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen py-6 sm:py-10">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         {/* Breadcrumbs */}
-        <div className="flex items-center gap-2 text-xs text-neutral-400 mb-8 overflow-x-auto whitespace-nowrap">
+        <div className="flex items-center gap-2 text-xs text-neutral-400 mb-5 sm:mb-8 overflow-x-auto whitespace-nowrap">
           <Link to="/" className="hover:text-white">
             Home
           </Link>
@@ -245,7 +245,7 @@ export const ProductDetailPage: React.FC = () => {
           </div>
 
           {/* Right: Specifications & Purchasing Controls */}
-          <div className="lg:col-span-5 space-y-6 bg-white/5 backdrop-blur-md p-6 sm:p-8 rounded-2xl border border-white/10 shadow-xl text-neutral-100">
+          <div className="lg:col-span-5 space-y-5 sm:space-y-6 bg-white/5 backdrop-blur-md p-4 sm:p-8 rounded-2xl border border-white/10 shadow-xl text-neutral-100">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-widest text-neutral-400">
                 {category?.name || 'A4 Framed Print'}

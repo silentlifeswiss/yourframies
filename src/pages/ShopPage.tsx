@@ -76,10 +76,10 @@ export const ShopPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen py-6 sm:py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen py-4 sm:py-12">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         {/* Header Title */}
-        <div className="border-b border-white/10 pb-5 sm:pb-8 mb-5 sm:mb-8">
+        <div className="border-b border-white/10 pb-4 sm:pb-8 mb-4 sm:mb-8">
           <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-neutral-400">
             Catalog & Artworks
           </span>

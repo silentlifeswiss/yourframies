@@ -53,15 +53,15 @@ export const CartPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen py-6 sm:py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 className="font-serif text-2xl sm:text-4xl text-white mb-6 sm:mb-8">
+    <div className="min-h-screen py-4 sm:py-12">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <h1 className="font-serif text-xl sm:text-4xl text-white mb-4 sm:mb-8">
           Shopping Bag ({items.reduce((acc, i) => acc + i.quantity, 0)} Items)
         </h1>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 items-start">
           {/* Item List */}
-          <div className="lg:col-span-8 bg-white/5 backdrop-blur-sm p-4 sm:p-8 rounded-xl border border-white/10 space-y-6">
+          <div className="lg:col-span-8 bg-white/5 backdrop-blur-sm p-3.5 sm:p-8 rounded-xl border border-white/10 space-y-4 sm:space-y-6">
             {items.map((item) => (
               <div
                 key={item.id}
@@ -134,8 +134,8 @@ export const CartPage: React.FC = () => {
           </div>
 
           {/* Order Summary & Coupon */}
-          <div className="lg:col-span-4 space-y-6">
-            <div className="bg-white/5 backdrop-blur-sm p-6 sm:p-8 rounded-xl border border-white/10 space-y-6">
+          <div className="lg:col-span-4 space-y-4 sm:space-y-6">
+            <div className="bg-white/5 backdrop-blur-sm p-4 sm:p-8 rounded-xl border border-white/10 space-y-4 sm:space-y-6">
               <h2 className="text-base font-semibold uppercase tracking-wider text-white">
                 Order Summary
               </h2>

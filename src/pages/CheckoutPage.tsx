@@ -326,48 +326,48 @@ export const CheckoutPage: React.FC = () => {
   }
 
   return (
-    <div className="bg-neutral-50 min-h-screen py-6 sm:py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 className="font-serif text-2xl sm:text-4xl text-neutral-900 mb-4 sm:mb-8">
+    <div className="min-h-screen py-4 sm:py-10">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <h1 className="font-serif text-2xl sm:text-4xl text-white mb-4 sm:mb-8">
           Checkout & Shipping
         </h1>
 
         {/* Mobile Collapsible Order Summary Accordion */}
-        <div className="lg:hidden mb-6 bg-white rounded-xl border border-neutral-200 overflow-hidden shadow-xs">
+        <div className="lg:hidden mb-5 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 overflow-hidden shadow-xs">
           <button
             type="button"
             onClick={() => setShowMobileSummary(!showMobileSummary)}
-            className="w-full p-4 flex items-center justify-between text-left bg-neutral-50/80 hover:bg-neutral-100/60 transition-colors"
+            className="w-full p-3.5 flex items-center justify-between text-left bg-black/20 hover:bg-black/30 transition-colors"
           >
-            <div className="flex items-center gap-2 text-xs font-semibold text-neutral-900">
-              <ShoppingBag className="w-4 h-4 text-neutral-700" />
+            <div className="flex items-center gap-2 text-xs font-semibold text-white">
+              <ShoppingBag className="w-4 h-4 text-neutral-300" />
               <span>{showMobileSummary ? 'Hide Order Summary' : 'Show Order Summary'}</span>
-              <span className="text-neutral-500 font-normal">({items.length} items)</span>
+              <span className="text-neutral-400 font-normal">({items.length} items)</span>
               {showMobileSummary ? (
-                <ChevronUp className="w-3.5 h-3.5 text-neutral-500" />
+                <ChevronUp className="w-3.5 h-3.5 text-neutral-400" />
               ) : (
-                <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
+                <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
               )}
             </div>
-            <span className="text-sm font-bold text-neutral-900">{formatINR(totalPayable)}</span>
+            <span className="text-sm font-bold text-white">{formatINR(totalPayable)}</span>
           </button>
 
           {showMobileSummary && (
-            <div className="p-4 border-t border-neutral-200 bg-white space-y-3 text-xs">
-              <div className="max-h-52 overflow-y-auto divide-y divide-neutral-100">
+            <div className="p-3.5 border-t border-white/10 bg-black/20 space-y-3 text-xs">
+              <div className="max-h-52 overflow-y-auto divide-y divide-white/10">
                 {items.map((i) => (
                   <div key={i.id} className="py-2.5 flex items-center gap-3">
                     <img
                       src={i.customization.photoUrl || i.product.images[0]}
                       alt=""
-                      className="w-10 h-12 object-cover rounded border border-neutral-200 shrink-0"
+                      className="w-10 h-12 object-cover rounded border border-white/20 shrink-0"
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-neutral-900 truncate">{i.product.title}</p>
-                      <p className="text-[10px] text-neutral-500">
+                      <p className="font-semibold text-white truncate">{i.product.title}</p>
+                      <p className="text-[10px] text-neutral-400">
                         {i.customization.frameSize === 'A4' ? 'A4' : `${i.customization.frameSize}"`} • {i.customization.moulding} (x{i.quantity})
                       </p>
-                      <p className="font-bold text-neutral-900 mt-0.5">
+                      <p className="font-bold text-white mt-0.5">
                         {formatINR(i.priceINR * i.quantity)}
                       </p>
                     </div>
@@ -375,30 +375,30 @@ export const CheckoutPage: React.FC = () => {
                 ))}
               </div>
 
-              <div className="pt-3 border-t border-neutral-200 space-y-1.5 text-neutral-600 text-[11px]">
+              <div className="pt-3 border-t border-white/10 space-y-1.5 text-neutral-300 text-[11px]">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="font-semibold text-neutral-900">{formatINR(subtotalINR)}</span>
+                  <span className="font-semibold text-white">{formatINR(subtotalINR)}</span>
                 </div>
                 {discountINR > 0 && (
-                  <div className="flex justify-between text-emerald-600 font-semibold">
+                  <div className="flex justify-between text-emerald-400 font-semibold">
                     <span>Discount</span>
                     <span>-{formatINR(discountINR)}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
                   <span>Express Shipping</span>
-                  <span className="font-semibold text-neutral-900">
-                    {shippingFeeINR === 0 ? <strong className="text-emerald-600">FREE</strong> : formatINR(shippingFeeINR)}
+                  <span className="font-semibold text-white">
+                    {shippingFeeINR === 0 ? <strong className="text-emerald-400">FREE</strong> : formatINR(shippingFeeINR)}
                   </span>
                 </div>
                 {paymentMethod === 'COD' && (
-                  <div className="flex justify-between text-amber-700 font-medium">
+                  <div className="flex justify-between text-amber-400 font-medium">
                     <span>COD Handling Fee</span>
                     <span>+{formatINR(codCharge)}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-xs font-bold text-neutral-900 pt-2 border-t border-neutral-200">
+                <div className="flex justify-between text-xs font-bold text-white pt-2 border-t border-white/10">
                   <span>Total Payable</span>
                   <span>{formatINR(totalPayable)}</span>
                 </div>
@@ -407,14 +407,14 @@ export const CheckoutPage: React.FC = () => {
           )}
         </div>
 
-        <form onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10">
+        <form onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10">
           {/* Left Column: Delivery Address & Payment Method */}
-          <div className="lg:col-span-8 space-y-6 sm:space-y-8">
+          <div className="lg:col-span-8 space-y-5 sm:space-y-8">
             {/* 1. Contact & Delivery Details */}
-            <div className="bg-white p-5 sm:p-8 rounded-xl border border-neutral-200 space-y-4 sm:space-y-5">
-              <div className="flex items-center gap-2 border-b border-neutral-100 pb-3">
-                <MapPin className="w-5 h-5 text-neutral-800" />
-                <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-neutral-900">
+            <div className="bg-white/5 backdrop-blur-sm p-4 sm:p-8 rounded-xl border border-white/10 space-y-4 sm:space-y-5">
+              <div className="flex items-center gap-2 border-b border-white/10 pb-3">
+                <MapPin className="w-5 h-5 text-white" />
+                <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-white">
                   1. Shipping Address (India)
                 </h2>
               </div>
