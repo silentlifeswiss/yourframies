@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Heart, ShoppingBag, Image as ImageIcon } from 'lucide-react'
+import { Heart, ShoppingBag, Image as ImageIcon, Sparkles } from 'lucide-react'
 import { Product } from '../../types'
 import { useWishlist } from '../../context/WishlistContext'
 import { useCart } from '../../context/CartContext'
@@ -18,6 +18,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault()
+    e.stopPropagation()
     addToCart(product, {
       frameSize: 'A4',
       moulding: 'Deep Black',
@@ -29,9 +30,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     : 0
 
   return (
-    <div className="group relative flex flex-col bg-white/5 backdrop-blur-sm rounded-lg border border-white/10">
-      {/* Image Container with Frame Bevel */}
-      <div className="relative aspect-[4/5] overflow-hidden bg-neutral-100 rounded-sm">
+    <div className="group relative flex flex-col justify-between bg-neutral-900/50 backdrop-blur-md rounded-2xl border border-white/10 p-2.5 sm:p-3.5 shadow-lg hover:border-white/25 hover:shadow-2xl hover:bg-neutral-900/70 transition-all duration-300">
+      {/* Top Media / Framed Image Container */}
+      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-neutral-950 border border-white/5 shadow-inner">
         <Link to={`/product/${product.slug}`} className="block w-full h-full">
           {product.images[0] ? (
             <img
@@ -42,39 +43,43 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               decoding="async"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-neutral-100 text-neutral-400">
+            <div className="w-full h-full flex items-center justify-center bg-neutral-900 text-neutral-500">
               <ImageIcon className="w-8 h-8" />
             </div>
           )}
         </Link>
 
-        {/* Wishlist Button */}
+        {/* Wishlist Button - accessible touch target */}
         <button
           type="button"
-          onClick={() => toggleWishlist(product.id)}
-          className={`absolute top-2 right-2 sm:top-3 sm:right-3 p-1.5 sm:p-2 rounded-full backdrop-blur-md transition-all ${
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            toggleWishlist(product.id)
+          }}
+          className={`absolute top-2 right-2 sm:top-2.5 sm:right-2.5 w-8 h-8 sm:w-8 sm:h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-all shadow-md active:scale-90 ${
             inWishlist
-              ? 'bg-red-50 text-red-500'
-              : 'bg-white/80 text-neutral-600 hover:text-black hover:bg-white'
+              ? 'bg-red-500/20 text-red-400 border border-red-500/40'
+              : 'bg-black/60 text-white/90 border border-white/20 hover:text-white hover:bg-black/80'
           }`}
           aria-label={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
         >
-          <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${inWishlist ? 'fill-red-500' : ''}`} />
+          <Heart className={`w-4 h-4 ${inWishlist ? 'fill-red-400 text-red-400' : ''}`} />
         </button>
 
         {/* Discount Badge */}
         {discountPercent > 0 && (
-          <div className="absolute top-2 left-2 sm:top-3 sm:left-3 px-1.5 sm:px-2 py-0.5 bg-neutral-900 text-white text-[9px] sm:text-[10px] tracking-wider sm:tracking-widest font-semibold uppercase rounded-xs">
+          <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 px-2 py-0.5 bg-emerald-500/90 backdrop-blur-xs text-white text-[9px] sm:text-[10px] tracking-wider font-bold uppercase rounded-full shadow-md">
             Save {discountPercent}%
           </div>
         )}
 
-        {/* Quick Add Overlay (Desktop) */}
-        <div className="hidden sm:block absolute inset-x-3 bottom-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+        {/* Desktop Quick Add Button Overlay */}
+        <div className="hidden sm:block absolute inset-x-2.5 bottom-2.5 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
           <button
             type="button"
             onClick={handleQuickAdd}
-            className="w-full py-2.5 bg-white/95 backdrop-blur-md text-neutral-900 text-xs uppercase tracking-widest font-semibold shadow-md hover:bg-neutral-900 hover:text-white transition-colors flex items-center justify-center gap-2"
+            className="w-full py-2 bg-white text-neutral-950 text-xs uppercase tracking-wider font-bold rounded-lg shadow-xl hover:bg-neutral-200 transition-colors flex items-center justify-center gap-1.5"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             Quick Add
@@ -82,37 +87,38 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         </div>
       </div>
 
-      {/* Product Details */}
-      <div className="pt-2 sm:pt-4 flex flex-col flex-1 justify-between">
+      {/* Product Details Section - padded and readable */}
+      <div className="pt-2.5 sm:pt-3 flex flex-col flex-1 justify-between">
         <div>
-          <h3 className="text-xs sm:text-sm font-medium text-neutral-100 group-hover:text-neutral-300 transition-colors line-clamp-1">
+          <h3 className="text-xs sm:text-sm font-semibold text-white group-hover:text-amber-200 transition-colors line-clamp-1 leading-snug">
             <Link to={`/product/${product.slug}`}>{product.title}</Link>
           </h3>
-          <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-neutral-400 truncate">
-            A4 Frame • Deep Black & Minimalist White
+          <p className="mt-0.5 text-[11px] sm:text-xs text-neutral-400 truncate font-light">
+            A4 Frame • Black &amp; White
           </p>
         </div>
 
-        <div className="mt-2 flex items-center justify-between gap-1">
+        {/* Price & Action Row */}
+        <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between gap-1.5">
           <div className="flex items-baseline gap-1.5 flex-wrap">
-            <span className="text-xs sm:text-sm font-bold text-white">
+            <span className="text-sm sm:text-base font-bold text-white font-mono tracking-tight">
               {formatINR(product.basePriceINR)}
             </span>
             {product.compareAtPriceINR && (
-              <span className="text-[10px] sm:text-xs text-neutral-400 line-through">
+              <span className="text-[10px] sm:text-xs text-neutral-500 line-through font-mono">
                 {formatINR(product.compareAtPriceINR)}
               </span>
             )}
           </div>
 
-          {/* Quick mobile 1-tap add button */}
+          {/* Mobile Quick Add Button - optimized 34px tap area */}
           <button
             type="button"
             onClick={handleQuickAdd}
-            className="sm:hidden p-1.5 rounded-full bg-white text-neutral-900 hover:bg-neutral-200 active:scale-95 transition-all shadow-xs"
+            className="sm:hidden w-8 h-8 rounded-full bg-white text-neutral-950 hover:bg-neutral-200 active:scale-90 transition-all shadow-md flex items-center justify-center shrink-0"
             aria-label={`Add ${product.title} to bag`}
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
+            <ShoppingBag className="w-3.5 h-3.5 stroke-[2.25]" />
           </button>
         </div>
       </div>
