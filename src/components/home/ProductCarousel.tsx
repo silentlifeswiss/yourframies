@@ -29,16 +29,22 @@ export const ProductCarousel: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 sm:mb-10 gap-4">
             {/* Title, Price close to A4, and A4 Sizes */}
-            <div className="flex flex-wrap items-baseline gap-2.5 sm:gap-4">
-              <h2 className="font-serif text-3xl sm:text-5xl text-white font-bold tracking-tight">
-                A4
-              </h2>
-              <span className="text-2xl sm:text-4xl font-extrabold font-mono text-amber-300 tracking-tight">
-                ₹225
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400 flex items-center gap-1.5 mb-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span>All A4 Prints at Flat ₹225 · 21 × 29.7 cm</span>
               </span>
-              <span className="text-xs sm:text-sm font-semibold text-neutral-300 bg-white/10 px-3 py-1 rounded-full border border-white/15 tracking-wide">
-                21 × 29.7 cm
-              </span>
+              <div className="flex flex-wrap items-baseline gap-2.5 sm:gap-4">
+                <h2 className="font-serif text-3xl sm:text-5xl text-white font-bold tracking-tight">
+                  A4
+                </h2>
+                <span className="text-2xl sm:text-4xl font-extrabold font-mono text-amber-300 tracking-tight">
+                  ₹225
+                </span>
+                <span className="text-xs sm:text-sm font-semibold text-neutral-300 bg-white/10 px-3 py-1 rounded-full border border-white/15 tracking-wide">
+                  21 × 29.7 cm
+                </span>
+              </div>
             </div>
 
             {/* Tab Switcher */}

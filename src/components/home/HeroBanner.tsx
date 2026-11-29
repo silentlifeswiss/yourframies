@@ -41,14 +41,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     return () => clearInterval(timer)
   }, [])
 
-  const finalTitle = title || heroConfig?.title || 'A4 Wall Art & Custom Photo Frames.'
+  const finalTitle = title || heroConfig?.title || 'A4 Wall Art & Custom Photo Frames — Flat ₹225.'
   const finalSubtitle =
     subtitle ||
     heroConfig?.subtitle ||
-    'Ready-to-hang A4 frames featuring iconic supercar photography, clean botanical prints, and your own personal memories — in Deep Black or Minimalist White.'
+    'Ready-to-hang A4 (21 × 29.7 cm) frames at a flat ₹225 featuring iconic supercar photography, clean botanical prints, and your own personal memories — in Deep Black or Minimalist White.'
   const finalCtaText = ctaText || heroConfig?.ctaText || 'Explore Collections'
   const finalCtaLink = ctaLink || heroConfig?.ctaLink || '/shop'
-  const finalBadge = badgeText || heroConfig?.badgeText || 'Standard A4 Frames • Black & White'
+  const finalBadge = badgeText || heroConfig?.badgeText || 'Standard A4 (21 × 29.7 cm) • All Prints Flat ₹225'
 
   return (
     <section className="relative bg-neutral-900 text-white overflow-hidden min-h-[440px] sm:min-h-[580px] flex items-center">

@@ -80,14 +80,22 @@ export const ShopPage: React.FC = () => {
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         {/* Header Title */}
         <div className="border-b border-white/10 pb-4 sm:pb-8 mb-4 sm:mb-8">
-          <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-amber-400">
-            Catalog & Artworks
-          </span>
+          <div className="flex flex-wrap items-center gap-2 mb-1">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-amber-400">
+              Catalog & Artworks
+            </span>
+            <span className="text-[10px] sm:text-xs font-bold text-amber-300 bg-amber-400/15 border border-amber-400/30 px-2 py-0.5 rounded-full">
+              All A4 Prints at Flat ₹225 · 21 × 29.7 cm
+            </span>
+          </div>
           <h1 className="font-serif text-2xl sm:text-5xl text-white mt-1">
             {activeCategorySlug === 'all'
-              ? 'All A4 Framed Prints'
-              : categoriesList.find((c) => c.slug === activeCategorySlug)?.name || 'Collection'}
+              ? 'All A4 (21 × 29.7 cm) Framed Prints — Flat ₹225'
+              : `${categoriesList.find((c) => c.slug === activeCategorySlug)?.name || 'Collection'} — A4 (21 × 29.7 cm) · Flat ₹225`}
           </h1>
+          <p className="mt-2 text-xs sm:text-sm text-neutral-300 font-light">
+            Every piece arrives in a museum-grade A4 frame (21 × 29.7 cm) at flat ₹225, finished in Deep Black or Minimalist White.
+          </p>
           {searchQuery && (
             <p className="mt-1.5 text-xs text-neutral-400">
               Showing search results for "<strong className="text-amber-300">{searchQuery}</strong>" (
@@ -134,7 +142,7 @@ export const ShopPage: React.FC = () => {
               onChange={(e) => setSelectedSize(e.target.value)}
               className="w-full text-base sm:text-xs bg-neutral-900 border border-white/20 text-neutral-200 rounded px-2.5 py-2 focus:outline-none focus:ring-1 focus:ring-white"
             >
-              <option value="all">All Finishes (A4 Frame)</option>
+              <option value="all">All Finishes (A4 Frame · 21 × 29.7 cm · ₹225)</option>
               <option value="Deep Black">Deep Black</option>
               <option value="Minimalist White">Minimalist White</option>
             </select>

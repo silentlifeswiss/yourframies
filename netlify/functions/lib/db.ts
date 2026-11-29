@@ -330,8 +330,8 @@ const INITIAL_HOMEPAGE_SECTIONS: DBHomepageSection[] = [
   {
     id: 'sec-bestsellers',
     type: 'bestsellers',
-    title: 'Popular A4 Frames',
-    subtitle: 'Automotive legends, calm interiors, and custom photo keepsakes',
+    title: 'A4 (21 × 29.7 cm) — Flat ₹225',
+    subtitle: 'All A4 prints are flat ₹225 in Deep Black & Minimalist White',
     isActive: true,
     backgroundStyle: 'white',
     order: 2,
@@ -341,7 +341,7 @@ const INITIAL_HOMEPAGE_SECTIONS: DBHomepageSection[] = [
     type: 'customizer_banner',
     title: 'Frame Your Own Photo Live',
     subtitle:
-      'Upload your photo and preview how it looks in our A4 Deep Black or Minimalist White frame before you order.',
+      'Upload your photo and preview how it looks in our A4 (21 × 29.7 cm) Deep Black or Minimalist White frame at flat ₹225 before you order.',
     isActive: true,
     backgroundStyle: 'neutral-50',
     order: 3,

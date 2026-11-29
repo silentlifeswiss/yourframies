@@ -244,7 +244,7 @@ export const ProductDetailPage: React.FC = () => {
           <div className="lg:col-span-5 space-y-5 sm:space-y-6 bg-white/5 backdrop-blur-md p-4 sm:p-8 rounded-2xl border border-white/10 shadow-xl text-neutral-100">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
-                {category?.name || 'A4 Framed Print'}
+                {category?.name ? `${category.name} · A4 (21 × 29.7 cm) · ₹225` : 'A4 (21 × 29.7 cm) Framed Print · Flat ₹225'}
               </span>
               <h1 className="font-serif text-2xl sm:text-4xl text-white mt-1">
                 {product.title}
@@ -264,8 +264,8 @@ export const ProductDetailPage: React.FC = () => {
                   {formatINR(product.compareAtPriceINR)}
                 </span>
               )}
-              <span className="text-xs font-bold text-emerald-300 bg-emerald-950/80 border border-emerald-500/40 px-2.5 py-0.5 rounded shadow-xs">
-                Free Delivery Included
+              <span className="text-xs font-bold text-amber-300 bg-amber-400/15 border border-amber-400/30 px-2.5 py-0.5 rounded shadow-xs">
+                All A4 Prints at Flat ₹225
               </span>
             </div>
 
@@ -274,7 +274,7 @@ export const ProductDetailPage: React.FC = () => {
               <div className="flex justify-between items-center text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-2">
                 <span>1. Frame Size</span>
                 <span className="text-amber-400 normal-case font-semibold text-xs">
-                  Standard A4 Only
+                  Standard A4 (21 × 29.7 cm) · Flat ₹225
                 </span>
               </div>
               <div className="p-3.5 bg-white/5 border border-white/20 rounded-lg flex items-center justify-between">
@@ -283,7 +283,7 @@ export const ProductDetailPage: React.FC = () => {
                     A4
                   </div>
                   <div>
-                    <p className="font-bold text-sm text-white">A4 Frame</p>
+                    <p className="font-bold text-sm text-white">A4 Frame (21 × 29.7 cm) • Flat ₹225</p>
                     <p className="text-xs text-neutral-400 font-mono mt-0.5">21.0 × 29.7 cm (8.3 × 11.7 in)</p>
                   </div>
                 </div>

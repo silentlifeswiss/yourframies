@@ -76,7 +76,7 @@ export const HomePage: React.FC = () => {
                 </h2>
                 <p className="mt-2 text-sm text-neutral-300">
                   {section.subtitle ||
-                    'Upload your photo and preview how it looks in our A4 Deep Black or Minimalist White frame before ordering.'}
+                    'Upload your photo and preview how it looks in our A4 (21 × 29.7 cm) Deep Black or Minimalist White frame at flat ₹225 before ordering.'}
                 </p>
               </div>
 

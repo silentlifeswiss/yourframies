@@ -10,10 +10,10 @@ export const AboutPage: React.FC = () => {
             About Your Framies
           </span>
           <h1 className="font-serif text-3xl sm:text-5xl text-white mt-2">
-            Clean A4 Frames for Every Wall
+            Clean A4 (21 × 29.7 cm) Frames at Flat ₹225 for Every Wall
           </h1>
           <p className="mt-4 text-neutral-300 max-w-xl mx-auto leading-relaxed text-sm sm:text-base font-light">
-            We build ready-to-hang A4 photo frames and wall art — combining iconic automotive photography, minimalist botanical prints, and your own personal memories.
+            We build ready-to-hang A4 (21 × 29.7 cm) photo frames and wall art at a flat ₹225 — combining iconic automotive photography, minimalist botanical prints, and your own personal memories.
           </p>
         </div>
 
@@ -35,15 +35,15 @@ export const AboutPage: React.FC = () => {
             Why One Size &amp; Two Finishes?
           </h3>
           <p>
-            Rather than overwhelming you with dozens of confusing sizes and trim options, we focus exclusively on the classic <strong className="text-white">A4 format (21 × 29.7 cm)</strong> in two timeless colors: <strong className="text-white">Deep Black</strong> and <strong className="text-white">Minimalist White</strong>. Whether you are pairing a Porsche 911 GT3 RS night print with an E30 M3 frame or building a photo collage gift, every piece lines up cleanly.
+            Rather than overwhelming you with dozens of confusing sizes and trim options, we focus exclusively on the classic <strong className="text-white">A4 format (21 × 29.7 cm) at a flat price of ₹225</strong> in two timeless colors: <strong className="text-white">Deep Black</strong> and <strong className="text-white">Minimalist White</strong>. Whether you are pairing a Porsche 911 GT3 RS night print with an E30 M3 frame or building a photo collage gift, every piece lines up cleanly.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 pt-8 border-t border-white/10 text-center">
           <div className="p-6 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10">
             <Award className="w-7 h-7 text-amber-300 mx-auto mb-2.5" />
-            <h4 className="font-bold text-xs uppercase tracking-wider text-white">Standard A4 Size</h4>
-            <p className="text-xs text-neutral-400 mt-1">Deep Black &amp; Minimalist White finishes.</p>
+            <h4 className="font-bold text-xs uppercase tracking-wider text-white">Standard A4 (21 × 29.7 cm) · Flat ₹225</h4>
+            <p className="text-xs text-neutral-400 mt-1">All A4 prints at flat ₹225 in Deep Black &amp; Minimalist White.</p>
           </div>
           <div className="p-6 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10">
             <ShieldCheck className="w-7 h-7 text-emerald-400 mx-auto mb-2.5" />

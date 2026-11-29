@@ -173,7 +173,7 @@ export const FrameCustomizer: React.FC<FrameCustomizerProps> = ({
           </span>
           <h2 className="text-2xl font-serif text-neutral-900 mt-1">Frame Your Photo</h2>
           <p className="text-sm text-neutral-600 mt-1">
-            Upload your photo and choose between Deep Black or Minimalist White A4 finish.
+            Upload your photo and preview in our A4 (21 × 29.7 cm) Deep Black or Minimalist White frame at flat ₹225.
           </p>
         </div>
 
@@ -181,8 +181,8 @@ export const FrameCustomizer: React.FC<FrameCustomizerProps> = ({
         <div>
           <div className="flex justify-between items-center text-xs font-semibold uppercase tracking-wider text-neutral-800 mb-2">
             <span>1. Frame Size</span>
-            <span className="text-neutral-500 normal-case font-normal text-xs">
-              Standard A4 Only
+            <span className="text-amber-600 font-semibold text-xs">
+              Standard A4 (21 × 29.7 cm) · Flat ₹225
             </span>
           </div>
           <div className="p-3 bg-neutral-50 border border-neutral-900 rounded-lg flex items-center justify-between">
@@ -191,7 +191,7 @@ export const FrameCustomizer: React.FC<FrameCustomizerProps> = ({
                 A4
               </div>
               <div>
-                <p className="font-bold text-sm text-neutral-900">A4 Frame</p>
+                <p className="font-bold text-sm text-neutral-900">A4 Frame (21 × 29.7 cm) • Flat ₹225</p>
                 <p className="text-xs text-neutral-600 font-mono mt-0.5">21.0 × 29.7 cm (8.3 × 11.7 in)</p>
               </div>
             </div>

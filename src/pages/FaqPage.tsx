@@ -6,8 +6,8 @@ export const FaqPage: React.FC = () => {
 
   const faqs = [
     {
-      q: 'What frame sizes and colors do you offer?',
-      a: 'We craft all our frames in standard A4 size (21.0 × 29.7 cm / 8.3 × 11.7 in) and offer two clean finishes: Deep Black and Minimalist White.',
+      q: 'What frame sizes, prices, and colors do you offer?',
+      a: 'All our A4 prints and custom frames are priced at a flat ₹225 in standard A4 size (21.0 × 29.7 cm / 8.3 × 11.7 in), with two clean finishes: Deep Black and Minimalist White.',
     },
     {
       q: 'How does the Custom Photo Upload work?',

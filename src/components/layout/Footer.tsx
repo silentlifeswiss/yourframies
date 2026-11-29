@@ -28,10 +28,10 @@ export const Footer: React.FC = () => {
             </div>
             <div>
               <h4 className="text-sm font-semibold text-neutral-200 uppercase tracking-wider">
-                Standard A4 • Black & White
+                Standard A4 (21 × 29.7 cm) • Flat ₹225
               </h4>
               <p className="mt-1 text-neutral-400">
-                Clean A4 frames (21 × 29.7 cm) finished in Deep Black and Minimalist White.
+                All A4 prints (21 × 29.7 cm) at flat ₹225, finished in Deep Black and Minimalist White.
               </p>
             </div>
           </div>
@@ -74,7 +74,7 @@ export const Footer: React.FC = () => {
             Your Framies
           </span>
           <p className="text-neutral-400 max-w-sm leading-relaxed text-xs sm:text-sm">
-            A4 framed automotive prints, minimalist wall art, and custom personal photo frames delivered across India.
+            A4 (21 × 29.7 cm) framed automotive prints, minimalist wall art, and custom personal photo frames at a flat ₹225, delivered across India.
           </p>
           <div className="pt-2 text-neutral-300 space-y-2.5 text-xs">
             <p className="flex items-center gap-2">

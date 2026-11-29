@@ -45,7 +45,7 @@ export interface SiteSettings {
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   brandName: 'Your Framies',
-  tagline: 'A4 Wall Art & Photo Frames',
+  tagline: 'A4 (21 × 29.7 cm) Wall Art & Photo Frames · Flat ₹225',
   logoText: 'Your Framies',
   announcementText: 'Free Shipping Above ₹999',
   announcementActive: true,
@@ -65,9 +65,9 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSection[] = [
   {
     id: 'sec-hero',
     type: 'hero',
-    title: 'A4 Wall Art & Custom Photo Frames.',
+    title: 'A4 Wall Art & Custom Photo Frames — Flat ₹225.',
     subtitle:
-      'Ready-to-hang A4 frames featuring iconic supercar photography, clean botanical prints, and your own personal memories — in Deep Black or Minimalist White.',
+      'Ready-to-hang A4 (21 × 29.7 cm) frames at a flat ₹225 featuring iconic supercar photography, clean botanical prints, and your own personal memories — in Deep Black or Minimalist White.',
     isActive: true,
     backgroundStyle: 'neutral-900',
     order: 0,
@@ -75,7 +75,7 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSection[] = [
       'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1400&q=80',
     ctaText: 'Explore Collections',
     ctaLink: '/shop',
-    badgeText: 'Standard A4 Frames • Black & White',
+    badgeText: 'Standard A4 (21 × 29.7 cm) • All Prints Flat ₹225',
   },
   {
     id: 'sec-categories',
@@ -89,8 +89,8 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSection[] = [
   {
     id: 'sec-bestsellers',
     type: 'bestsellers',
-    title: 'Popular A4 Frames',
-    subtitle: 'Automotive legends, calm interiors, and custom photo keepsakes',
+    title: 'A4 (21 × 29.7 cm) — Flat ₹225',
+    subtitle: 'All A4 prints are flat ₹225 in Deep Black & Minimalist White',
     isActive: true,
     backgroundStyle: 'white',
     order: 2,

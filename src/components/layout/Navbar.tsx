@@ -93,7 +93,7 @@ export const Navbar: React.FC = () => {
                   Your Framies
                 </span>
                 <span className="text-[9px] tracking-[0.2em] sm:tracking-[0.25em] uppercase text-neutral-400 font-sans mt-0.5">
-                  A4 Frames • Black & White
+                  A4 (21 × 29.7 cm) • Flat ₹225
                 </span>
               </Link>
             </div>

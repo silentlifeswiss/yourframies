@@ -6,8 +6,8 @@ export const WhyChooseUs: React.FC = () => {
     {
       icon: <Shield className="w-5 h-5 text-emerald-400" />,
       iconBg: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
-      title: 'Standard A4 Size',
-      desc: 'Every artwork and custom photo arrives in a clean 21 × 29.7 cm A4 frame ready to hang on your wall or place on a desk.',
+      title: 'Standard A4 Size (21 × 29.7 cm) · Flat ₹225',
+      desc: 'Every artwork and custom photo arrives in a clean 21 × 29.7 cm A4 frame at a flat ₹225, ready to hang on your wall or place on a desk.',
     },
     {
       icon: <Sparkles className="w-5 h-5 text-amber-300" />,
@@ -25,7 +25,7 @@ export const WhyChooseUs: React.FC = () => {
       icon: <Package className="w-5 h-5 text-amber-300" />,
       iconBg: 'bg-amber-400/15 border-amber-400/30 text-amber-300',
       title: 'Protective Packaging',
-      desc: 'Each A4 frame is wrapped in shock-absorbent multi-layer protection and sealed in sturdy corrugated boxes.',
+      desc: 'Each 21 × 29.7 cm A4 frame is wrapped in shock-absorbent multi-layer protection and sealed in sturdy corrugated boxes.',
     },
   ]
 
@@ -40,7 +40,7 @@ export const WhyChooseUs: React.FC = () => {
             Built Clean. Ready to Hang.
           </h2>
           <p className="mt-2 sm:mt-3 text-sm text-neutral-300 leading-relaxed">
-            Consistent A4 sizing, crisp print clarity, and protective Pan-India shipping on every frame.
+            Consistent A4 sizing (21 × 29.7 cm) at flat ₹225, crisp print clarity, and protective Pan-India shipping on every frame.
           </p>
         </div>
 

@@ -49,7 +49,7 @@ export const PolicyPage: React.FC = () => {
       icon: <ShieldCheck className="w-6 h-6 text-amber-300" />,
       content: [
         'By placing an order on Your Framies, you agree to these terms of service.',
-        'All frames are standardized to A4 dimensions (21.0 × 29.7 cm) in Deep Black or Minimalist White finish.',
+        'All frames are standardized to A4 dimensions (21.0 × 29.7 cm) at a flat price of ₹225 in Deep Black or Minimalist White finish.',
         'Color Accuracy: Minor tonal differences can occur between glowing phone/desktop screens and physical prints.',
         'Photo Rights: Customers uploading custom photos confirm they own or have permission to print those images.',
       ],
