@@ -12,15 +12,15 @@ export const WishlistPage: React.FC = () => {
 
   if (wishlistProducts.length === 0) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center bg-white">
-        <Heart className="w-16 h-16 text-neutral-300 mb-4" />
-        <h1 className="text-2xl font-serif text-neutral-900">Your Wishlist is Empty</h1>
-        <p className="text-xs text-neutral-500 mt-2 max-w-sm">
+      <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center">
+        <Heart className="w-16 h-16 text-neutral-500 mb-4" />
+        <h1 className="text-2xl font-serif text-white">Your Wishlist is Empty</h1>
+        <p className="text-xs text-neutral-400 mt-2 max-w-sm">
           Save your favourite automotive frames and minimalist artwork here to easily purchase later.
         </p>
         <Link
           to="/shop"
-          className="mt-6 px-8 py-3 bg-neutral-900 text-white rounded-full text-xs uppercase tracking-widest font-semibold hover:bg-neutral-800 transition-colors"
+          className="mt-6 px-8 py-3 bg-white text-neutral-900 rounded-full text-xs uppercase tracking-widest font-semibold hover:bg-neutral-200 transition-colors"
         >
           Explore Catalog
         </Link>
@@ -29,14 +29,14 @@ export const WishlistPage: React.FC = () => {
   }
 
   return (
-    <div className="bg-neutral-50 min-h-screen py-6 sm:py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen py-4 sm:py-12">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center mb-6 sm:mb-8">
           <div>
             <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-neutral-400">
               Saved Pieces
             </span>
-            <h1 className="font-serif text-2xl sm:text-4xl text-neutral-900 mt-1">
+            <h1 className="font-serif text-2xl sm:text-4xl text-white mt-1">
               My Wishlist ({wishlistProducts.length})
             </h1>
           </div>
@@ -44,7 +44,7 @@ export const WishlistPage: React.FC = () => {
           <button
             type="button"
             onClick={clearWishlist}
-            className="text-xs text-neutral-500 hover:text-black underline"
+            className="text-xs text-neutral-400 hover:text-white underline transition-colors"
           >
             Clear Wishlist
           </button>

@@ -117,21 +117,21 @@ export const LoginPage: React.FC = () => {
   }
 
   return (
-    <div className="bg-neutral-50 min-h-screen py-16 flex items-center justify-center">
+    <div className="min-h-screen py-16 flex items-center justify-center">
       <div className="max-w-md w-full mx-4">
-        <div className="bg-white p-8 sm:p-10 rounded-2xl border border-neutral-200 shadow-sm space-y-6">
+        <div className="bg-white/5 backdrop-blur-md p-8 sm:p-10 rounded-2xl border border-white/10 shadow-2xl space-y-6 text-white">
           <div className="text-center">
-            <span className="font-serif text-2xl tracking-widest uppercase text-neutral-900">
+            <span className="font-serif text-2xl tracking-widest uppercase text-white">
               Your Framies
             </span>
-            <h1 className="text-lg font-semibold text-neutral-800 mt-2">Sign In</h1>
-            <p className="text-xs text-neutral-500 mt-1">
+            <h1 className="text-lg font-semibold text-white mt-2">Sign In</h1>
+            <p className="text-xs text-neutral-400 mt-1">
               Access your saved addresses, custom photo frames, and active shipments.
             </p>
           </div>
 
           {/* Mode Switcher Tabs */}
-          <div className="flex border-b border-neutral-200 text-xs font-semibold">
+          <div className="flex border-b border-white/10 text-xs font-semibold">
             <button
               type="button"
               onClick={() => {
@@ -140,8 +140,8 @@ export const LoginPage: React.FC = () => {
               }}
               className={`flex-1 py-2.5 text-center transition-all border-b-2 flex items-center justify-center gap-1.5 ${
                 loginMode === 'otp'
-                  ? 'border-neutral-900 text-neutral-900'
-                  : 'border-transparent text-neutral-400 hover:text-neutral-700'
+                  ? 'border-white text-white'
+                  : 'border-transparent text-neutral-400 hover:text-neutral-200'
               }`}
             >
               <Phone className="w-3.5 h-3.5" />
@@ -155,17 +155,17 @@ export const LoginPage: React.FC = () => {
               }}
               className={`flex-1 py-2.5 text-center transition-all border-b-2 flex items-center justify-center gap-1.5 ${
                 loginMode === 'password'
-                  ? 'border-neutral-900 text-neutral-900'
-                  : 'border-transparent text-neutral-400 hover:text-neutral-700'
+                  ? 'border-white text-white'
+                  : 'border-transparent text-neutral-400 hover:text-neutral-200'
               }`}
             >
               <KeyRound className="w-3.5 h-3.5" />
-              <span>Email & Password</span>
+              <span>Email &amp; Password</span>
             </button>
           </div>
 
-          {error && <div className="p-3 bg-red-50 text-red-700 text-xs rounded border border-red-200">{error}</div>}
-          {infoMsg && <div className="p-3 bg-emerald-50 text-emerald-800 text-xs rounded border border-emerald-200">{infoMsg}</div>}
+          {error && <div className="p-3 bg-red-500/10 text-red-300 text-xs rounded-xl border border-red-500/30">{error}</div>}
+          {infoMsg && <div className="p-3 bg-emerald-500/10 text-emerald-300 text-xs rounded-xl border border-emerald-500/30">{infoMsg}</div>}
 
           {/* 1. Mobile OTP Authentication Flow */}
           {loginMode === 'otp' && (
@@ -173,11 +173,11 @@ export const LoginPage: React.FC = () => {
               {otpStep === 'phone' ? (
                 <form onSubmit={handleSendOtp} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                    <label className="block text-xs font-semibold text-neutral-300 mb-1">
                       10-Digit Mobile Number
                     </label>
                     <div className="relative flex">
-                      <span className="inline-flex items-center px-3 text-xs font-medium text-neutral-600 bg-neutral-100 border border-r-0 border-neutral-300 rounded-l">
+                      <span className="inline-flex items-center px-3 text-xs font-medium text-neutral-300 bg-white/10 border border-r-0 border-white/20 rounded-l-xl">
                         +91 🇮🇳
                       </span>
                       <input
@@ -187,7 +187,7 @@ export const LoginPage: React.FC = () => {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
                         placeholder="9876543210"
-                        className="w-full px-3 py-2.5 border border-neutral-300 rounded-r text-xs focus:ring-1 focus:ring-black outline-none font-mono"
+                        className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-r-xl text-xs text-white placeholder:text-neutral-500 focus:ring-1 focus:ring-white outline-none font-mono"
                       />
                     </div>
                     <p className="text-[11px] text-neutral-400 mt-1">
@@ -198,7 +198,7 @@ export const LoginPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={phone.length < 10 || isSendingOtp}
-                    className="w-full py-3 bg-neutral-950 hover:bg-neutral-800 disabled:bg-neutral-300 text-white text-xs uppercase tracking-widest font-semibold rounded shadow-md transition-all flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-white hover:bg-neutral-200 disabled:bg-white/20 disabled:text-neutral-500 text-neutral-950 text-xs uppercase tracking-widest font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
                   >
                     <span>{isSendingOtp ? 'Sending Code...' : 'Send OTP'}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -208,7 +208,7 @@ export const LoginPage: React.FC = () => {
                 <form onSubmit={handleVerifyOtp} className="space-y-4">
                   <div>
                     <div className="flex justify-between items-center mb-1">
-                      <label className="text-xs font-semibold text-neutral-700">
+                      <label className="text-xs font-semibold text-neutral-300">
                         Enter 6-Digit OTP
                       </label>
                       <button
@@ -217,7 +217,7 @@ export const LoginPage: React.FC = () => {
                           setOtpStep('phone')
                           setOtp('')
                         }}
-                        className="text-[11px] text-neutral-500 hover:text-black underline"
+                        className="text-[11px] text-neutral-400 hover:text-white underline"
                       >
                         Change (+91 {phone})
                       </button>
@@ -232,19 +232,19 @@ export const LoginPage: React.FC = () => {
                         value={otp}
                         onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                         placeholder="••••••"
-                        className="w-full pl-9 pr-3 py-2.5 border border-neutral-300 rounded text-xs focus:ring-1 focus:ring-black outline-none tracking-widest font-mono text-center text-sm font-bold"
+                        className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white placeholder:text-neutral-500 text-xs focus:ring-1 focus:ring-white outline-none tracking-widest font-mono text-center text-sm font-bold"
                       />
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-neutral-500">
+                  <div className="flex items-center justify-between text-xs text-neutral-400">
                     {resendTimer > 0 ? (
                       <span>Resend OTP in {resendTimer}s</span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => handleSendOtp()}
-                        className="text-neutral-900 font-medium hover:underline flex items-center gap-1"
+                        className="text-white font-medium hover:underline flex items-center gap-1"
                       >
                         <RefreshCw className="w-3 h-3" />
                         Resend OTP
@@ -255,7 +255,7 @@ export const LoginPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={otp.length !== 6 || isVerifying}
-                    className="w-full py-3 bg-neutral-950 hover:bg-neutral-800 disabled:bg-neutral-300 text-white text-xs uppercase tracking-widest font-semibold rounded shadow-md transition-all flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-white hover:bg-neutral-200 disabled:bg-white/20 disabled:text-neutral-500 text-neutral-950 text-xs uppercase tracking-widest font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
                   >
                     <span>{isVerifying ? 'Verifying...' : 'Verify & Sign In'}</span>
                     <ShieldCheck className="w-4 h-4" />
@@ -269,7 +269,7 @@ export const LoginPage: React.FC = () => {
           {loginMode === 'password' && (
             <form onSubmit={handlePasswordSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                <label className="block text-xs font-semibold text-neutral-300 mb-1">
                   Email Address
                 </label>
                 <div className="relative">
@@ -280,15 +280,15 @@ export const LoginPage: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full pl-9 pr-3 py-2.5 border border-neutral-300 rounded text-base sm:text-xs focus:ring-1 focus:ring-black outline-none"
+                    className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white placeholder:text-neutral-500 text-base sm:text-xs focus:ring-1 focus:ring-white outline-none"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <label className="text-xs font-semibold text-neutral-700">Password</label>
-                  <a href="#forgot" className="text-[11px] text-neutral-500 hover:text-black">
+                  <label className="text-xs font-semibold text-neutral-300">Password</label>
+                  <a href="#forgot" className="text-[11px] text-neutral-400 hover:text-white">
                     Forgot?
                   </a>
                 </div>
@@ -300,14 +300,14 @@ export const LoginPage: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-9 pr-3 py-2.5 border border-neutral-300 rounded text-xs focus:ring-1 focus:ring-black outline-none"
+                    className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white placeholder:text-neutral-500 text-xs focus:ring-1 focus:ring-white outline-none"
                   />
                 </div>
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3 bg-neutral-950 hover:bg-neutral-800 text-white text-xs uppercase tracking-widest font-semibold rounded shadow-md transition-all flex items-center justify-center gap-2"
+                className="w-full py-3 bg-white hover:bg-neutral-200 text-neutral-950 text-xs uppercase tracking-widest font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
               >
                 <span>Sign In</span>
                 <ArrowRight className="w-4 h-4" />
@@ -316,9 +316,9 @@ export const LoginPage: React.FC = () => {
           )}
 
           <div className="text-center pt-2">
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-neutral-400">
               Don't have an account?{' '}
-              <Link to="/register" className="font-semibold text-neutral-900 underline">
+              <Link to="/register" className="font-semibold text-white underline hover:text-neutral-200">
                 Create one with Mobile OTP
               </Link>
             </p>

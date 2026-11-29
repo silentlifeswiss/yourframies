@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { ChevronDown, ChevronUp, HelpCircle } from 'lucide-react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 
 export const FaqPage: React.FC = () => {
   const [openIdx, setOpenIdx] = useState<number | null>(0)
@@ -28,41 +28,41 @@ export const FaqPage: React.FC = () => {
   ]
 
   return (
-    <div className="bg-neutral-50 min-h-screen py-16">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
+    <div className="min-h-screen py-8 sm:py-16">
+      <div className="max-w-3xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="text-center mb-8 sm:mb-12">
           <span className="text-[11px] font-bold uppercase tracking-widest text-neutral-400">
             Help Center
           </span>
-          <h1 className="font-serif text-3xl sm:text-4xl text-neutral-900 mt-1">
+          <h1 className="font-serif text-3xl sm:text-4xl text-white mt-1">
             Frequently Asked Questions
           </h1>
-          <p className="mt-2 text-xs sm:text-sm text-neutral-500 font-light">
+          <p className="mt-2 text-xs sm:text-sm text-neutral-300 font-light">
             Everything you need to know about our framing craftsmanship, ordering, shipping, and guarantees.
           </p>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           {faqs.map((faq, idx) => (
             <div
               key={idx}
-              className="bg-white rounded-xl border border-neutral-200 overflow-hidden shadow-2xs"
+              className="bg-white/5 backdrop-blur-md rounded-xl border border-white/10 overflow-hidden shadow-sm"
             >
               <button
                 type="button"
                 onClick={() => setOpenIdx(openIdx === idx ? null : idx)}
-                className="w-full p-5 text-left flex items-center justify-between text-xs sm:text-sm font-semibold text-neutral-900 hover:bg-neutral-50 transition-colors"
+                className="w-full p-4 sm:p-5 text-left flex items-center justify-between text-xs sm:text-sm font-semibold text-white hover:bg-white/5 transition-colors"
               >
                 <span>{faq.q}</span>
                 {openIdx === idx ? (
-                  <ChevronUp className="w-4 h-4 text-neutral-500 shrink-0" />
+                  <ChevronUp className="w-4 h-4 text-neutral-400 shrink-0" />
                 ) : (
-                  <ChevronDown className="w-4 h-4 text-neutral-500 shrink-0" />
+                  <ChevronDown className="w-4 h-4 text-neutral-400 shrink-0" />
                 )}
               </button>
 
               {openIdx === idx && (
-                <div className="px-5 pb-5 text-xs text-neutral-600 font-light leading-relaxed border-t border-neutral-100 pt-3">
+                <div className="px-4 sm:px-5 pb-4 sm:pb-5 text-xs text-neutral-300 font-light leading-relaxed border-t border-white/10 pt-3">
                   {faq.a}
                 </div>
               )}

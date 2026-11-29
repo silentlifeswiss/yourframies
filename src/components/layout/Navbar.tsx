@@ -294,27 +294,27 @@ export const Navbar: React.FC = () => {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-4/5 max-w-sm bg-white h-full shadow-2xl flex flex-col justify-between p-6 z-10 overflow-y-auto">
+          <div className="relative w-4/5 max-w-sm bg-neutral-950/95 backdrop-blur-xl border-r border-white/10 text-white h-full shadow-2xl flex flex-col justify-between p-6 z-10 overflow-y-auto">
             <div>
-              <div className="flex items-center justify-between pb-6 border-b border-neutral-100">
-                <span className="font-serif text-xl tracking-widest uppercase">Your Framies</span>
+              <div className="flex items-center justify-between pb-6 border-b border-white/10">
+                <span className="font-serif text-xl tracking-widest uppercase text-white">Your Framies</span>
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-1 text-neutral-500 hover:text-black"
+                  className="p-1 text-neutral-400 hover:text-white"
                 >
                   <X className="w-6 h-6" />
                 </button>
               </div>
 
-              <div className="py-6 space-y-5 text-sm uppercase tracking-wider font-semibold text-neutral-800">
+              <div className="py-6 space-y-5 text-sm uppercase tracking-wider font-semibold text-neutral-300">
                 <Link
                   to="/shop"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block hover:text-neutral-500"
+                  className="block hover:text-white transition-colors"
                 >
                   All Collections
                 </Link>
@@ -323,7 +323,7 @@ export const Navbar: React.FC = () => {
                     key={cat.id}
                     to={`/shop?category=${cat.slug}`}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block hover:text-neutral-500"
+                    className="block hover:text-white transition-colors text-neutral-400"
                   >
                     {cat.name}
                   </Link>
@@ -331,35 +331,35 @@ export const Navbar: React.FC = () => {
                 <Link
                   to="/customize"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-black font-bold border-l-2 border-black pl-2"
+                  className="block text-white font-bold border-l-2 border-white pl-2"
                 >
                   Custom Frame Builder
                 </Link>
                 <Link
                   to="/track-order"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2 text-neutral-700"
+                  className="flex items-center gap-2 text-neutral-300 hover:text-white transition-colors"
                 >
                   <Truck className="w-4 h-4" /> Track Package
                 </Link>
                 <Link
                   to="/wishlist"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2 text-neutral-700"
+                  className="flex items-center gap-2 text-neutral-300 hover:text-white transition-colors"
                 >
                   <Heart className="w-4 h-4" /> Wishlist ({wishlistCount})
                 </Link>
               </div>
             </div>
 
-            <div className="pt-6 border-t border-neutral-200">
+            <div className="pt-6 border-t border-white/10">
               {isAuthenticated ? (
                 <div className="space-y-3">
-                  <div className="text-xs text-neutral-500">Hello, {user?.name}</div>
+                  <div className="text-xs text-neutral-400">Hello, {user?.name}</div>
                   <Link
                     to="/account"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block text-xs uppercase tracking-wider font-semibold text-neutral-800"
+                    className="block text-xs uppercase tracking-wider font-semibold text-white hover:text-neutral-300"
                   >
                     My Profile & Orders
                   </Link>
@@ -369,7 +369,7 @@ export const Navbar: React.FC = () => {
                       logout()
                       setMobileMenuOpen(false)
                     }}
-                    className="text-xs uppercase tracking-wider text-red-600 font-semibold"
+                    className="text-xs uppercase tracking-wider text-red-400 hover:text-red-300 font-semibold"
                   >
                     Sign Out
                   </button>
@@ -379,14 +379,14 @@ export const Navbar: React.FC = () => {
                   <Link
                     to="/login"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="py-2.5 text-center text-xs uppercase tracking-wider font-semibold border border-neutral-900 rounded-sm text-neutral-900"
+                    className="py-2.5 text-center text-xs uppercase tracking-wider font-semibold border border-white/20 rounded-xl text-white hover:bg-white/10 transition-colors"
                   >
                     Log In
                   </Link>
                   <Link
                     to="/register"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="py-2.5 text-center text-xs uppercase tracking-wider font-semibold bg-neutral-900 text-white rounded-sm"
+                    className="py-2.5 text-center text-xs uppercase tracking-wider font-semibold bg-white text-neutral-950 rounded-xl hover:bg-neutral-200 transition-colors"
                   >
                     Register
                   </Link>
