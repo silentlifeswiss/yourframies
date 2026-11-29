@@ -73,11 +73,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             Save {discountPercent}%
           </div>
         )}
-
-        {/* Frame Format Tag - Always visible on mobile */}
-        <div className="absolute bottom-2 left-2 px-2 py-0.5 bg-black/70 backdrop-blur-md border border-white/10 rounded-md text-[9px] font-mono text-neutral-300">
-          A4 • Ready to Hang
-        </div>
       </div>
 
       {/* Product Details Section */}
