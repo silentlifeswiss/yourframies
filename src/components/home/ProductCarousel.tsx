@@ -22,7 +22,7 @@ export const ProductCarousel: React.FC = () => {
         : activeProducts.slice(0, 4)
 
   return (
-    <section className="py-10 sm:py-16 bg-black border-b border-white/10">
+    <section className="py-10 sm:py-16 bg-white/5 backdrop-blur-md border-b border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 sm:mb-10 gap-4">
           <div>

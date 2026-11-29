@@ -25,7 +25,7 @@ export const CategoryGrid: React.FC = () => {
   }
 
   return (
-    <section className="py-10 sm:py-16 bg-neutral-900/30 backdrop-blur-2xl border-b border-white/10">
+    <section className="py-10 sm:py-16 bg-black border-b border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 sm:mb-10">
           <div>
@@ -52,18 +52,18 @@ export const CategoryGrid: React.FC = () => {
               <Link
                 key={cat.id}
                 to={`/shop?category=${cat.slug}`}
-                className="group relative h-48 sm:h-72 rounded-2xl overflow-hidden bg-neutral-900/40 backdrop-blur-xl border border-white/10 hover:border-amber-400/40 shadow-xl flex flex-col justify-end p-3.5 sm:p-6 transition-all duration-300"
+                className="group relative h-48 sm:h-72 rounded-xl overflow-hidden bg-neutral-950 border border-white/10 hover:border-amber-400/40 shadow-xl flex flex-col justify-end p-3.5 sm:p-6 transition-all duration-300"
               >
                 {cat.imageUrl && (
                   <img
                     src={cat.imageUrl}
                     alt={cat.name}
-                    className="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:opacity-85 group-hover:scale-105 transition-all duration-500 ease-out"
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                     loading="lazy"
                     decoding="async"
                   />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/90 via-neutral-950/40 to-transparent backdrop-blur-[2px]" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
 
                 <div className="relative z-10 text-white">
                   <span className="text-[10px] uppercase tracking-wider text-neutral-300 font-medium">
