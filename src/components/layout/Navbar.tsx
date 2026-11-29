@@ -9,21 +9,17 @@ import {
   Truck,
   Frame,
   LogOut,
-  Box,
-  Sparkles,
 } from 'lucide-react'
 import { useWishlist } from '../../context/WishlistContext'
 import { useAuth } from '../../context/AuthContext'
 import { getStoreProducts, syncProductsFromApi } from '../../data/products'
 import { getStoreCategories, syncCategoriesFromApi, Category } from '../../data/categories'
-import { ThreeDFramesModal } from '../common/ThreeDFramesModal'
 
 export const Navbar: React.FC = () => {
   const { wishlistCount } = useWishlist()
   const { user, isAuthenticated, logout } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
-  const [is3DModalOpen, setIs3DModalOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [categoriesList, setCategoriesList] = useState<Category[]>(() => getStoreCategories())
   const [productsList, setProductsList] = useState(() => getStoreProducts())
@@ -99,17 +95,6 @@ export const Navbar: React.FC = () => {
                   <Truck className="w-3.5 h-3.5 text-neutral-400" />
                   Track Order
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => setIs3DModalOpen(true)}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 hover:bg-amber-400/20 transition-all whitespace-nowrap text-[11px] font-semibold"
-                >
-                  <Box className="w-3.5 h-3.5 text-amber-300" />
-                  <span>3D Frames</span>
-                  <span className="text-[9px] bg-amber-400 text-neutral-950 font-bold px-1.5 py-0.2 rounded-full uppercase tracking-tight">
-                    Soon
-                  </span>
-                </button>
               </nav>
             </div>
 
@@ -200,36 +185,6 @@ export const Navbar: React.FC = () => {
           </div>
         </div>
 
-        {/* Sub-Navbar 3D Frames Banner / Teaser Row */}
-        <div className="border-t border-white/5 bg-black/40 backdrop-blur-md px-3 sm:px-6 py-1.5 text-xs">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 overflow-x-auto scrollbar-none">
-            <button
-              type="button"
-              onClick={() => setIs3DModalOpen(true)}
-              className="group flex items-center gap-2 hover:opacity-95 transition-all text-left"
-            >
-              <span className="flex items-center justify-center w-5 h-5 rounded bg-amber-400/15 border border-amber-400/30 text-amber-300 group-hover:scale-105 transition-transform">
-                <Box className="w-3 h-3" />
-              </span>
-              <span className="text-[11px] sm:text-xs font-medium text-neutral-200 flex items-center gap-1.5 whitespace-nowrap">
-                <strong className="text-white font-semibold">3D Frames Studio:</strong>
-                <span className="text-neutral-400 hidden xs:inline">Interactive room visualizer &amp; AR wall view</span>
-              </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 text-[9px] font-bold uppercase tracking-wider whitespace-nowrap">
-                <Sparkles className="w-2.5 h-2.5" /> Coming Soon
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIs3DModalOpen(true)}
-              className="text-[10px] sm:text-[11px] font-semibold text-neutral-400 hover:text-white underline underline-offset-2 whitespace-nowrap shrink-0 pl-2"
-            >
-              Preview 3D Window &rarr;
-            </button>
-          </div>
-        </div>
-
         {/* Live Search Drawer / Dropdown */}
         {searchOpen && (
           <div className="border-t border-white/10 bg-neutral-950/80 py-4 px-4 sm:px-8">
@@ -283,12 +238,6 @@ export const Navbar: React.FC = () => {
           </div>
         )}
       </header>
-
-      {/* 3D Interactive Modal */}
-      <ThreeDFramesModal
-        isOpen={is3DModalOpen}
-        onClose={() => setIs3DModalOpen(false)}
-      />
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
