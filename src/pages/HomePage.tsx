@@ -22,10 +22,16 @@ const Newsletter = lazy(() =>
 export const HomePage: React.FC = () => {
   const { homepageSections } = useSiteContent()
 
-  // Sort active sections according to order set in Admin Homepage Editor
+  // Ensure categories always follows directly after hero section
   const activeSections = [...homepageSections]
     .filter((s) => s.isActive)
-    .sort((a, b) => a.order - b.order)
+    .sort((a, b) => {
+      if (a.type === 'hero') return -1
+      if (b.type === 'hero') return 1
+      if (a.type === 'categories') return -1
+      if (b.type === 'categories') return 1
+      return a.order - b.order
+    })
 
   const renderSection = (section: HomepageSection) => {
     switch (section.type) {
