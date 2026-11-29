@@ -47,7 +47,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   brandName: 'Your Framies',
   tagline: 'A4 Wall Art & Photo Frames',
   logoText: 'Your Framies',
-  announcementText: 'Free Shipping',
+  announcementText: 'Free Shipping Above ₹999',
   announcementActive: true,
   contactEmail: 'silentlifeswiss@gmail.com',
   contactPhone: '+91 79009 43025',
@@ -172,13 +172,14 @@ function normalizeSettings(raw: Partial<SiteSettings>): SiteSettings {
   }
   if (
     !raw.announcementText ||
+    raw.announcementText === 'Free Shipping' ||
     raw.announcementText.includes('Museum-Quality Frames') ||
     raw.announcementText.includes('A4 Frames') ||
-    raw.announcementText.includes('Deep Black & Minimalist White') ||
+    raw.announcementText.includes('Deep Black') ||
     raw.announcementText.includes('WELCOME10') ||
     raw.announcementText.includes('Pan-India')
   ) {
-    merged.announcementText = DEFAULT_SITE_SETTINGS.announcementText
+    merged.announcementText = 'Free Shipping Above ₹999'
   }
   if (raw.tagline === 'Artisanal Wall Framing') {
     merged.tagline = DEFAULT_SITE_SETTINGS.tagline

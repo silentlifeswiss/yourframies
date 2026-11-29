@@ -381,8 +381,7 @@ const INITIAL_SITE_SETTINGS: DBSiteSettings = {
   brandName: 'Your Framies',
   tagline: 'A4 Wall Art & Photo Frames',
   logoText: 'Your Framies',
-  announcementText:
-    'A4 Frames in Deep Black & Minimalist White • Free Shipping Above ₹999 • Code WELCOME10 for 10% Off',
+  announcementText: 'Free Shipping Above ₹999',
   announcementActive: true,
   contactEmail: 'silentlifeswiss@gmail.com',
   contactPhone: '+91 79009 43025',
@@ -1318,6 +1317,16 @@ class DataStore {
   // Site Settings & Visual Homepage CMS
   // ----------------------------------------------------------------------------
   public async getSettings(): Promise<DBSiteSettings> {
+    if (
+      !this.siteSettings.announcementText ||
+      this.siteSettings.announcementText.includes('A4 Frames') ||
+      this.siteSettings.announcementText.includes('Deep Black') ||
+      this.siteSettings.announcementText.includes('WELCOME10') ||
+      this.siteSettings.announcementText.includes('Pan-India')
+    ) {
+      this.siteSettings.announcementText = 'Free Shipping Above ₹999'
+      this.saveToFile()
+    }
     return this.siteSettings
   }
 

@@ -4,7 +4,16 @@ import { useSiteContent } from '../../context/SiteContentContext'
 export const AnnouncementBar: React.FC = () => {
   const { settings } = useSiteContent()
 
-  if (!settings.announcementActive || !settings.announcementText) {
+  const displayText =
+    !settings.announcementText ||
+    settings.announcementText.includes('A4 Frames') ||
+    settings.announcementText.includes('Deep Black') ||
+    settings.announcementText.includes('WELCOME10') ||
+    settings.announcementText.includes('Pan-India')
+      ? 'Free Shipping Above ₹999'
+      : settings.announcementText
+
+  if (!settings.announcementActive) {
     return null
   }
 
@@ -13,7 +22,7 @@ export const AnnouncementBar: React.FC = () => {
       <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 flex-wrap">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-          <span>{settings.announcementText}</span>
+          <span>{displayText}</span>
         </span>
       </div>
     </div>
