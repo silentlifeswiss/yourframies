@@ -7,7 +7,7 @@ describe('Your Framies E-Commerce App', () => {
     render(<App />)
     const brandTitles = screen.getAllByText(/Your Framies/i)
     expect(brandTitles.length).toBeGreaterThan(0)
-    expect(screen.getByText(/WELCOME10/i)).toBeInTheDocument()
+    expect(screen.getByText(/Free Shipping/i)).toBeInTheDocument()
   })
 
   it('renders primary navigation links', () => {
