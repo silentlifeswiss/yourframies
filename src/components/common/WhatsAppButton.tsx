@@ -19,7 +19,7 @@ export const WhatsAppButton: React.FC = () => {
   return (
     <aside
       aria-label="Direct customer support on WhatsApp"
-      className="fixed bottom-24 sm:bottom-12 right-4 sm:right-6 z-50 flex items-center pointer-events-auto"
+      className="fixed bottom-32 sm:bottom-20 right-4 sm:right-6 z-50 flex items-center pointer-events-auto"
     >
       <a
         href={whatsappUrl}

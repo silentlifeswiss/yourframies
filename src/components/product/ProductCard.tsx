@@ -78,13 +78,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       {/* Product Details Section */}
       <div className="pt-2.5 flex flex-col flex-1 justify-between">
         <Link to={`/product/${product.slug}`} className="block">
-          <h3 className="text-xs sm:text-sm font-semibold text-white line-clamp-1 leading-snug mb-0.5">
+          <h3 className="text-xs sm:text-sm font-semibold text-white line-clamp-2 leading-snug">
             {product.title}
           </h3>
-          <p className="text-[11px] text-neutral-300 truncate font-light flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-            <span>Black &amp; White Frame</span>
-          </p>
         </Link>
 
         {/* Price & Touchscreen-Native Add Action */}
