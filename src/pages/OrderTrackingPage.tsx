@@ -253,8 +253,8 @@ export const OrderTrackingPage: React.FC = () => {
                     <div
                       className={`absolute -left-6 sm:-left-8 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
                         step.done
-                          ? 'bg-white text-neutral-950 ring-4 ring-neutral-900'
-                          : 'bg-white/10 text-neutral-400 ring-4 ring-neutral-900'
+                          ? 'bg-neutral-900 text-white ring-4 ring-white'
+                          : 'bg-neutral-200 text-neutral-400 ring-4 ring-white'
                       }`}
                     >
                       {step.done ? <CheckCircle2 className="w-3.5 h-3.5" /> : idx + 1}
@@ -263,12 +263,12 @@ export const OrderTrackingPage: React.FC = () => {
                     <div>
                       <h4
                         className={`text-xs font-bold uppercase tracking-wider ${
-                          step.done ? 'text-white' : 'text-neutral-500'
+                          step.done ? 'text-neutral-900' : 'text-neutral-400'
                         }`}
                       >
                         {step.label}
                       </h4>
-                      <p className="text-xs text-neutral-400 mt-0.5 font-light">{step.desc}</p>
+                      <p className="text-xs text-neutral-500 mt-0.5 font-light">{step.desc}</p>
                     </div>
                   </div>
                 ))}
@@ -276,23 +276,23 @@ export const OrderTrackingPage: React.FC = () => {
             </div>
 
             {/* Package Items */}
-            <div className="pt-6 border-t border-white/10">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-3">
+            <div className="pt-6 border-t border-neutral-200">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-700 mb-3">
                 Items in Consignment
               </h3>
               <div className="space-y-2">
                 {searchedOrder.items.map((i: any) => (
                   <div
                     key={i.id}
-                    className="flex justify-between items-center text-xs p-3 bg-white/5 rounded-xl border border-white/10"
+                    className="flex justify-between items-center text-xs p-3 bg-neutral-50 rounded border border-neutral-100"
                   >
                     <div>
-                      <p className="font-semibold text-white">{i.title}</p>
-                      <p className="text-[11px] text-neutral-400">
+                      <p className="font-semibold text-neutral-900">{i.title}</p>
+                      <p className="text-[11px] text-neutral-500">
                         {i.customization.frameSize === 'A4' ? 'A4' : `${i.customization.frameSize}"`} • {i.customization.moulding} (Qty: {i.quantity})
                       </p>
                     </div>
-                    <span className="font-bold text-white">
+                    <span className="font-bold text-neutral-900">
                       {formatINR(i.priceINR * i.quantity)}
                     </span>
                   </div>
@@ -301,10 +301,10 @@ export const OrderTrackingPage: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="bg-white/5 backdrop-blur-md p-8 rounded-2xl border border-white/10 text-center space-y-3">
-            <Package className="w-12 h-12 text-neutral-400 mx-auto" />
-            <h3 className="text-sm font-semibold text-white">Track Your Consignment</h3>
-            <p className="text-xs text-neutral-400 max-w-sm mx-auto">
+          <div className="bg-white p-8 rounded-2xl border border-neutral-200 text-center space-y-3">
+            <Package className="w-12 h-12 text-neutral-300 mx-auto" />
+            <h3 className="text-sm font-semibold text-neutral-800">Track Your Consignment</h3>
+            <p className="text-xs text-neutral-500 max-w-sm mx-auto">
               Enter your Order Number (e.g. YF-2026-XXXX) or your registered 10-digit mobile number above to see real-time courier dispatch and delivery milestones.
             </p>
           </div>
