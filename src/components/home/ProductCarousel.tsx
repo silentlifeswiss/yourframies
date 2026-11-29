@@ -28,55 +28,43 @@ export const ProductCarousel: React.FC = () => {
       <section className="py-10 sm:py-16 bg-white/5 backdrop-blur-md border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 sm:mb-10 gap-4">
-            <div className="flex items-center justify-between sm:justify-start gap-4">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>21 × 29.7 cm · Premium Frames</span>
-                </span>
-                <h2 className="font-serif text-3xl sm:text-5xl text-white font-bold mt-1 tracking-tight">
-                  A4
-                </h2>
-              </div>
-              {/* Mobile Right-most Price */}
-              <div className="sm:hidden px-3.5 py-1.5 rounded-xl bg-amber-400/10 border border-amber-400/30">
-                <span className="text-xl font-black font-mono text-amber-300">₹225</span>
-              </div>
+            {/* Title, Price close to A4, and A4 Sizes */}
+            <div className="flex flex-wrap items-baseline gap-2.5 sm:gap-4">
+              <h2 className="font-serif text-3xl sm:text-5xl text-white font-bold tracking-tight">
+                A4
+              </h2>
+              <span className="text-2xl sm:text-4xl font-extrabold font-mono text-amber-300 tracking-tight">
+                ₹225
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-neutral-300 bg-white/10 px-3 py-1 rounded-full border border-white/15 tracking-wide">
+                21 × 29.7 cm
+              </span>
             </div>
 
-            <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-6">
-              {/* Tab Switcher */}
-              <div className="inline-flex p-1 bg-white/10 rounded-full border border-white/20">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('bestsellers')}
-                  className={`px-3.5 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold tracking-wider uppercase rounded-full transition-all ${
-                    activeTab === 'bestsellers'
-                      ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 font-bold shadow-sm'
-                      : 'text-neutral-300 hover:text-white'
-                  }`}
-                >
-                  Bestsellers
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('new-arrivals')}
-                  className={`px-3.5 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold tracking-wider uppercase rounded-full transition-all ${
-                    activeTab === 'new-arrivals'
-                      ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 font-bold shadow-sm'
-                      : 'text-neutral-300 hover:text-white'
-                  }`}
-                >
-                  New Arrivals
-                </button>
-              </div>
-
-              {/* Desktop Right-most Price */}
-              <div className="hidden sm:flex items-center px-4 py-2 rounded-2xl bg-amber-400/10 border border-amber-400/30 shadow-[0_0_20px_rgba(251,191,36,0.15)]">
-                <span className="text-2xl lg:text-3xl font-black font-mono text-amber-300 tracking-tight">
-                  ₹225
-                </span>
-              </div>
+            {/* Tab Switcher */}
+            <div className="inline-flex p-1 bg-white/10 rounded-full border border-white/20 self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={() => setActiveTab('bestsellers')}
+                className={`px-3.5 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold tracking-wider uppercase rounded-full transition-all ${
+                  activeTab === 'bestsellers'
+                    ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 font-bold shadow-sm'
+                    : 'text-neutral-300 hover:text-white'
+                }`}
+              >
+                Bestsellers
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('new-arrivals')}
+                className={`px-3.5 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold tracking-wider uppercase rounded-full transition-all ${
+                  activeTab === 'new-arrivals'
+                    ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 font-bold shadow-sm'
+                    : 'text-neutral-300 hover:text-white'
+                }`}
+              >
+                New Arrivals
+              </button>
             </div>
           </div>
 
@@ -102,20 +90,16 @@ export const ProductCarousel: React.FC = () => {
       <section className="py-10 sm:py-16 bg-white/5 backdrop-blur-md border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-6 sm:mb-10">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-neutral-400 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                <span>29.7 × 42 cm · Large Gallery Size</span>
-              </span>
-              <h2 className="font-serif text-3xl sm:text-5xl text-white font-bold mt-1 tracking-tight">
+            {/* Title, ?? price close to A3, and A3 Sizes */}
+            <div className="flex flex-wrap items-baseline gap-2.5 sm:gap-4">
+              <h2 className="font-serif text-3xl sm:text-5xl text-white font-bold tracking-tight">
                 A3
               </h2>
-            </div>
-
-            {/* Right-most Price for A3 */}
-            <div className="flex items-center px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl bg-white/10 border border-white/20 shadow-sm">
-              <span className="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-neutral-300 tracking-tight">
+              <span className="text-2xl sm:text-4xl font-extrabold font-mono text-neutral-400 tracking-tight">
                 ₹??
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-neutral-300 bg-white/10 px-3 py-1 rounded-full border border-white/15 tracking-wide">
+                29.7 × 42 cm
               </span>
             </div>
           </div>
