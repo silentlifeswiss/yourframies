@@ -86,11 +86,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         {/* Price & Touchscreen-Native Add Action */}
         <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between gap-1.5">
           <div className="flex flex-col">
-            <span className="text-sm sm:text-base font-bold text-amber-300 font-mono tracking-tight leading-none">
+            <span className="text-base sm:text-lg lg:text-xl font-extrabold text-amber-300 font-mono tracking-tight leading-none">
               {formatINR(product.basePriceINR)}
             </span>
             {product.compareAtPriceINR && (
-              <span className="text-[10px] text-neutral-400 line-through font-mono mt-0.5">
+              <span className="text-xs text-neutral-400 line-through font-mono mt-0.5">
                 {formatINR(product.compareAtPriceINR)}
               </span>
             )}
