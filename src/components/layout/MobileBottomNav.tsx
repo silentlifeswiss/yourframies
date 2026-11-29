@@ -78,13 +78,13 @@ export const MobileBottomNav: React.FC = () => {
           >
             <div className={`w-11 h-11 rounded-full flex items-center justify-center shadow-lg transition-all border-2 border-neutral-900 ${
               isActive('/customize')
-                ? 'bg-amber-400 text-neutral-950 shadow-amber-400/30'
-                : 'bg-white text-neutral-950 shadow-white/20'
+                ? 'bg-gradient-to-tr from-amber-400 to-yellow-300 text-neutral-950 shadow-amber-400/40 ring-2 ring-amber-400/50'
+                : 'bg-gradient-to-tr from-amber-400 to-yellow-300 text-neutral-950 shadow-amber-400/25'
             }`}>
-              <Sparkles className="w-5 h-5 text-neutral-950" />
+              <Sparkles className="w-5 h-5 text-neutral-950 stroke-[2.5]" />
             </div>
             <span className={`text-[10px] tracking-wider uppercase font-bold mt-1 ${
-              isActive('/customize') ? 'text-amber-300' : 'text-white'
+              isActive('/customize') ? 'text-amber-300' : 'text-amber-400'
             }`}>
               Studio
             </span>
@@ -98,12 +98,12 @@ export const MobileBottomNav: React.FC = () => {
             aria-label="3D Frames (1 & 2 Inch Depth) - Coming Soon"
           >
             <div className="relative">
-              <Box className="w-5 h-5 text-amber-300 stroke-[1.85]" />
-              <span className="absolute -top-1.5 -right-3 px-1 py-0.2 bg-amber-400 text-neutral-950 rounded-full text-[7px] font-black uppercase tracking-tight shadow-xs">
+              <Box className="w-5 h-5 text-emerald-400 stroke-[1.85]" />
+              <span className="absolute -top-1.5 -right-3 px-1 py-0.2 bg-emerald-500 text-white rounded-full text-[7px] font-black uppercase tracking-tight shadow-xs">
                 Soon
               </span>
             </div>
-            <span className="text-[10px] tracking-wider uppercase font-medium text-amber-300 mt-1">
+            <span className="text-[10px] tracking-wider uppercase font-medium text-emerald-400 mt-1">
               3D Frames
             </span>
           </button>
@@ -121,7 +121,7 @@ export const MobileBottomNav: React.FC = () => {
             <div className="relative">
               <ShoppingBag className={`w-5 h-5 ${isCartActive ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />
               {itemCount > 0 && (
-                <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] px-1 bg-white text-neutral-950 rounded-full text-[9px] font-bold flex items-center justify-center shadow-xs">
+                <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] px-1 bg-emerald-500 text-white rounded-full text-[9px] font-bold flex items-center justify-center shadow-xs">
                   {itemCount > 9 ? '9+' : itemCount}
                 </span>
               )}

@@ -18,16 +18,17 @@ export const ProductCarousel: React.FC = () => {
     activeTab === 'bestsellers'
       ? activeProducts.slice(0, 4)
       : activeProducts.slice(4, 8).length > 0
-      ? activeProducts.slice(4, 8)
-      : activeProducts.slice(0, 4)
+        ? activeProducts.slice(4, 8)
+        : activeProducts.slice(0, 4)
 
   return (
     <section className="py-10 sm:py-16 border-b border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 sm:mb-10 gap-4">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-widest text-neutral-400">
-              Popular Picks
+            <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>Trending Gallery</span>
             </span>
             <h2 className="font-serif text-2xl sm:text-4xl text-white mt-1">
               Popular A4 Frames
@@ -39,22 +40,20 @@ export const ProductCarousel: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('bestsellers')}
-              className={`px-4 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold tracking-wider uppercase rounded-full transition-all ${
-                activeTab === 'bestsellers'
-                  ? 'bg-white text-neutral-900 shadow-sm'
+              className={`px-4 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold tracking-wider uppercase rounded-full transition-all ${activeTab === 'bestsellers'
+                  ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 font-bold shadow-sm'
                   : 'text-neutral-300 hover:text-white'
-              }`}
+                }`}
             >
               Bestsellers
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('new-arrivals')}
-              className={`px-4 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold tracking-wider uppercase rounded-full transition-all ${
-                activeTab === 'new-arrivals'
-                  ? 'bg-white text-neutral-900 shadow-sm'
+              className={`px-4 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold tracking-wider uppercase rounded-full transition-all ${activeTab === 'new-arrivals'
+                  ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 font-bold shadow-sm'
                   : 'text-neutral-300 hover:text-white'
-              }`}
+                }`}
             >
               New Arrivals
             </button>

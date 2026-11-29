@@ -195,7 +195,7 @@ export const FrameCustomizer: React.FC<FrameCustomizerProps> = ({
                 <p className="text-xs text-neutral-600 font-mono mt-0.5">21.0 × 29.7 cm (8.3 × 11.7 in)</p>
               </div>
             </div>
-            <span className="text-[11px] bg-neutral-200 text-neutral-800 font-semibold px-2 py-0.5 rounded">
+            <span className="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded border border-emerald-300">
               Ready to Hang
             </span>
           </div>
@@ -238,16 +238,18 @@ export const FrameCustomizer: React.FC<FrameCustomizerProps> = ({
         <div className="pt-4 border-t border-neutral-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div>
             <span className="text-[10px] sm:text-[11px] uppercase tracking-wider text-neutral-400">Total Price</span>
-            <div className="text-xl sm:text-2xl font-bold text-neutral-900">{formatINR(finalPrice)}</div>
-            <p className="text-[10px] text-neutral-500">Taxes included • Free Pan-India Delivery</p>
+            <div className="text-xl sm:text-2xl font-bold text-amber-600 font-mono">{formatINR(finalPrice)}</div>
+            <p className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1 mt-0.5">
+              <span>●</span> Free Pan-India Delivery Included
+            </p>
           </div>
 
           <button
             type="button"
             onClick={handleAddToCart}
-            className="w-full sm:w-auto sm:flex-1 sm:max-w-xs py-3.5 px-6 rounded-md bg-neutral-950 hover:bg-neutral-800 text-white text-xs uppercase tracking-widest font-semibold shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+            className="w-full sm:w-auto sm:flex-1 sm:max-w-xs py-3.5 px-6 rounded-md bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 text-xs uppercase tracking-widest font-bold shadow-lg hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
           >
-            <Check className="w-4 h-4" />
+            <Check className="w-4 h-4 stroke-[2.5]" />
             Add To Bag
           </button>
         </div>

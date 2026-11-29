@@ -4,38 +4,42 @@ import { Shield, Sparkles, Truck, RefreshCcw } from 'lucide-react'
 export const WhyChooseUs: React.FC = () => {
   const pillars = [
     {
-      icon: <Shield className="w-6 h-6 text-neutral-900" />,
+      icon: <Shield className="w-5 h-5 text-emerald-400" />,
+      iconBg: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
       title: 'Standard A4 Size',
       desc: 'Every artwork and custom photo arrives in a clean 21 × 29.7 cm A4 frame ready to hang on your wall or place on a desk.',
     },
     {
-      icon: <Sparkles className="w-6 h-6 text-neutral-900" />,
+      icon: <Sparkles className="w-5 h-5 text-amber-300" />,
+      iconBg: 'bg-amber-400/15 border-amber-400/30 text-amber-300',
       title: 'Deep Black & Minimalist White',
       desc: 'Focused on two clean finishes crafted to complement both bold automotive prints and quiet minimalist interiors.',
     },
     {
-      icon: <Truck className="w-6 h-6 text-neutral-900" />,
+      icon: <Truck className="w-5 h-5 text-emerald-400" />,
+      iconBg: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400',
       title: 'Express Pan-India Delivery',
       desc: 'Dispatched with protective packaging and live order tracking across serviceable Indian PIN codes.',
     },
     {
-      icon: <RefreshCcw className="w-6 h-6 text-neutral-900" />,
+      icon: <RefreshCcw className="w-5 h-5 text-amber-300" />,
+      iconBg: 'bg-amber-400/15 border-amber-400/30 text-amber-300',
       title: 'Damage Replacement Guarantee',
       desc: 'If a frame arrives damaged in transit, send us a photo within 48 hours and we ship a free replacement.',
     },
   ]
 
   return (
-    <section className="py-10 sm:py-16 bg-neutral-50 border-b border-neutral-200">
+    <section className="py-12 sm:py-16 bg-neutral-950 border-b border-white/10 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-neutral-500">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
             Why Your Framies
           </span>
-          <h2 className="font-serif text-2xl sm:text-4xl text-neutral-900 mt-1">
+          <h2 className="font-serif text-2xl sm:text-4xl text-white mt-1">
             Built Clean. Ready to Hang.
           </h2>
-          <p className="mt-2 sm:mt-3 text-sm text-neutral-600 leading-relaxed">
+          <p className="mt-2 sm:mt-3 text-sm text-neutral-300 leading-relaxed">
             Consistent A4 sizing, crisp print clarity, and protective Pan-India shipping on every frame.
           </p>
         </div>
@@ -44,15 +48,15 @@ export const WhyChooseUs: React.FC = () => {
           {pillars.map((p, idx) => (
             <div
               key={idx}
-              className="bg-white p-5 sm:p-6 rounded-xl border border-neutral-200/80 shadow-xs flex flex-col items-start"
+              className="bg-neutral-900/80 p-5 sm:p-6 rounded-2xl border border-white/10 shadow-lg flex flex-col items-start backdrop-blur-sm"
             >
-              <div className="w-11 h-11 rounded-lg bg-neutral-100 flex items-center justify-center mb-4">
+              <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-4 border ${p.iconBg}`}>
                 {p.icon}
               </div>
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-neutral-900 mb-2">
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-white mb-2">
                 {p.title}
               </h3>
-              <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">{p.desc}</p>
+              <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed font-light">{p.desc}</p>
             </div>
           ))}
         </div>

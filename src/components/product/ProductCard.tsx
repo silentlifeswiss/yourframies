@@ -67,9 +67,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           <Heart className={`w-4 h-4 ${inWishlist ? 'fill-red-400 text-red-400' : ''}`} />
         </button>
 
-        {/* Discount Badge */}
+        {/* Discount Badge - Emerald Green */}
         {discountPercent > 0 && (
-          <div className="absolute top-2 left-2 px-2 py-0.5 bg-emerald-500/90 text-white text-[9px] tracking-wider font-bold uppercase rounded-full shadow-md">
+          <div className="absolute top-2 left-2 px-2 py-0.5 bg-emerald-500 text-white text-[9px] tracking-wider font-bold uppercase rounded-full shadow-md border border-emerald-400/40">
             Save {discountPercent}%
           </div>
         )}
@@ -78,35 +78,41 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       {/* Product Details Section */}
       <div className="pt-2.5 flex flex-col flex-1 justify-between">
         <Link to={`/product/${product.slug}`} className="block">
-          <h3 className="text-xs sm:text-sm font-semibold text-white line-clamp-1 leading-snug">
-            {product.title}
-          </h3>
-          <p className="mt-0.5 text-[11px] text-neutral-400 truncate font-light">
-            Deep Black &amp; Studio White Moulding
+          <div className="flex items-center justify-between gap-1 mb-0.5">
+            <h3 className="text-xs sm:text-sm font-semibold text-white line-clamp-1 leading-snug">
+              {product.title}
+            </h3>
+            <span className="text-[10px] font-bold text-amber-300 flex items-center gap-0.5 shrink-0">
+              ★ 4.9
+            </span>
+          </div>
+          <p className="text-[11px] text-neutral-300 truncate font-light flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+            <span>A4 Handcrafted • Black &amp; White</span>
           </p>
         </Link>
 
         {/* Price & Touchscreen-Native Add Action */}
-        <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between gap-1.5">
+        <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between gap-1.5">
           <div className="flex flex-col">
-            <span className="text-sm sm:text-base font-bold text-white font-mono tracking-tight leading-none">
+            <span className="text-sm sm:text-base font-bold text-amber-300 font-mono tracking-tight leading-none">
               {formatINR(product.basePriceINR)}
             </span>
             {product.compareAtPriceINR && (
-              <span className="text-[10px] text-neutral-500 line-through font-mono mt-0.5">
+              <span className="text-[10px] text-neutral-400 line-through font-mono mt-0.5">
                 {formatINR(product.compareAtPriceINR)}
               </span>
             )}
           </div>
 
-          {/* Always-visible Touch Add Button with tactile feedback */}
+          {/* Golden Yellow Vibrant Touch Add Button */}
           <button
             type="button"
             onClick={handleQuickAdd}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white text-neutral-950 font-bold text-xs shadow-md active:scale-90 active:bg-neutral-200 transition-all shrink-0"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 font-bold text-xs shadow-[0_2px_12px_rgba(251,191,36,0.35)] active:scale-90 transition-all shrink-0 hover:from-amber-300 hover:to-yellow-200"
             aria-label={`Add ${product.title} to bag`}
           >
-            <ShoppingBag className="w-3.5 h-3.5 stroke-[2.25]" />
+            <ShoppingBag className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>Add</span>
           </button>
         </div>

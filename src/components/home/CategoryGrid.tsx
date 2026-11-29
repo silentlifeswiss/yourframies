@@ -29,8 +29,8 @@ export const CategoryGrid: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 sm:mb-10">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-widest text-neutral-400">
-              Collections
+            <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
+              Curated Collections
             </span>
             <h2 className="font-serif text-2xl sm:text-4xl text-white mt-1">
               Shop by Category
@@ -38,10 +38,10 @@ export const CategoryGrid: React.FC = () => {
           </div>
           <Link
             to="/shop"
-            className="mt-3 md:mt-0 text-xs font-semibold uppercase tracking-widest text-neutral-200 hover:text-white transition-colors flex items-center gap-1.5 min-h-[36px]"
+            className="mt-3 md:mt-0 text-xs font-semibold uppercase tracking-widest text-amber-300 hover:text-amber-200 transition-colors flex items-center gap-1.5 min-h-[36px]"
           >
             <span>View All Frames</span>
-            <ArrowUpRight className="w-4 h-4" />
+            <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
           </Link>
         </div>
 

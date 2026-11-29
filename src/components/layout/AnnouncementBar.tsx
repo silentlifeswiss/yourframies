@@ -9,9 +9,12 @@ export const AnnouncementBar: React.FC = () => {
   }
 
   return (
-    <div className="bg-white/10 backdrop-blur-sm text-neutral-100 text-[11px] sm:text-xs font-medium py-2 px-4 text-center tracking-wider uppercase border-b border-white/10 transition-all">
-      <div className="max-w-7xl mx-auto flex items-center justify-center gap-4 flex-wrap">
-        <span>{settings.announcementText}</span>
+    <div className="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-300 text-neutral-950 text-[11px] sm:text-xs font-bold py-1.5 px-3 text-center tracking-wide shadow-sm transition-all border-b border-amber-500/30">
+      <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 flex-wrap">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+          <span>{settings.announcementText}</span>
+        </span>
       </div>
     </div>
   )

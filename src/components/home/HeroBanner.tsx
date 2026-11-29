@@ -52,7 +52,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 flex flex-col items-start justify-center">
         {/* Subtle pill tag */}
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-neutral-100 text-[11px] sm:text-xs tracking-wider uppercase font-medium mb-4 sm:mb-6">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/15 backdrop-blur-md border border-amber-400/40 text-amber-300 text-[11px] sm:text-xs tracking-wider uppercase font-semibold mb-4 sm:mb-6 shadow-[0_2px_12px_rgba(251,191,36,0.15)]">
           <Sparkles className="w-3.5 h-3.5 text-amber-300" />
           <span>{finalBadge}</span>
         </div>
@@ -70,10 +70,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
           <Link
             to={finalCtaLink}
-            className="px-6 sm:px-8 py-3.5 min-h-[48px] bg-white text-neutral-900 text-xs uppercase tracking-widest font-semibold hover:bg-neutral-200 transition-colors text-center shadow-xl flex items-center justify-center gap-2 rounded-xs active:scale-[0.98]"
+            className="px-6 sm:px-8 py-3.5 min-h-[48px] bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-300 text-neutral-950 text-xs uppercase tracking-widest font-bold hover:brightness-105 transition-all text-center shadow-[0_4px_20px_rgba(251,191,36,0.35)] flex items-center justify-center gap-2 rounded-xs active:scale-[0.98]"
           >
             <span>{finalCtaText}</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 stroke-[2.5]" />
           </Link>
           <Link
             to="/customize"
@@ -81,6 +81,22 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           >
             Frame Your Photo
           </Link>
+        </div>
+
+        {/* Mobile-Friendly Trust Highlights */}
+        <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-2.5 sm:gap-4 text-xs font-medium">
+          <div className="flex items-center gap-1.5 bg-neutral-900/90 px-3 py-1.5 rounded-full border border-emerald-500/40 text-emerald-300 shadow-sm">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>Fast Pan-India Delivery</span>
+          </div>
+          <div className="flex items-center gap-1.5 bg-neutral-900/90 px-3 py-1.5 rounded-full border border-amber-400/40 text-amber-300 shadow-sm">
+            <span className="text-amber-300 font-bold">★ 4.9</span>
+            <span>Top Rated Finish</span>
+          </div>
+          <div className="flex items-center gap-1.5 bg-neutral-900/90 px-3 py-1.5 rounded-full border border-emerald-500/40 text-emerald-300 shadow-sm">
+            <span className="text-emerald-400 font-bold">✓</span>
+            <span>Damage Replacement Guarantee</span>
+          </div>
         </div>
       </div>
     </section>
