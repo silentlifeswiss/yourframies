@@ -208,6 +208,8 @@ export const CheckoutPage: React.FC = () => {
           shippingAddress: createdOrder.shippingAddress,
           items: createdOrder.items,
           notes: createdOrder.notes,
+          awbCode: createdOrder.awbCode,
+          courierPartner: createdOrder.courierPartner,
         } as any)
 
         clearCart()
@@ -276,6 +278,8 @@ export const CheckoutPage: React.FC = () => {
                 items: createdOrder.items,
                 notes: createdOrder.notes,
                 razorpayPaymentId: createdOrder.razorpayPaymentId,
+                awbCode: createdOrder.awbCode,
+                courierPartner: createdOrder.courierPartner,
               } as any)
 
               clearCart()

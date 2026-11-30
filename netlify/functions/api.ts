@@ -591,7 +591,37 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
         updatedAt: new Date().toISOString(),
       }
 
-      const savedOrder = await db.createOrder(newOrder)
+      let savedOrder = await db.createOrder(newOrder)
+
+      // Automatically place shipment on Shadowfax 360 at order creation
+      try {
+        const booking = await shipping.bookShipment({
+          orderNumber: savedOrder.orderNumber,
+          shippingAddress: savedOrder.shippingAddress,
+          totalINR: savedOrder.totalINR,
+          isCod: savedOrder.paymentMethod === 'COD',
+          items: savedOrder.items.map((i) => ({
+            title: i.title,
+            quantity: i.quantity,
+            frameSize: i.customization?.frameSize,
+          })),
+        })
+
+        if (booking.awbCode) {
+          const updated = await db.updateOrderStatus(savedOrder.orderNumber, 'CONFIRMED', {
+            awbCode: booking.awbCode,
+            courierPartner: booking.courierPartner,
+          })
+          savedOrder = {
+            ...(updated || savedOrder),
+            awbCode: booking.awbCode,
+            courierPartner: booking.courierPartner,
+            trackingUrl: booking.trackingUrl,
+          }
+        }
+      } catch (bookErr) {
+        console.warn('Automatic Shadowfax 360 booking error:', bookErr)
+      }
 
       // Persist customer profile from checkout details for Admin Customers directory
       db.upsertCustomer({

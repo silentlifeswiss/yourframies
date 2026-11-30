@@ -81,8 +81,21 @@ export const OrderConfirmationPage: React.FC = () => {
               </p>
             </div>
             <div>
-              <span className="text-neutral-400 uppercase text-[10px] font-bold">Estimated Delivery</span>
-              <p className="font-bold text-white mt-0.5">3 - 5 Business Days</p>
+              <span className="text-neutral-400 uppercase text-[10px] font-bold">Courier &amp; AWB</span>
+              <p className="font-bold text-white mt-0.5">
+                {order.awbCode ? (
+                  <a
+                    href={`https://tracker.shadowfax.in/#/track/${encodeURIComponent(order.awbCode)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-emerald-400 underline font-mono"
+                  >
+                    Shadowfax {order.awbCode}
+                  </a>
+                ) : (
+                  'Shadowfax 360 (3 - 5 Days)'
+                )}
+              </p>
             </div>
           </div>
 

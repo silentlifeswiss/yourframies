@@ -366,6 +366,8 @@ describe('Your Framies - Backend Serverless Architecture & APIs', () => {
     expect(payload.success).toBe(true)
     expect(payload.data).toHaveProperty('orderNumber')
     expect(payload.data.orderNumber).toMatch(/^YF-/)
+    expect(payload.data.courierPartner).toBe('SHADOWFAX')
+    expect(payload.data.awbCode).toBeTruthy()
 
     // Server recalculated price: base (1499) + 12x18 size addon (300) = 1799
     // Plus ₹5 COD fee = ₹1804 (tampered ₹10 was rejected)

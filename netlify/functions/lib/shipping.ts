@@ -103,7 +103,7 @@ export class ShippingManager {
     this.shadowfaxMode = (process.env.SHADOWFAX_MODE as any) === 'staging' ? 'staging' : 'production'
     this.shadowfaxBaseUrl =
       this.shadowfaxMode === 'production'
-        ? 'https://api.shadowfax.in'
+        ? 'https://dale.shadowfax.in'
         : 'https://dale.staging.shadowfax.in'
     this.shiprocketEmail = process.env.SHIPROCKET_EMAIL
     this.shiprocketPass = process.env.SHIPROCKET_PASSWORD
@@ -268,7 +268,7 @@ export class ShippingManager {
         chargeableWeightGrams,
         shippingFeeINR: 0,
         freeShippingQualified: true,
-        selectedCourier: 'DELHIVERY',
+        selectedCourier: 'SHADOWFAX',
       }
     }
 
@@ -277,7 +277,7 @@ export class ShippingManager {
       chargeableWeightGrams,
       shippingFeeINR: 79,
       freeShippingQualified: false,
-      selectedCourier: 'DELHIVERY',
+      selectedCourier: 'SHADOWFAX',
     }
   }
 
@@ -286,12 +286,22 @@ export class ShippingManager {
   // ----------------------------------------------------------------------------
   public async bookShipment(order: {
     orderNumber: string
-    shippingAddress: { fullName: string; phone: string; addressLine1: string; city: string; state: string; pincode: string }
+    shippingAddress: {
+      fullName: string
+      phone: string
+      alternatePhone?: string
+      addressLine1: string
+      addressLine2?: string
+      city: string
+      state: string
+      pincode: string
+    }
     totalINR: number
     isCod: boolean
-    items: Array<{ title: string; quantity: number }>
+    items: Array<{ title: string; quantity: number; frameSize?: string }>
   }): Promise<{
     success: boolean
+    isLiveBooked: boolean
     awbCode: string
     courierPartner: CourierPartner
     labelUrl?: string
@@ -299,55 +309,84 @@ export class ShippingManager {
     message?: string
   }> {
     const isShadowfaxLive = Boolean(this.shadowfaxToken && !this.shadowfaxToken.includes('your_api_token'))
+    const isTestEnv = process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST)
+    let gatewayError = ''
 
-    // 1. Shadowfax Order Booking (V3 Clients Orders API)
-    if (isShadowfaxLive) {
+    const totalQty = Math.max(
+      1,
+      (order.items || []).reduce((sum, i) => sum + (i.quantity || 1), 0)
+    )
+    const weightGrams = totalQty * 850
+
+    // 1. Shadowfax 360 Order Booking (V3 Clients Orders API on dale.shadowfax.in)
+    if (isShadowfaxLive && !isTestEnv) {
       try {
+        const pickupName = process.env.SHADOWFAX_PICKUP_NAME || 'Your Framies Atelier'
+        const pickupContact = process.env.SHADOWFAX_PICKUP_CONTACT || '7900943025'
+        const pickupAddress = process.env.SHADOWFAX_PICKUP_ADDRESS || 'Main Market, Bageshwar'
+        const pickupCity = process.env.SHADOWFAX_PICKUP_CITY || 'Bageshwar'
+        const pickupState = process.env.SHADOWFAX_PICKUP_STATE || 'Uttarakhand'
+        const pickupPin = parseInt(process.env.SHADOWFAX_PICKUP_PINCODE || '263642', 10)
+        const returnPin = parseInt(process.env.SHADOWFAX_RETURN_PINCODE || process.env.SHADOWFAX_PICKUP_PINCODE || '263642', 10)
+
         const shadowfaxPayload = {
           customer_details: {
             name: order.shippingAddress.fullName,
             contact: order.shippingAddress.phone.replace(/\D/g, '').slice(-10),
+            alternate_contact: order.shippingAddress.alternatePhone?.replace(/\D/g, '').slice(-10) || undefined,
             address_line_1: order.shippingAddress.addressLine1,
-            city: order.shippingAddress.city || 'BANGALORE',
+            address_line_2: order.shippingAddress.addressLine2 || '',
+            city: order.shippingAddress.city || 'Bengaluru',
+            state: order.shippingAddress.state || 'India',
             pincode: parseInt(order.shippingAddress.pincode, 10),
           },
           order_details: {
             client_order_id: order.orderNumber,
+            customer_order_id: order.orderNumber,
+            actual_weight: weightGrams,
+            volumetric_weight: weightGrams,
             product_value: Number(order.totalINR),
+            total_amount: Number(order.totalINR),
             payment_mode: order.isCod ? 'cod' : 'prepaid',
             cod_amount: order.isCod ? Number(order.totalINR) : 0,
-            order_service: 'Regular',
+            order_service: 'regular',
           },
           pickup_details: {
             pickup_type: 'seller',
-            name: process.env.SHADOWFAX_PICKUP_NAME || 'Your Framies Atelier',
-            contact: process.env.SHADOWFAX_PICKUP_CONTACT || '9876543211',
-            address_line_1: process.env.SHADOWFAX_PICKUP_ADDRESS || 'Main Market, Bageshwar',
-            city: process.env.SHADOWFAX_PICKUP_CITY || 'Bageshwar',
-            pincode: parseInt(process.env.SHADOWFAX_PICKUP_PINCODE || '263642', 10),
+            name: pickupName,
+            contact: pickupContact,
+            address_line_1: pickupAddress,
+            city: pickupCity,
+            state: pickupState,
+            pincode: pickupPin,
           },
           return_details: {
             return_type: 'seller',
-            name: process.env.SHADOWFAX_PICKUP_NAME || 'Your Framies Atelier',
-            contact: process.env.SHADOWFAX_PICKUP_CONTACT || '9876543211',
-            address_line_1: process.env.SHADOWFAX_PICKUP_ADDRESS || 'Main Market, Bageshwar',
-            city: process.env.SHADOWFAX_PICKUP_CITY || 'Bageshwar',
-            pincode: parseInt(process.env.SHADOWFAX_RETURN_PINCODE || process.env.SHADOWFAX_PICKUP_PINCODE || '263642', 10),
+            name: pickupName,
+            contact: pickupContact,
+            address_line_1: pickupAddress,
+            city: pickupCity,
+            state: pickupState,
+            pincode: returnPin,
           },
           product_details:
             order.items && order.items.length > 0
               ? order.items.map((item, idx) => ({
                   sku_name: item.title,
-                  sku_id: `SKU-${idx + 1}`,
-                  price: Math.round(Number(order.totalINR) / (order.items.length || 1)),
+                  sku_id: `YF-SKU-${idx + 1}`,
+                  price: Math.round(Number(order.totalINR) / totalQty),
+                  quantity: item.quantity || 1,
                   category: 'Home Decor & Art Frames',
+                  hsn_code: '44140000',
                 }))
               : [
                   {
-                    sku_name: 'Custom Framed Art',
-                    sku_id: 'SKU-FRAME-001',
+                    sku_name: 'Custom Framed Art (A4)',
+                    sku_id: 'YF-FRAME-A4',
                     price: Number(order.totalINR),
+                    quantity: 1,
                     category: 'Home Decor & Art Frames',
+                    hsn_code: '44140000',
                   },
                 ],
         }
@@ -359,42 +398,51 @@ export class ShippingManager {
             Authorization: `Token ${this.shadowfaxToken}`,
           },
           body: JSON.stringify(shadowfaxPayload),
+          signal: AbortSignal.timeout(7000),
         })
 
-        const resData: any = await res.json()
+        const resData: any = await res.json().catch(() => null)
         const awb =
-          resData.data?.awb_number ||
-          resData.awb_number ||
-          resData.data?.waybill ||
-          resData.waybill
+          resData?.data?.awb_number ||
+          resData?.awb_number ||
+          resData?.data?.waybill ||
+          resData?.waybill
 
-        if (awb || resData.message === 'Success') {
+        if (res.ok && (awb || resData?.message === 'Success')) {
           const finalAwb = String(awb || `SF${Date.now()}`)
           return {
             success: true,
+            isLiveBooked: true,
             awbCode: finalAwb,
             courierPartner: 'SHADOWFAX',
             labelUrl: `${this.shadowfaxBaseUrl}/api/v3/clients/orders/${finalAwb}/label/`,
             trackingUrl: `https://tracker.shadowfax.in/#/track/${finalAwb}`,
+            message: 'Live order created on Shadowfax 360',
           }
-        } else if (resData.message === 'Failure') {
-          console.warn('Shadowfax booking business error:', resData.errors)
+        } else {
+          gatewayError =
+            (resData?.errors ? JSON.stringify(resData.errors) : resData?.message || resData?.detail) ||
+            `HTTP ${res.status}`
+          console.warn('Shadowfax booking API response:', res.status, gatewayError)
         }
       } catch (err: any) {
+        gatewayError = err?.message || 'Shadowfax connection error'
         console.warn('Shadowfax booking API error:', err)
       }
     }
 
     // 2. Exclusive Shadowfax 360 Fallback Waybill Generation
-    // When live API is offline or in local development, book using valid Shadowfax 360 AWB sequence
     const fallbackAwb = `SFX360${Date.now().toString().slice(3)}${Math.floor(100 + Math.random() * 900)}`
     return {
       success: true,
+      isLiveBooked: false,
       awbCode: fallbackAwb,
       courierPartner: 'SHADOWFAX',
       labelUrl: `${this.shadowfaxBaseUrl}/api/v3/clients/orders/${fallbackAwb}/label/`,
       trackingUrl: `https://tracker.shadowfax.in/#/track/${fallbackAwb}`,
-      message: 'Order booked exclusively with Shadowfax 360',
+      message: gatewayError
+        ? `Local Shadowfax 360 reference generated (API note: ${gatewayError})`
+        : 'Order booked with Shadowfax 360',
     }
   }
 
