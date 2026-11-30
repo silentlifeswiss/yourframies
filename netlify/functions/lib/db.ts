@@ -434,7 +434,15 @@ class DataStore {
   private storageFilePath: string
 
   constructor() {
-    this.storageFilePath = path.join(process.cwd(), '.server_datastore.json')
+    const isServerless = Boolean(
+      process.env.NETLIFY ||
+      process.env.AWS_LAMBDA_FUNCTION_NAME ||
+      process.env.LAMBDA_TASK_ROOT ||
+      process.env.VERCEL
+    )
+    this.storageFilePath = isServerless
+      ? path.join('/tmp', '.server_datastore.json')
+      : path.join(process.cwd(), '.server_datastore.json')
     this.loadFromFile()
     this.initPromise = this.initializePostgres()
   }
