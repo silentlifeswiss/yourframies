@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { User, Mail, Phone, Lock, ArrowRight, ShieldCheck, RefreshCw } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { isValidIndianPhone, normalizeIndianPhone } from '../utils/formatters'
 
 export const RegisterPage: React.FC = () => {
   const [name, setName] = useState('')
@@ -9,6 +10,7 @@ export const RegisterPage: React.FC = () => {
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [otp, setOtp] = useState('')
+  const [challengeToken, setChallengeToken] = useState('')
   const [isOtpSent, setIsOtpSent] = useState(false)
   const [resendTimer, setResendTimer] = useState(0)
   const [isSendingOtp, setIsSendingOtp] = useState(false)
@@ -44,36 +46,28 @@ export const RegisterPage: React.FC = () => {
       return
     }
 
-    let cleanPhone = phone.replace(/\D/g, '')
-    if (cleanPhone.length > 10 && cleanPhone.startsWith('91')) {
-      cleanPhone = cleanPhone.slice(2, 12)
-    } else if (cleanPhone.length > 10 && cleanPhone.startsWith('0')) {
-      cleanPhone = cleanPhone.slice(1, 11)
-    } else {
-      cleanPhone = cleanPhone.slice(-10)
-    }
+    const cleanPhone = normalizeIndianPhone(phone)
 
-    if (cleanPhone.length !== 10) {
-      setError('Please provide a valid 10-digit Indian mobile number.')
+    if (!isValidIndianPhone(cleanPhone)) {
+      setError('Please provide a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.')
       return
     }
 
+    setPhone(cleanPhone)
     setIsSendingOtp(true)
     try {
       const res = await sendOtp(cleanPhone, 'register')
       if (res.success) {
+        setChallengeToken(res.challengeToken || '')
         setIsOtpSent(true)
         setResendTimer(30)
         setOtp('')
-        setInfoMsg(res.message || `Verification code sent to +91 ${cleanPhone}. Please check your SMS inbox.`)
+        setInfoMsg(res.message || `Verification code sent via SMS to +91 ${cleanPhone}.`)
       } else {
         setError(res.message || 'Unable to send OTP. Please check mobile number.')
       }
     } catch {
-      setIsOtpSent(true)
-      setResendTimer(30)
-      setOtp('')
-      setInfoMsg(`Verification code sent to +91 ${cleanPhone}. Please check your SMS inbox.`)
+      setError('Connection error while sending OTP. Please try again.')
     } finally {
       setIsSendingOtp(false)
     }
@@ -83,17 +77,10 @@ export const RegisterPage: React.FC = () => {
     e.preventDefault()
     setError('')
 
-    let cleanPhone = phone.replace(/\D/g, '')
-    if (cleanPhone.length > 10 && cleanPhone.startsWith('91')) {
-      cleanPhone = cleanPhone.slice(2, 12)
-    } else if (cleanPhone.length > 10 && cleanPhone.startsWith('0')) {
-      cleanPhone = cleanPhone.slice(1, 11)
-    } else {
-      cleanPhone = cleanPhone.slice(-10)
-    }
+    const cleanPhone = normalizeIndianPhone(phone)
 
-    if (cleanPhone.length !== 10) {
-      setError('Please provide a valid 10-digit Indian mobile number.')
+    if (!isValidIndianPhone(cleanPhone)) {
+      setError('Please provide a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.')
       return
     }
 
@@ -102,7 +89,8 @@ export const RegisterPage: React.FC = () => {
       return
     }
 
-    if (otp.trim().length !== 6) {
+    const cleanOtp = otp.replace(/\D/g, '').trim()
+    if (cleanOtp.length !== 6) {
       setError('Please enter the 6-digit OTP sent to your phone.')
       return
     }
@@ -113,7 +101,8 @@ export const RegisterPage: React.FC = () => {
         name: name.trim(),
         email: email.trim(),
         phone: cleanPhone,
-        otp: otp.trim(),
+        otp: cleanOtp,
+        challengeToken: challengeToken || undefined,
       })
 
       if (res.success) {
@@ -205,16 +194,7 @@ export const RegisterPage: React.FC = () => {
                   required
                   disabled={isOtpSent}
                   value={phone}
-                  onChange={(e) => {
-                    const raw = e.target.value.replace(/\D/g, '')
-                    if (raw.length > 10 && raw.startsWith('91')) {
-                      setPhone(raw.slice(2, 12))
-                    } else if (raw.length > 10 && raw.startsWith('0')) {
-                      setPhone(raw.slice(1, 11))
-                    } else {
-                      setPhone(raw.slice(-10))
-                    }
-                  }}
+                  onChange={(e) => setPhone(normalizeIndianPhone(e.target.value))}
                   placeholder="9876543210"
                   className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-r-xl text-white placeholder:text-neutral-500 text-xs focus:ring-1 focus:ring-white outline-none font-mono disabled:opacity-50"
                 />

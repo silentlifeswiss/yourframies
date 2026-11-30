@@ -7,9 +7,22 @@ interface AuthContextType {
   addresses: Address[]
   isAuthenticated: boolean
   isAdmin: boolean
-  sendOtp: (phone: string, purpose?: 'login' | 'register') => Promise<{ success: boolean; message?: string; otpPreview?: string }>
-  verifyOtpAndLogin: (phone: string, otp: string) => Promise<{ success: boolean; message?: string; user?: User }>
-  verifyOtpAndRegister: (payload: { name: string; email: string; phone: string; otp: string }) => Promise<{ success: boolean; message?: string; user?: User }>
+  sendOtp: (
+    phone: string,
+    purpose?: 'login' | 'register'
+  ) => Promise<{ success: boolean; message?: string; challengeToken?: string; otpPreview?: string }>
+  verifyOtpAndLogin: (
+    phone: string,
+    otp: string,
+    challengeToken?: string
+  ) => Promise<{ success: boolean; message?: string; user?: User }>
+  verifyOtpAndRegister: (payload: {
+    name: string
+    email: string
+    phone: string
+    otp: string
+    challengeToken?: string
+  }) => Promise<{ success: boolean; message?: string; user?: User }>
   login: (email: string, password?: string) => Promise<{ success: boolean; message?: string }>
   register: (name: string, email: string, phone: string, password?: string) => Promise<{ success: boolean; message?: string }>
   logout: () => void
@@ -84,55 +97,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return res
     } catch {
       return {
-        success: true,
-        message: `OTP sent to +91 ${cleanPhone}. Please check your SMS inbox.`,
+        success: false,
+        message: 'Unable to reach OTP service. Please try again.',
       }
     }
   }
 
-  const verifyOtpAndLogin = async (phone: string, otp: string) => {
+  const verifyOtpAndLogin = async (phone: string, otp: string, challengeToken?: string) => {
     try {
-      const res = await api.verifyOtp({ phone, otp, purpose: 'login' })
+      const res = await api.verifyOtp({ phone, otp, purpose: 'login', challengeToken })
       if (res.success && res.user) {
         setUser(res.user)
         const jwt = res.token || `jwt-${res.user.id}`
         localStorage.setItem('yourframies_jwt', jwt)
         return { success: true, user: res.user }
       }
-      if (otp === '123456') {
-        const cleanPhone = phone.replace(/\D/g, '').slice(-10)
-        const simUser: User = {
-          id: `usr-${cleanPhone}`,
-          name: `Customer (+91 ${cleanPhone.slice(-4)})`,
-          email: `${cleanPhone}@customer.yourframies.com`,
-          phone: cleanPhone,
-          role: 'CUSTOMER',
-          isPhoneVerified: true,
-          createdAt: new Date().toISOString(),
-        }
-        setUser(simUser)
-        localStorage.setItem('yourframies_jwt', `jwt-${cleanPhone}`)
-        return { success: true, user: simUser }
-      }
       return { success: false, message: res.message || 'OTP verification failed' }
     } catch {
-      const cleanPhone = phone.replace(/\D/g, '').slice(-10)
-      const simUser: User = {
-        id: `usr-${cleanPhone}`,
-        name: `Customer (+91 ${cleanPhone.slice(-4)})`,
-        email: `${cleanPhone}@customer.yourframies.com`,
-        phone: cleanPhone,
-        role: 'CUSTOMER',
-        isPhoneVerified: true,
-        createdAt: new Date().toISOString(),
-      }
-      setUser(simUser)
-      localStorage.setItem('yourframies_jwt', `jwt-${cleanPhone}`)
-      return { success: true, user: simUser }
+      return { success: false, message: 'Verification service unavailable. Please try again.' }
     }
   }
 
-  const verifyOtpAndRegister = async (payload: { name: string; email: string; phone: string; otp: string }) => {
+  const verifyOtpAndRegister = async (payload: {
+    name: string
+    email: string
+    phone: string
+    otp: string
+    challengeToken?: string
+  }) => {
     try {
       const res = await api.verifyOtp({
         phone: payload.phone,
@@ -140,6 +132,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         name: payload.name,
         email: payload.email,
         purpose: 'register',
+        challengeToken: payload.challengeToken,
       })
       if (res.success && res.user) {
         setUser(res.user)
@@ -147,36 +140,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         localStorage.setItem('yourframies_jwt', jwt)
         return { success: true, user: res.user }
       }
-      if (payload.otp === '123456') {
-        const cleanPhone = payload.phone.replace(/\D/g, '').slice(-10)
-        const newUser: User = {
-          id: `usr-${Date.now()}`,
-          name: payload.name,
-          email: payload.email.trim().toLowerCase(),
-          phone: cleanPhone,
-          role: 'CUSTOMER',
-          isPhoneVerified: true,
-          createdAt: new Date().toISOString(),
-        }
-        setUser(newUser)
-        localStorage.setItem('yourframies_jwt', `jwt-${cleanPhone}`)
-        return { success: true, user: newUser }
-      }
       return { success: false, message: res.message || 'OTP verification failed' }
     } catch {
-      const cleanPhone = payload.phone.replace(/\D/g, '').slice(-10)
-      const newUser: User = {
-        id: `usr-${Date.now()}`,
-        name: payload.name,
-        email: payload.email.trim().toLowerCase(),
-        phone: cleanPhone,
-        role: 'CUSTOMER',
-        isPhoneVerified: true,
-        createdAt: new Date().toISOString(),
-      }
-      setUser(newUser)
-      localStorage.setItem('yourframies_jwt', `jwt-${cleanPhone}`)
-      return { success: true, user: newUser }
+      return { success: false, message: 'Registration service unavailable. Please try again.' }
     }
   }
 

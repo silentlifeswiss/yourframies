@@ -546,6 +546,7 @@ describe('Your Framies - Backend Serverless Architecture & APIs', () => {
 
     const payload = JSON.parse(res.body)
     expect(payload.success).toBe(true)
+    expect(payload).toHaveProperty('challengeToken')
     expect(payload).toHaveProperty('otpPreview')
     expect(payload.otpPreview).toMatch(/^\d{6}$/)
 
@@ -565,22 +566,26 @@ describe('Your Framies - Backend Serverless Architecture & APIs', () => {
       purpose: 'login',
     })
     const sendRes: any = await handler(sendEvent, {} as any)
-    const otpCode = JSON.parse(sendRes.body).otpPreview
+    const sendData = JSON.parse(sendRes.body)
+    const otpCode = sendData.otpPreview
+    const challengeToken = sendData.challengeToken
 
     // 2. Reject incorrect OTP
     const wrongEvent = createEvent('/auth/verify-otp', 'POST', {
       phone: '9876543210',
       otp: '000000',
+      challengeToken,
     })
     const wrongRes: any = await handler(wrongEvent, {} as any)
     expect(wrongRes.statusCode).toBe(400)
     expect(JSON.parse(wrongRes.body).success).toBe(false)
 
-    // 3. Accept correct OTP
+    // 3. Accept correct OTP with challengeToken
     const correctEvent = createEvent('/auth/verify-otp', 'POST', {
       phone: '9876543210',
       otp: otpCode,
       name: 'Shaurya Customer',
+      challengeToken,
     })
     const correctRes: any = await handler(correctEvent, {} as any)
     expect(correctRes.statusCode).toBe(200)

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Lock, Mail, Phone, ArrowRight, ShieldCheck, KeyRound, RefreshCw, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useAdminAuth } from '../context/AdminAuthContext'
+import { isValidIndianPhone, normalizeIndianPhone } from '../utils/formatters'
 
 export const LoginPage: React.FC = () => {
   const [loginMode, setLoginMode] = useState<'otp' | 'password'>('otp')
@@ -10,6 +11,7 @@ export const LoginPage: React.FC = () => {
   // Mobile OTP State
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState('')
+  const [challengeToken, setChallengeToken] = useState('')
   const [otpStep, setOtpStep] = useState<'phone' | 'code'>('phone')
   const [resendTimer, setResendTimer] = useState(0)
   const [isSendingOtp, setIsSendingOtp] = useState(false)
@@ -42,36 +44,28 @@ export const LoginPage: React.FC = () => {
     setError('')
     setInfoMsg('')
 
-    let cleanPhone = phone.replace(/\D/g, '')
-    if (cleanPhone.length > 10 && cleanPhone.startsWith('91')) {
-      cleanPhone = cleanPhone.slice(2, 12)
-    } else if (cleanPhone.length > 10 && cleanPhone.startsWith('0')) {
-      cleanPhone = cleanPhone.slice(1, 11)
-    } else {
-      cleanPhone = cleanPhone.slice(-10)
-    }
+    const cleanPhone = normalizeIndianPhone(phone)
 
-    if (cleanPhone.length !== 10) {
-      setError('Please enter a valid 10-digit Indian mobile number.')
+    if (!isValidIndianPhone(cleanPhone)) {
+      setError('Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.')
       return
     }
 
+    setPhone(cleanPhone)
     setIsSendingOtp(true)
     try {
       const res = await sendOtp(cleanPhone, 'login')
       if (res.success) {
+        setChallengeToken(res.challengeToken || '')
         setOtpStep('code')
         setResendTimer(30)
         setOtp('')
-        setInfoMsg(res.message || `OTP dispatched to +91 ${cleanPhone}. Please check your phone for the verification code.`)
+        setInfoMsg(res.message || `OTP sent via SMS to +91 ${cleanPhone}.`)
       } else {
         setError(res.message || 'Unable to send OTP. Please try again.')
       }
     } catch {
-      setOtpStep('code')
-      setResendTimer(30)
-      setOtp('')
-      setInfoMsg(`OTP dispatched to +91 ${cleanPhone}. Please check your phone for the verification code.`)
+      setError('Connection error while sending OTP. Please try again.')
     } finally {
       setIsSendingOtp(false)
     }
@@ -82,7 +76,7 @@ export const LoginPage: React.FC = () => {
     e.preventDefault()
     setError('')
 
-    const cleanOtp = otp.trim()
+    const cleanOtp = otp.replace(/\D/g, '').trim()
     if (cleanOtp.length !== 6) {
       setError('Please enter the 6-digit verification code.')
       return
@@ -90,7 +84,7 @@ export const LoginPage: React.FC = () => {
 
     setIsVerifying(true)
     try {
-      const res = await verifyOtpAndLogin(phone, cleanOtp)
+      const res = await verifyOtpAndLogin(phone, cleanOtp, challengeToken || undefined)
       if (res.success) {
         navigate('/account')
       } else {
@@ -196,16 +190,7 @@ export const LoginPage: React.FC = () => {
                         type="tel"
                         required
                         value={phone}
-                        onChange={(e) => {
-                          const raw = e.target.value.replace(/\D/g, '')
-                          if (raw.length > 10 && raw.startsWith('91')) {
-                            setPhone(raw.slice(2, 12))
-                          } else if (raw.length > 10 && raw.startsWith('0')) {
-                            setPhone(raw.slice(1, 11))
-                          } else {
-                            setPhone(raw.slice(-10))
-                          }
-                        }}
+                        onChange={(e) => setPhone(normalizeIndianPhone(e.target.value))}
                         placeholder="9876543210"
                         className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-r-xl text-xs text-white placeholder:text-neutral-500 focus:ring-1 focus:ring-white outline-none font-mono"
                       />

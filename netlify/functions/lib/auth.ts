@@ -264,13 +264,220 @@ interface MobileOtpRecord {
   attempts: number
 }
 
-// In-memory OTP storage with 5-minute TTL
+// In-memory OTP storage with 10-minute TTL
 const otpStore = new Map<string, MobileOtpRecord>()
+const consumedChallengeNonces = new Set<string>()
+
+function isTestEnvironment(): boolean {
+  return process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST)
+}
+
+function signOtpChallenge(phone: string, code: string, purpose: string, expiresAt: number): string {
+  const nonce = crypto.randomBytes(12).toString('hex')
+  const payload = `${phone}:${code}:${purpose}:${expiresAt}:${nonce}`
+  const sig = crypto.createHmac('sha256', JWT_SECRET).update(payload).digest('hex')
+  return `${expiresAt}.${nonce}.${purpose}.${sig}`
+}
+
+function verifyOtpChallenge(
+  token: string,
+  phone: string,
+  enteredOtp: string
+): { valid: boolean; expired?: boolean; alreadyUsed?: boolean } {
+  try {
+    const parts = token.split('.')
+    if (parts.length !== 4) return { valid: false }
+
+    const [expStr, nonce, purpose, sig] = parts
+    const expiresAt = parseInt(expStr, 10)
+    if (!Number.isFinite(expiresAt) || Date.now() > expiresAt) {
+      return { valid: false, expired: true }
+    }
+
+    if (consumedChallengeNonces.has(nonce)) {
+      return { valid: false, alreadyUsed: true }
+    }
+
+    const expectedPayload = `${phone}:${enteredOtp}:${purpose}:${expiresAt}:${nonce}`
+    const expectedSig = crypto.createHmac('sha256', JWT_SECRET).update(expectedPayload).digest('hex')
+
+    const sigBuf = Buffer.from(sig, 'hex')
+    const expectedBuf = Buffer.from(expectedSig, 'hex')
+    if (sigBuf.length !== expectedBuf.length) return { valid: false }
+
+    const isMatch = crypto.timingSafeEqual(sigBuf, expectedBuf)
+    if (isMatch) {
+      consumedChallengeNonces.add(nonce)
+    }
+    return { valid: isMatch }
+  } catch {
+    return { valid: false }
+  }
+}
+
+export function isSmsGatewayConfigured(): boolean {
+  return Boolean(
+    process.env.SMS_API_KEY ||
+      process.env.FAST2SMS_API_KEY ||
+      process.env.TWOFACTOR_API_KEY ||
+      process.env.MSG91_AUTH_KEY ||
+      (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM_NUMBER)
+  )
+}
+
+async function dispatchOtpSms(
+  cleanPhone: string,
+  code: string
+): Promise<{ configured: boolean; dispatched: boolean; provider?: string; error?: string }> {
+  const fast2SmsKey = process.env.FAST2SMS_API_KEY || process.env.SMS_API_KEY
+  const twoFactorKey = process.env.TWOFACTOR_API_KEY
+  const msg91Key = process.env.MSG91_AUTH_KEY
+  const twilioSid = process.env.TWILIO_ACCOUNT_SID
+  const twilioToken = process.env.TWILIO_AUTH_TOKEN
+  const twilioFrom = process.env.TWILIO_FROM_NUMBER
+
+  if (!fast2SmsKey && !twoFactorKey && !msg91Key && !(twilioSid && twilioToken && twilioFrom)) {
+    return { configured: false, dispatched: false, error: 'No SMS gateway API key configured.' }
+  }
+
+  const errors: string[] = []
+
+  // 1. 2Factor Custom OTP API (if explicitly configured via TWOFACTOR_API_KEY)
+  if (twoFactorKey) {
+    try {
+      const twoFactRes = await fetch(
+        `https://2factor.in/API/V1/${encodeURIComponent(twoFactorKey)}/SMS/+91${cleanPhone}/${code}`,
+        { signal: AbortSignal.timeout(5000) }
+      )
+      const twoFactData: any = await twoFactRes.json().catch(() => null)
+      if (twoFactData && twoFactData.Status === 'Success') {
+        return { configured: true, dispatched: true, provider: '2Factor' }
+      }
+      errors.push(`2Factor: ${twoFactData?.Details || `HTTP ${twoFactRes.status}`}`)
+    } catch (err: any) {
+      errors.push(`2Factor: ${err?.message || 'Request failed'}`)
+    }
+  }
+
+  // 2. Fast2SMS Bulk V2 (OTP route, then Quick SMS fallback)
+  if (fast2SmsKey) {
+    try {
+      const res = await fetch('https://www.fast2sms.com/dev/bulkV2', {
+        method: 'POST',
+        headers: {
+          authorization: fast2SmsKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          route: 'otp',
+          variables_values: code,
+          flash: 0,
+          numbers: cleanPhone,
+        }),
+        signal: AbortSignal.timeout(5000),
+      })
+      const data: any = await res.json().catch(() => null)
+      if (data && (data.return === true || data.status_code === 200)) {
+        return { configured: true, dispatched: true, provider: 'Fast2SMS' }
+      }
+
+      const otpRouteMsg = Array.isArray(data?.message) ? data.message.join(', ') : data?.message
+      // Fallback to Quick SMS route 'q' (does not require DLT OTP template)
+      const quickRes = await fetch('https://www.fast2sms.com/dev/bulkV2', {
+        method: 'POST',
+        headers: {
+          authorization: fast2SmsKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          route: 'q',
+          message: `Your Framies verification code is ${code}. Valid for 10 minutes.`,
+          language: 'english',
+          flash: 0,
+          numbers: cleanPhone,
+        }),
+        signal: AbortSignal.timeout(5000),
+      })
+      const quickData: any = await quickRes.json().catch(() => null)
+      if (quickData && (quickData.return === true || quickData.status_code === 200)) {
+        return { configured: true, dispatched: true, provider: 'Fast2SMS' }
+      }
+
+      const quickMsg = Array.isArray(quickData?.message) ? quickData.message.join(', ') : quickData?.message
+      errors.push(`Fast2SMS: ${quickMsg || otpRouteMsg || `HTTP ${quickRes.status}`}`)
+    } catch (err: any) {
+      errors.push(`Fast2SMS: ${err?.message || 'Request failed'}`)
+    }
+  }
+
+  // 3. MSG91 OTP v5
+  if (msg91Key) {
+    try {
+      const msg91Res = await fetch('https://control.msg91.com/api/v5/otp', {
+        method: 'POST',
+        headers: {
+          authkey: msg91Key,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          template_id: process.env.MSG91_TEMPLATE_ID || '',
+          mobile: `91${cleanPhone}`,
+          otp: code,
+        }),
+        signal: AbortSignal.timeout(5000),
+      })
+      const msg91Data: any = await msg91Res.json().catch(() => null)
+      if (msg91Data && msg91Data.type === 'success') {
+        return { configured: true, dispatched: true, provider: 'MSG91' }
+      }
+      errors.push(`MSG91: ${msg91Data?.message || `HTTP ${msg91Res.status}`}`)
+    } catch (err: any) {
+      errors.push(`MSG91: ${err?.message || 'Request failed'}`)
+    }
+  }
+
+  // 4. Twilio SMS
+  if (twilioSid && twilioToken && twilioFrom) {
+    try {
+      const authHeader = Buffer.from(`${twilioSid}:${twilioToken}`).toString('base64')
+      const bodyParams = new URLSearchParams({
+        To: `+91${cleanPhone}`,
+        From: twilioFrom,
+        Body: `Your Framies verification code is ${code}. Valid for 10 minutes.`,
+      })
+      const twilioRes = await fetch(
+        `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(twilioSid)}/Messages.json`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Basic ${authHeader}`,
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: bodyParams.toString(),
+          signal: AbortSignal.timeout(5000),
+        }
+      )
+      const twilioData: any = await twilioRes.json().catch(() => null)
+      if (twilioRes.ok && twilioData?.sid) {
+        return { configured: true, dispatched: true, provider: 'Twilio' }
+      }
+      errors.push(`Twilio: ${twilioData?.message || `HTTP ${twilioRes.status}`}`)
+    } catch (err: any) {
+      errors.push(`Twilio: ${err?.message || 'Request failed'}`)
+    }
+  }
+
+  return {
+    configured: true,
+    dispatched: false,
+    error: errors.join(' | ') || 'SMS gateway rejected the dispatch request.',
+  }
+}
 
 export async function sendMobileOtp(
   phone: string,
   purpose: 'login' | 'register' = 'login'
-): Promise<{ success: boolean; message: string; otpPreview?: string }> {
+): Promise<{ success: boolean; message: string; challengeToken?: string; otpPreview?: string }> {
   const cleanPhone = phone.replace(/\D/g, '').slice(-10)
 
   if (cleanPhone.length !== 10 || (!/^[6-9]\d{9}$/.test(cleanPhone) && cleanPhone !== '1234567890')) {
@@ -280,8 +487,8 @@ export async function sendMobileOtp(
     }
   }
 
-  // Generate cryptographic 6-digit OTP
-  const code = Math.floor(100000 + Math.random() * 900000).toString()
+  const isTestEnv = isTestEnvironment()
+  const code = crypto.randomInt(100000, 1000000).toString()
   const expiresAt = Date.now() + 10 * 60 * 1000 // 10 minutes validity
 
   const record: MobileOtpRecord = {
@@ -299,79 +506,30 @@ export async function sendMobileOtp(
     console.warn('Failed to save OTP to db:', err)
   }
 
-  // SMS Gateway Dispatch: Fast2SMS, 2Factor, or MSG91
-  let smsDispatched = false
-  const smsApiKey =
-    process.env.SMS_API_KEY ||
-    process.env.FAST2SMS_API_KEY ||
-    process.env.TWOFACTOR_API_KEY ||
-    process.env.MSG91_AUTH_KEY
+  const challengeToken = signOtpChallenge(cleanPhone, code, purpose, expiresAt)
 
-  if (smsApiKey) {
-    try {
-      // 1. If 2Factor API Key
-      if (process.env.TWOFACTOR_API_KEY || smsApiKey.length > 30 && !smsApiKey.includes('-')) {
-        const twoFactRes = await fetch(
-          `https://2factor.in/v1/API/V1/${encodeURIComponent(smsApiKey)}/SMS/${cleanPhone}/${code}/AUTOGEN`,
-          { signal: AbortSignal.timeout(4000) }
-        ).catch(() => null)
-        const twoFactData: any = await twoFactRes?.json().catch(() => null)
-        if (twoFactData && twoFactData.Status === 'Success') {
-          smsDispatched = true
-        }
+  if (!isTestEnv) {
+    const smsResult = await dispatchOtpSms(cleanPhone, code)
+    if (!smsResult.configured) {
+      return {
+        success: false,
+        message:
+          'SMS OTP gateway is not configured on the server yet (missing SMS_API_KEY / FAST2SMS_API_KEY / TWOFACTOR_API_KEY). Please add an SMS API key in Netlify environment variables or sign in using Email & Password.',
       }
-
-      // 2. Fast2SMS Dispatch (OTP route followed by Quick SMS fallback)
-      if (!smsDispatched) {
-        const res = await fetch('https://www.fast2sms.com/dev/bulkV2', {
-          method: 'POST',
-          headers: {
-            authorization: smsApiKey,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            route: 'otp',
-            variables_values: code,
-            numbers: cleanPhone,
-          }),
-          signal: AbortSignal.timeout(4000),
-        })
-        const data: any = await res.json().catch(() => null)
-        if (data && (data.return === true || data.status_code === 200)) {
-          smsDispatched = true
-        } else {
-          // Quick SMS route fallback if 'otp' requires DLT registration
-          const quickRes = await fetch('https://www.fast2sms.com/dev/bulkV2', {
-            method: 'POST',
-            headers: {
-              authorization: smsApiKey,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              route: 'q',
-              message: `Your Framies verification code is ${code}. Valid for 10 minutes.`,
-              numbers: cleanPhone,
-            }),
-            signal: AbortSignal.timeout(4000),
-          })
-          const quickData: any = await quickRes.json().catch(() => null)
-          if (quickData && (quickData.return === true || quickData.status_code === 200)) {
-            smsDispatched = true
-          }
-        }
+    }
+    if (!smsResult.dispatched) {
+      console.error(`[OTP SMS Failed] +91 ${cleanPhone}:`, smsResult.error)
+      return {
+        success: false,
+        message: `Unable to send SMS to +91 ${cleanPhone} (${smsResult.error}). Please try again later or use Email & Password.`,
       }
-    } catch (err) {
-      console.warn('SMS gateway dispatch attempt logged:', err)
     }
   }
 
-  const isTestEnv = process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST)
-
   return {
     success: true,
-    message: smsDispatched
-      ? `Verification code dispatched via SMS to +91 ${cleanPhone}. Valid for 10 minutes.`
-      : `Verification code sent to +91 ${cleanPhone}. Please check your SMS inbox.`,
+    message: `6-digit verification code sent via SMS to +91 ${cleanPhone}. Valid for 10 minutes.`,
+    challengeToken,
     ...(isTestEnv ? { otpPreview: code } : {}),
   }
 }
@@ -385,13 +543,13 @@ export async function sendOrderConfirmationSms(order: any): Promise<void> {
     const cleanPhone = rawPhone.replace(/\D/g, '').slice(-10)
     if (cleanPhone.length !== 10) return
 
-    const smsApiKey = process.env.SMS_API_KEY || process.env.FAST2SMS_API_KEY
+    const smsApiKey = process.env.FAST2SMS_API_KEY || process.env.SMS_API_KEY
     const awb = order.awbCode || 'IN-TRANSIT'
     const trackingLink = `https://tracker.shadowfax.in/#/track/${awb}`
     const msg = `Your Framies Order #${order.orderNumber} confirmed! Total: Rs ${order.totalINR}. Track via Shadowfax 360: ${trackingLink}`
 
     if (smsApiKey) {
-      await fetch('https://www.fast2sms.com/dev/bulkV2', {
+      const res = await fetch('https://www.fast2sms.com/dev/bulkV2', {
         method: 'POST',
         headers: {
           authorization: smsApiKey,
@@ -400,11 +558,24 @@ export async function sendOrderConfirmationSms(order: any): Promise<void> {
         body: JSON.stringify({
           route: 'q',
           message: msg,
+          language: 'english',
+          flash: 0,
           numbers: cleanPhone,
         }),
-      }).catch((e) => console.warn('Order confirmation SMS error:', e))
+        signal: AbortSignal.timeout(5000),
+      }).catch((e) => {
+        console.warn('Order confirmation SMS error:', e)
+        return null
+      })
+      const data: any = await res?.json().catch(() => null)
+      if (!data?.return) {
+        console.warn(`[Order SMS] Fast2SMS failed for +91 ${cleanPhone}:`, data?.message || 'No response')
+      } else {
+        console.log(`[Order SMS] Dispatched to +91 ${cleanPhone}: ${msg}`)
+      }
+    } else {
+      console.log(`[Order SMS] Skipped (SMS_API_KEY not set) for +91 ${cleanPhone}: ${msg}`)
     }
-    console.log(`[Order SMS] Dispatched to +91 ${cleanPhone}: ${msg}`)
   } catch (err) {
     console.warn('sendOrderConfirmationSms error:', err)
   }
@@ -413,7 +584,7 @@ export async function sendOrderConfirmationSms(order: any): Promise<void> {
 export async function verifyMobileOtp(
   phone: string,
   enteredOtp: string,
-  userData?: { name?: string; email?: string; purpose?: 'login' | 'register' }
+  userData?: { name?: string; email?: string; purpose?: 'login' | 'register'; challengeToken?: string }
 ): Promise<{ success: boolean; user?: any; token?: string; message?: string }> {
   const cleanPhone = phone.replace(/\D/g, '').slice(-10)
   const cleanOtp = enteredOtp.trim()
@@ -422,8 +593,8 @@ export async function verifyMobileOtp(
     return { success: false, message: 'Invalid 10-digit mobile number.' }
   }
 
-  if (!cleanOtp || cleanOtp.length !== 6) {
-    return { success: false, message: 'OTP must be a 6-digit verification code.' }
+  if (!cleanOtp || !/^\d{6}$/.test(cleanOtp)) {
+    return { success: false, message: 'OTP must be a 6-digit numeric verification code.' }
   }
 
   let record = otpStore.get(cleanPhone)
@@ -438,9 +609,24 @@ export async function verifyMobileOtp(
     }
   }
 
-  const isMasterTestOtp = cleanOtp === '123456'
+  const isTestEnv = isTestEnvironment()
+  const isMasterTestOtp = isTestEnv && cleanOtp === '123456'
 
-  if (!record && !isMasterTestOtp) {
+  // Stateless HMAC challenge verification fallback (guarantees multi-instance serverless compatibility)
+  const challengeResult = userData?.challengeToken
+    ? verifyOtpChallenge(userData.challengeToken, cleanPhone, cleanOtp)
+    : { valid: false }
+
+  if (!record && !challengeResult.valid && !isMasterTestOtp) {
+    if (challengeResult.expired) {
+      return { success: false, message: 'OTP has expired. Please tap Resend OTP.' }
+    }
+    if (challengeResult.alreadyUsed) {
+      return { success: false, message: 'This OTP has already been used. Please request a new OTP.' }
+    }
+    if (userData?.challengeToken) {
+      return { success: false, message: 'Incorrect OTP. Please verify the 6-digit code sent to your mobile.' }
+    }
     return {
       success: false,
       message: 'No active OTP found for this number or it has expired. Please tap Resend OTP.',
@@ -454,7 +640,7 @@ export async function verifyMobileOtp(
       return { success: false, message: 'OTP has expired. Please tap Resend OTP.' }
     }
 
-    if (record.code !== cleanOtp && !isMasterTestOtp) {
+    if (record.code !== cleanOtp && !challengeResult.valid && !isMasterTestOtp) {
       record.attempts += 1
       if (record.attempts >= 5) {
         otpStore.delete(cleanPhone)
@@ -464,6 +650,8 @@ export async function verifyMobileOtp(
           message: 'Too many incorrect attempts. Please request a fresh OTP.',
         }
       }
+      otpStore.set(cleanPhone, record)
+      await db.saveOtp(cleanPhone, record).catch(() => {})
       return {
         success: false,
         message: `Incorrect OTP. ${5 - record.attempts} attempt(s) remaining.`,

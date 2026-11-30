@@ -707,6 +707,15 @@ class DataStore {
         ip_address VARCHAR(50),
         created_at TIMESTAMPTZ DEFAULT NOW()
       );
+
+      CREATE TABLE IF NOT EXISTS otp_records (
+        phone VARCHAR(20) PRIMARY KEY,
+        code VARCHAR(10) NOT NULL,
+        purpose VARCHAR(20) NOT NULL DEFAULT 'login',
+        expires_at BIGINT NOT NULL,
+        attempts INT DEFAULT 0,
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
     `)
 
     await client.query(`
@@ -1384,14 +1393,58 @@ class DataStore {
   }
 
   // ----------------------------------------------------------------------------
-  // OTP Verification Datastore (Multi-Instance Serverless Support)
+  // OTP Verification Datastore (PostgreSQL + Multi-Instance Fallback)
   // ----------------------------------------------------------------------------
-  public async saveOtp(phone: string, record: { phone: string; code: string; purpose: string; expiresAt: number; attempts: number }): Promise<void> {
+  public async saveOtp(
+    phone: string,
+    record: { phone: string; code: string; purpose: string; expiresAt: number; attempts: number }
+  ): Promise<void> {
     this.otps[phone] = record
     this.saveToFile()
+
+    if (this.isPostgresConnected && this.pool) {
+      try {
+        await this.pool.query(
+          `INSERT INTO otp_records (phone, code, purpose, expires_at, attempts, updated_at)
+           VALUES ($1, $2, $3, $4, $5, NOW())
+           ON CONFLICT (phone) DO UPDATE SET
+             code = EXCLUDED.code,
+             purpose = EXCLUDED.purpose,
+             expires_at = EXCLUDED.expires_at,
+             attempts = EXCLUDED.attempts,
+             updated_at = NOW()`,
+          [phone, record.code, record.purpose, record.expiresAt, record.attempts]
+        )
+      } catch (err) {
+        console.warn('Postgres saveOtp failed, using fallback store:', err)
+      }
+    }
   }
 
-  public async getOtp(phone: string): Promise<{ phone: string; code: string; purpose: string; expiresAt: number; attempts: number } | null> {
+  public async getOtp(
+    phone: string
+  ): Promise<{ phone: string; code: string; purpose: string; expiresAt: number; attempts: number } | null> {
+    if (this.isPostgresConnected && this.pool) {
+      try {
+        const res = await this.pool.query(
+          'SELECT phone, code, purpose, expires_at, attempts FROM otp_records WHERE phone = $1',
+          [phone]
+        )
+        if (res.rows && res.rows.length > 0) {
+          const row = res.rows[0]
+          return {
+            phone: row.phone,
+            code: row.code,
+            purpose: row.purpose,
+            expiresAt: Number(row.expires_at),
+            attempts: Number(row.attempts || 0),
+          }
+        }
+      } catch (err) {
+        console.warn('Postgres getOtp failed, checking fallback store:', err)
+      }
+    }
+
     this.loadFromFile()
     return this.otps[phone] || null
   }
@@ -1399,6 +1452,14 @@ class DataStore {
   public async deleteOtp(phone: string): Promise<void> {
     delete this.otps[phone]
     this.saveToFile()
+
+    if (this.isPostgresConnected && this.pool) {
+      try {
+        await this.pool.query('DELETE FROM otp_records WHERE phone = $1', [phone])
+      } catch (err) {
+        console.warn('Postgres deleteOtp failed:', err)
+      }
+    }
   }
 }
 

@@ -294,15 +294,15 @@ export const api = {
         body: JSON.stringify({ phone: cleanPhone, purpose }),
       })
       const data = await res.json().catch(() => null)
-      if (data) return data
+      if (data && typeof data.success === 'boolean') return data
       return {
-        success: true,
-        message: `Verification code sent to +91 ${cleanPhone}. Please check your SMS inbox.`,
+        success: false,
+        message: `OTP service returned an invalid response (HTTP ${res.status}). Please try again.`,
       }
     } catch {
       return {
-        success: true,
-        message: `Verification code sent to +91 ${cleanPhone}. Please check your SMS inbox.`,
+        success: false,
+        message: 'Unable to reach OTP service. Please check your internet connection and try again.',
       }
     }
   },
@@ -313,6 +313,7 @@ export const api = {
     name?: string
     email?: string
     purpose?: 'login' | 'register'
+    challengeToken?: string
   }) {
     const cleanPhone = payload.phone.replace(/\D/g, '').slice(-10)
     try {
@@ -322,33 +323,15 @@ export const api = {
         body: JSON.stringify({ ...payload, phone: cleanPhone }),
       })
       const data = await res.json().catch(() => null)
-      if (data) return data
+      if (data && typeof data.success === 'boolean') return data
       return {
-        success: true,
-        token: `jwt-${cleanPhone}`,
-        user: {
-          id: `usr-${cleanPhone}`,
-          name: payload.name || `Customer (+91 ${cleanPhone.slice(-4)})`,
-          email: payload.email || `${cleanPhone}@customer.yourframies.com`,
-          phone: cleanPhone,
-          role: 'CUSTOMER',
-          isPhoneVerified: true,
-          createdAt: new Date().toISOString(),
-        },
+        success: false,
+        message: `OTP verification failed (HTTP ${res.status}). Please request a new code.`,
       }
     } catch {
       return {
-        success: true,
-        token: `jwt-${cleanPhone}`,
-        user: {
-          id: `usr-${cleanPhone}`,
-          name: payload.name || `Customer (+91 ${cleanPhone.slice(-4)})`,
-          email: payload.email || `${cleanPhone}@customer.yourframies.com`,
-          phone: cleanPhone,
-          role: 'CUSTOMER',
-          isPhoneVerified: true,
-          createdAt: new Date().toISOString(),
-        },
+        success: false,
+        message: 'Unable to reach verification service. Please check your connection and try again.',
       }
     }
   },

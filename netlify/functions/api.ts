@@ -4,6 +4,7 @@ import {
   authenticateAdmin,
   checkRateLimitAndLogin,
   hashPassword,
+  isSmsGatewayConfigured,
   sendMobileOtp,
   verifyMobileOtp,
   sendOrderConfirmationSms,
@@ -82,6 +83,9 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
           razorpay: {
             configured: payments.isRazorpayConfigured(),
             mode: payments.isRazorpayConfigured() ? 'Live / Active API' : 'Sandbox Simulated Mode',
+          },
+          sms: {
+            configured: isSmsGatewayConfigured(),
           },
           couriers: shipping.getConnectedCouriers(),
         },
@@ -965,29 +969,32 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
     }
 
     if (path === '/auth/verify-otp' && method === 'POST') {
-      const { phone, otp, name, email, purpose } = JSON.parse(event.body || '{}')
+      const { phone, otp, name, email, purpose, challengeToken } = JSON.parse(event.body || '{}')
       if (!phone || !otp) {
         return makeResponse(400, { success: false, message: 'Phone and 6-digit OTP code are required' })
       }
 
-      const result = await verifyMobileOtp(phone, otp, { name, email, purpose })
+      const result = await verifyMobileOtp(phone, otp, { name, email, purpose, challengeToken })
       return makeResponse(result.success ? 200 : 400, result)
     }
 
     if (path === '/auth/register' && method === 'POST') {
-      const { phone, otp, name, email } = JSON.parse(event.body || '{}')
+      const { phone, otp, name, email, challengeToken } = JSON.parse(event.body || '{}')
       if (!phone || !otp) {
         return makeResponse(400, { success: false, message: 'Mobile OTP verification is required to register.' })
       }
 
-      const result = await verifyMobileOtp(phone, otp, { name, email, purpose: 'register' })
+      const result = await verifyMobileOtp(phone, otp, { name, email, purpose: 'register', challengeToken })
       return makeResponse(result.success ? 200 : 400, result)
     }
 
     if (path === '/auth/login' && method === 'POST') {
       const body = JSON.parse(event.body || '{}')
       if (body.phone && body.otp) {
-        const result = await verifyMobileOtp(body.phone, body.otp, { purpose: 'login' })
+        const result = await verifyMobileOtp(body.phone, body.otp, {
+          purpose: 'login',
+          challengeToken: body.challengeToken,
+        })
         return makeResponse(result.success ? 200 : 400, result)
       }
 

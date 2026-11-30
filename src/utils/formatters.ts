@@ -18,8 +18,23 @@ export function isValidIndianPincode(pincode: string): boolean {
 }
 
 /**
+ * Extracts a clean up-to-10-digit Indian mobile number from user input or pasted text.
+ * Strips country code (+91) or leading 0 when pasted, without shifting typed digits.
+ */
+export function normalizeIndianPhone(input: string): string {
+  const raw = input.replace(/\D/g, '')
+  if (raw.length >= 12 && raw.startsWith('91')) {
+    return raw.slice(2, 12)
+  }
+  if (raw.length === 11 && raw.startsWith('0')) {
+    return raw.slice(1, 11)
+  }
+  return raw.slice(0, 10)
+}
+
+/**
  * Validates 10-digit Indian mobile numbers.
  */
 export function isValidIndianPhone(phone: string): boolean {
-  return /^[6-9]\d{9}$/.test(phone.replace(/[\s-+]/g, '').slice(-10))
+  return /^[6-9]\d{9}$/.test(normalizeIndianPhone(phone))
 }
