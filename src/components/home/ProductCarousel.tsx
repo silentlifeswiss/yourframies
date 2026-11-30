@@ -18,18 +18,16 @@ export const ProductCarousel: React.FC = () => {
 
   return (
     <>
-      {/* A4 Section - Seamless blend from Hero with Big Background A4 */}
-      <section className="relative pt-14 pb-12 sm:pt-20 sm:pb-16 bg-gradient-to-b from-neutral-950 via-neutral-950/90 to-neutral-950/70 overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none select-none absolute inset-x-0 top-1 sm:top-2 flex justify-center overflow-hidden"
-        >
-          <span className="font-serif text-[135px] sm:text-[200px] md:text-[250px] font-black leading-[0.82] tracking-tighter bg-gradient-to-b from-white/[0.15] via-white/[0.06] to-transparent bg-clip-text text-transparent">
-            A4
-          </span>
-        </div>
+      {/* A4 Section - Seamless blend from Hero */}
+      <section className="pt-4 pb-12 sm:pt-6 sm:pb-16 bg-gradient-to-b from-neutral-950 via-neutral-950/90 to-neutral-950/70">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Big Readable Green-Shaded A4 in the Gap Between Carousel & Product Cards */}
+          <div className="flex justify-center py-3 sm:py-5 mb-3 sm:mb-5 select-none">
+            <h2 className="font-serif text-7xl sm:text-8xl md:text-9xl font-black leading-none tracking-tight bg-gradient-to-b from-emerald-300 via-emerald-400/85 to-emerald-700/45 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(16,185,129,0.28)]">
+              A4
+            </h2>
+          </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10">
           {productsToShow.length === 0 ? (
             <div className="py-14 px-6 bg-white/5 border border-dashed border-white/20 rounded-xl text-center">
               <p className="text-sm font-semibold text-neutral-200">Catalog coming soon</p>
@@ -45,17 +43,14 @@ export const ProductCarousel: React.FC = () => {
       </section>
 
       {/* A3 Section - Coming Soon */}
-      <section className="relative pt-12 pb-12 sm:pt-16 sm:pb-14 bg-gradient-to-b from-neutral-950/70 to-white/[0.04] border-b border-white/10 overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none select-none absolute inset-x-0 top-1 flex justify-center overflow-hidden"
-        >
-          <span className="font-serif text-[110px] sm:text-[165px] font-black leading-[0.85] tracking-tighter bg-gradient-to-b from-white/[0.10] via-white/[0.04] to-transparent bg-clip-text text-transparent">
-            A3
-          </span>
-        </div>
+      <section className="py-10 sm:py-14 bg-gradient-to-b from-neutral-950/70 to-white/[0.04] border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-center py-2 sm:py-4 mb-3 sm:mb-5 select-none">
+            <h2 className="font-serif text-6xl sm:text-7xl md:text-8xl font-black leading-none tracking-tight bg-gradient-to-b from-emerald-400/70 via-emerald-500/45 to-emerald-800/25 bg-clip-text text-transparent">
+              A3
+            </h2>
+          </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12">
           <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-8 sm:p-12 text-center backdrop-blur-md">
             <div className="relative z-10 max-w-md mx-auto flex flex-col items-center">
               <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-widest bg-amber-400/10 text-amber-300 border border-amber-400/25 mb-3 shadow-[0_0_15px_rgba(251,191,36,0.15)]">
