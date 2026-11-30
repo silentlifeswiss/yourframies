@@ -155,24 +155,25 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
     return () => clearInterval(timer)
   }, [count, isPaused, goToTarget])
 
-  // Pointer drag / touch swipe sideways handling
+  // Pointer drag / touch swipe sideways handling (activate drag only after 12px horizontal swipe so mobile taps stay crisp)
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (count <= 1) return
     if (e.button !== 0 && e.pointerType === 'mouse') return
 
     markManualInteraction()
-    isDraggingRef.current = true
+    isDraggingRef.current = false
     hasDraggedRef.current = false
-    setIsDragging(true)
     dragStartXRef.current = e.clientX
     dragStartPosRef.current = currentPosRef.current
-    startAnimationLoop()
 
     const handleWindowMove = (moveEvt: PointerEvent) => {
-      if (!isDraggingRef.current) return
       const dx = moveEvt.clientX - dragStartXRef.current
-      if (Math.abs(dx) > 6) {
+      if (!isDraggingRef.current) {
+        if (Math.abs(dx) <= 12) return
+        isDraggingRef.current = true
         hasDraggedRef.current = true
+        setIsDragging(true)
+        startAnimationLoop()
       }
       const nextPos = dragStartPosRef.current - dx / stepPx
       targetPosRef.current = nextPos
@@ -185,14 +186,16 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
       window.removeEventListener('pointerup', handleWindowUp)
       window.removeEventListener('pointercancel', handleWindowUp)
 
-      isDraggingRef.current = false
-      setIsDragging(false)
-      markManualInteraction()
-      // Snap cleanly to nearest card
-      goToTarget(Math.round(currentPosRef.current))
+      if (isDraggingRef.current) {
+        isDraggingRef.current = false
+        setIsDragging(false)
+        markManualInteraction()
+        // Snap cleanly to nearest card
+        goToTarget(Math.round(currentPosRef.current))
+      }
       window.setTimeout(() => {
         hasDraggedRef.current = false
-      }, 60)
+      }, 80)
     }
 
     window.addEventListener('pointermove', handleWindowMove)
@@ -334,8 +337,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
                     transform: `translate3d(calc(-50% + ${translateX.toFixed(2)}px), -50%, 0) scale(${scale.toFixed(3)}) rotateY(${rotateY.toFixed(2)}deg)`,
                     opacity: Number(opacity.toFixed(3)),
                     zIndex,
-                    transformStyle: 'preserve-3d',
-                    pointerEvents: opacity < 0.15 ? 'none' : 'auto',
+                    pointerEvents: absOffset > 1.8 ? 'none' : 'auto',
                   }}
                   className={`absolute left-1/2 top-1/2 w-[196px] sm:w-[230px] h-[182px] sm:h-[206px] rounded-2xl overflow-hidden bg-neutral-950 flex flex-col justify-end p-4 will-change-transform ${
                     isFocused
