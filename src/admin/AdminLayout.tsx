@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -23,10 +23,12 @@ import {
   Menu,
   X,
   Search,
+  MessageSquare,
 } from 'lucide-react'
 import { useAdminAuth } from '../context/AdminAuthContext'
 import { useSiteContent } from '../context/SiteContentContext'
 import { useMedia } from '../context/MediaContext'
+import { useOrders } from '../context/OrderContext'
 import { ADMIN_CONFIG } from '../config/adminConfig'
 
 // Views
@@ -44,6 +46,7 @@ import { AnalyticsView } from './views/AnalyticsView'
 import { WebsiteSettingsView } from './views/WebsiteSettingsView'
 import { AdminUsersView } from './views/AdminUsersView'
 import { ActivityLogsView } from './views/ActivityLogsView'
+import { InquiriesView } from './views/InquiriesView'
 
 export type AdminViewType =
   | 'dashboard'
@@ -53,6 +56,7 @@ export type AdminViewType =
   | 'media'
   | 'orders'
   | 'customers'
+  | 'inquiries'
   | 'coupons'
   | 'shipping'
   | 'payments'
@@ -65,10 +69,17 @@ export const AdminLayout: React.FC = () => {
   const { adminUser, isAuthenticated, logout } = useAdminAuth()
   const { hasUnpublishedChanges, publishChanges, discardDraft } = useSiteContent()
   const { isMediaPickerOpen, closeMediaPicker, media, selectMediaCallback } = useMedia()
+  const { refreshAdminOrders } = useOrders()
   const [currentView, setCurrentView] = useState<AdminViewType>('dashboard')
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
   const [publishSuccessMsg, setPublishSuccessMsg] = useState(false)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (isAuthenticated && adminUser) {
+      refreshAdminOrders()
+    }
+  }, [isAuthenticated, adminUser])
 
   // Protect Admin Portal
   if (!isAuthenticated || !adminUser) {
@@ -90,13 +101,14 @@ export const AdminLayout: React.FC = () => {
     { id: 'media', label: '5. Media Library', icon: <Image className="w-4 h-4" /> },
     { id: 'orders', label: '6. Orders', icon: <ShoppingBag className="w-4 h-4" /> },
     { id: 'customers', label: '7. Customers', icon: <Users className="w-4 h-4" /> },
-    { id: 'coupons', label: '8. Discounts & Coupons', icon: <Tag className="w-4 h-4" /> },
-    { id: 'shipping', label: '9. Shipping & Couriers', icon: <Truck className="w-4 h-4" /> },
-    { id: 'payments', label: '10. Payments & Gateways', icon: <CreditCard className="w-4 h-4" /> },
-    { id: 'analytics', label: '11. Analytics & Profit', icon: <BarChart3 className="w-4 h-4" /> },
-    { id: 'settings', label: '12. Website Settings', icon: <Settings className="w-4 h-4" /> },
-    { id: 'admins', label: '13. Admin Users', icon: <ShieldCheck className="w-4 h-4" /> },
-    { id: 'logs', label: '14. Activity Logs', icon: <History className="w-4 h-4" /> },
+    { id: 'inquiries', label: '8. Inquiries & Leads', icon: <MessageSquare className="w-4 h-4" /> },
+    { id: 'coupons', label: '9. Discounts & Coupons', icon: <Tag className="w-4 h-4" /> },
+    { id: 'shipping', label: '10. Shipping & Couriers', icon: <Truck className="w-4 h-4" /> },
+    { id: 'payments', label: '11. Payments & Gateways', icon: <CreditCard className="w-4 h-4" /> },
+    { id: 'analytics', label: '12. Analytics & Profit', icon: <BarChart3 className="w-4 h-4" /> },
+    { id: 'settings', label: '13. Website Settings', icon: <Settings className="w-4 h-4" /> },
+    { id: 'admins', label: '14. Admin Users', icon: <ShieldCheck className="w-4 h-4" /> },
+    { id: 'logs', label: '15. Activity Logs', icon: <History className="w-4 h-4" /> },
   ]
 
   const renderActiveView = () => {
@@ -115,6 +127,8 @@ export const AdminLayout: React.FC = () => {
         return <OrdersView />
       case 'customers':
         return <CustomersView />
+      case 'inquiries':
+        return <InquiriesView />
       case 'coupons':
         return <DiscountsView />
       case 'shipping':

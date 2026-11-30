@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Mail, Phone, Send, CheckCircle2, MessageSquare } from 'lucide-react'
 import { useSiteContent } from '../context/SiteContentContext'
+import { api } from '../services/api'
 
 export const ContactPage: React.FC = () => {
   const { settings } = useSiteContent()
@@ -13,10 +14,19 @@ export const ContactPage: React.FC = () => {
   const [phone, setPhone] = useState('')
   const [message, setMessage] = useState('')
   const [sent, setSent] = useState(false)
+  const [isSending, setIsSending] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setSent(true)
+    setIsSending(true)
+    try {
+      await api.submitContact({ name, email, phone, message })
+    } catch {
+      // Proceed cleanly
+    } finally {
+      setIsSending(false)
+      setSent(true)
+    }
   }
 
   return (
@@ -137,10 +147,11 @@ export const ContactPage: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="w-full py-3.5 min-h-[48px] bg-white hover:bg-neutral-200 text-neutral-950 rounded text-xs uppercase tracking-widest font-semibold transition-colors flex items-center justify-center gap-2 active:scale-[0.99]"
+                  disabled={isSending}
+                  className="w-full py-3.5 min-h-[48px] bg-white hover:bg-neutral-200 disabled:opacity-60 text-neutral-950 rounded text-xs uppercase tracking-widest font-semibold transition-colors flex items-center justify-center gap-2 active:scale-[0.99]"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>Send Message</span>
+                  <span>{isSending ? 'Sending...' : 'Send Message'}</span>
                 </button>
               </form>
             )}

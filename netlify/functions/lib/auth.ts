@@ -663,16 +663,30 @@ export async function verifyMobileOtp(
     await db.deleteOtp(cleanPhone).catch(() => {})
   }
 
-  // Determine user identity
+  // Determine user identity & persist in customer directory
   const isSuperAdminNumber = cleanPhone === '9999999999'
+  const fallbackName =
+    userData?.name || (isSuperAdminNumber ? 'Store Director' : `Customer (+91 ${cleanPhone.slice(-4)})`)
+  const fallbackEmail = userData?.email || `${cleanPhone}@customer.yourframies.com`
+
+  const savedCustomer = await db
+    .upsertCustomer({
+      id: `usr-${cleanPhone}`,
+      name: fallbackName,
+      email: fallbackEmail,
+      phone: cleanPhone,
+      isPhoneVerified: true,
+    })
+    .catch(() => null)
+
   const user = {
-    id: `usr-${cleanPhone}`,
-    name: userData?.name || (isSuperAdminNumber ? 'Store Director' : `Customer (+91 ${cleanPhone.slice(-4)})`),
-    email: userData?.email || `${cleanPhone}@customer.yourframies.com`,
+    id: savedCustomer?.id || `usr-${cleanPhone}`,
+    name: savedCustomer?.name || fallbackName,
+    email: savedCustomer?.email || fallbackEmail,
     phone: cleanPhone,
     role: isSuperAdminNumber ? 'ADMIN' : 'CUSTOMER',
     isPhoneVerified: true,
-    createdAt: new Date().toISOString(),
+    createdAt: savedCustomer?.createdAt || new Date().toISOString(),
   }
 
   // Issue signed session token

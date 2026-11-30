@@ -10,6 +10,8 @@ import {
   DBSiteSettings,
   DBHomepageSection,
   DBAuditLog,
+  DBCustomer,
+  DBContactInquiry,
 } from './types.ts'
 
 // ==============================================================================
@@ -426,6 +428,8 @@ class DataStore {
   private draftHomepageSections: DBHomepageSection[] = [...INITIAL_HOMEPAGE_SECTIONS]
   private draftSiteSettings: DBSiteSettings = { ...INITIAL_SITE_SETTINGS }
   private auditLogs: DBAuditLog[] = []
+  private customers: DBCustomer[] = []
+  private inquiries: DBContactInquiry[] = []
   private otps: Record<string, { phone: string; code: string; purpose: string; expiresAt: number; attempts: number }> = {}
   private pool: any = null
   private isPostgresConnected = false
@@ -462,6 +466,8 @@ class DataStore {
         if (data.draftHomepageSections) this.draftHomepageSections = data.draftHomepageSections
         if (data.draftSiteSettings) this.draftSiteSettings = data.draftSiteSettings
         if (data.auditLogs) this.auditLogs = data.auditLogs
+        if (data.customers) this.customers = data.customers
+        if (data.inquiries) this.inquiries = data.inquiries
         if (data.otps) this.otps = data.otps
       }
     } catch {
@@ -482,6 +488,8 @@ class DataStore {
         draftHomepageSections: this.draftHomepageSections,
         draftSiteSettings: this.draftSiteSettings,
         auditLogs: this.auditLogs,
+        customers: this.customers,
+        inquiries: this.inquiries,
         otps: this.otps,
       }
       fs.writeFileSync(this.storageFilePath, JSON.stringify(data, null, 2), 'utf-8')
@@ -715,6 +723,27 @@ class DataStore {
         expires_at BIGINT NOT NULL,
         attempts INT DEFAULT 0,
         updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS customers (
+        id VARCHAR(100) PRIMARY KEY,
+        name VARCHAR(150) NOT NULL,
+        email VARCHAR(255) NOT NULL,
+        phone VARCHAR(20) UNIQUE NOT NULL,
+        is_phone_verified BOOLEAN DEFAULT TRUE,
+        last_login_at TIMESTAMPTZ DEFAULT NOW(),
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS contact_inquiries (
+        id VARCHAR(100) PRIMARY KEY,
+        inquiry_type VARCHAR(30) NOT NULL DEFAULT 'CONTACT',
+        name VARCHAR(150),
+        email VARCHAR(255) NOT NULL,
+        phone VARCHAR(30),
+        message TEXT,
+        status VARCHAR(30) DEFAULT 'NEW',
+        created_at TIMESTAMPTZ DEFAULT NOW()
       );
     `)
 
@@ -1214,7 +1243,7 @@ class DataStore {
     status: DBOrder['status'],
     details?: { awbCode?: string; courierPartner?: DBOrder['courierPartner']; paymentStatus?: DBOrder['paymentStatus'] }
   ): Promise<DBOrder | undefined> {
-    const order = this.orders.find((o) => o.orderNumber === orderNumber || o.id === orderNumber)
+    let order = this.orders.find((o) => o.orderNumber === orderNumber || o.id === orderNumber)
     if (order) {
       order.status = status
       order.updatedAt = new Date().toISOString()
@@ -1236,6 +1265,9 @@ class DataStore {
            WHERE order_number = $5 OR id = $5`,
           [status, details?.awbCode || null, details?.courierPartner || null, details?.paymentStatus || null, orderNumber]
         )
+        if (!order) {
+          order = await this.getOrderByNumber(orderNumber)
+        }
       } catch (err) {
         console.warn('Postgres updateOrderStatus error:', err)
       }
@@ -1460,6 +1492,170 @@ class DataStore {
         console.warn('Postgres deleteOtp failed:', err)
       }
     }
+  }
+
+  // ----------------------------------------------------------------------------
+  // Registered Customers & Patrons
+  // ----------------------------------------------------------------------------
+  public async upsertCustomer(input: {
+    id?: string
+    name?: string
+    email?: string
+    phone: string
+    isPhoneVerified?: boolean
+  }): Promise<DBCustomer | null> {
+    const cleanPhone = input.phone.replace(/\D/g, '').slice(-10)
+    if (cleanPhone.length !== 10) return null
+
+    const now = new Date().toISOString()
+    const isPlaceholderName = !input.name || input.name.startsWith('Customer (+91')
+    const isPlaceholderEmail = !input.email || input.email.endsWith('@customer.yourframies.com')
+
+    const existing = this.customers.find((c) => c.phone === cleanPhone)
+    let saved: DBCustomer
+    if (existing) {
+      if (!isPlaceholderName && input.name) existing.name = input.name.trim()
+      if (!isPlaceholderEmail && input.email) existing.email = input.email.trim().toLowerCase()
+      if (input.isPhoneVerified !== undefined) existing.isPhoneVerified = input.isPhoneVerified
+      existing.lastLoginAt = now
+      saved = existing
+    } else {
+      saved = {
+        id: input.id || `usr-${cleanPhone}`,
+        name: input.name?.trim() || `Customer (+91 ${cleanPhone.slice(-4)})`,
+        email: input.email?.trim().toLowerCase() || `${cleanPhone}@customer.yourframies.com`,
+        phone: cleanPhone,
+        isPhoneVerified: input.isPhoneVerified ?? true,
+        lastLoginAt: now,
+        createdAt: now,
+      }
+      this.customers.unshift(saved)
+    }
+    this.saveToFile()
+
+    if (this.isPostgresConnected && this.pool) {
+      try {
+        const res = await this.pool.query(
+          `INSERT INTO customers (id, name, email, phone, is_phone_verified, last_login_at, created_at)
+           VALUES ($1, $2, $3, $4, $5, NOW(), NOW())
+           ON CONFLICT (phone) DO UPDATE SET
+             name = CASE
+               WHEN EXCLUDED.name NOT LIKE 'Customer (+91%' AND EXCLUDED.name <> '' THEN EXCLUDED.name
+               ELSE customers.name
+             END,
+             email = CASE
+               WHEN EXCLUDED.email NOT LIKE '%@customer.yourframies.com' AND EXCLUDED.email <> '' THEN EXCLUDED.email
+               ELSE customers.email
+             END,
+             is_phone_verified = customers.is_phone_verified OR EXCLUDED.is_phone_verified,
+             last_login_at = NOW()
+           RETURNING id, name, email, phone, is_phone_verified AS "isPhoneVerified", last_login_at AS "lastLoginAt", created_at AS "createdAt"`,
+          [saved.id, saved.name, saved.email, cleanPhone, saved.isPhoneVerified]
+        )
+        if (res.rows && res.rows[0]) {
+          return res.rows[0] as DBCustomer
+        }
+      } catch (err) {
+        console.warn('Postgres upsertCustomer error, using fallback:', err)
+      }
+    }
+
+    return saved
+  }
+
+  public async getCustomers(): Promise<DBCustomer[]> {
+    if (this.isPostgresConnected && this.pool) {
+      try {
+        const res = await this.pool.query(
+          `SELECT id, name, email, phone, is_phone_verified AS "isPhoneVerified",
+                  last_login_at AS "lastLoginAt", created_at AS "createdAt"
+           FROM customers
+           ORDER BY last_login_at DESC`
+        )
+        if (res.rows) {
+          return res.rows as DBCustomer[]
+        }
+      } catch (err) {
+        console.warn('Postgres getCustomers error, using fallback:', err)
+      }
+    }
+    return this.customers
+  }
+
+  // ----------------------------------------------------------------------------
+  // Customer Contact Inquiries & Newsletter Subscribers
+  // ----------------------------------------------------------------------------
+  public async saveInquiry(inquiry: DBContactInquiry): Promise<DBContactInquiry> {
+    this.inquiries.unshift(inquiry)
+    if (this.inquiries.length > 500) this.inquiries.pop()
+    this.saveToFile()
+
+    if (this.isPostgresConnected && this.pool) {
+      try {
+        await this.pool.query(
+          `INSERT INTO contact_inquiries (id, inquiry_type, name, email, phone, message, status, created_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+          [
+            inquiry.id,
+            inquiry.type,
+            inquiry.name || null,
+            inquiry.email,
+            inquiry.phone || null,
+            inquiry.message || null,
+            inquiry.status,
+            inquiry.createdAt,
+          ]
+        )
+      } catch (err) {
+        console.warn('Postgres saveInquiry error:', err)
+      }
+    }
+    return inquiry
+  }
+
+  public async getInquiries(): Promise<DBContactInquiry[]> {
+    if (this.isPostgresConnected && this.pool) {
+      try {
+        const res = await this.pool.query(
+          `SELECT id, inquiry_type AS "type", name, email, phone, message, status, created_at AS "createdAt"
+           FROM contact_inquiries
+           ORDER BY created_at DESC`
+        )
+        if (res.rows) {
+          return res.rows as DBContactInquiry[]
+        }
+      } catch (err) {
+        console.warn('Postgres getInquiries error, using fallback:', err)
+      }
+    }
+    return this.inquiries
+  }
+
+  public async updateInquiryStatus(
+    id: string,
+    status: DBContactInquiry['status']
+  ): Promise<DBContactInquiry | undefined> {
+    let found = this.inquiries.find((i) => i.id === id)
+    if (found) {
+      found.status = status
+      this.saveToFile()
+    }
+
+    if (this.isPostgresConnected && this.pool) {
+      try {
+        const res = await this.pool.query(
+          `UPDATE contact_inquiries SET status = $1 WHERE id = $2
+           RETURNING id, inquiry_type AS "type", name, email, phone, message, status, created_at AS "createdAt"`,
+          [status, id]
+        )
+        if (res.rows && res.rows[0]) {
+          found = res.rows[0] as DBContactInquiry
+        }
+      } catch (err) {
+        console.warn('Postgres updateInquiryStatus error:', err)
+      }
+    }
+    return found
   }
 }
 

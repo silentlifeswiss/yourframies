@@ -9,6 +9,7 @@ interface OrderContextType {
   updateOrderStatus: (orderNumber: string, status: OrderStatus, awbCode?: string, courier?: string) => void
   userOrders: (userId?: string) => Order[]
   refreshCustomerOrders: (identifier: string) => Promise<void>
+  refreshAdminOrders: () => Promise<void>
 }
 
 const OrderContext = createContext<OrderContextType | undefined>(undefined)
@@ -45,22 +46,25 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [orders])
 
+  const refreshAdminOrders = async () => {
+    try {
+      const token =
+        localStorage.getItem('yourframies_admin_jwt') ||
+        sessionStorage.getItem('yourframies_admin_jwt')
+      if (token) {
+        const res = await api.adminGetOrders()
+        if (res.success && Array.isArray(res.data)) {
+          setOrders(res.data)
+        }
+      }
+    } catch {
+      // Fallback to local
+    }
+  }
+
   // Sync with backend if admin token is present
   useEffect(() => {
-    const syncBackendOrders = async () => {
-      try {
-        const token = sessionStorage.getItem('yourframies_admin_jwt')
-        if (token) {
-          const res = await api.adminGetOrders()
-          if (res.success && Array.isArray(res.data) && res.data.length > 0) {
-            setOrders(res.data)
-          }
-        }
-      } catch {
-        // Fallback to local
-      }
-    }
-    syncBackendOrders()
+    refreshAdminOrders()
   }, [])
 
   const createOrder = (
@@ -97,6 +101,8 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           return {
             ...o,
             status,
+            ...(awbCode ? { awbCode } : {}),
+            ...(courier ? { courierPartner: courier } : {}),
           }
         }
         return o
@@ -148,6 +154,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         updateOrderStatus,
         userOrders,
         refreshCustomerOrders,
+        refreshAdminOrders,
       }}
     >
       {children}

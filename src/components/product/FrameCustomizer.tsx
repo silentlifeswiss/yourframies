@@ -29,24 +29,64 @@ export const FrameCustomizer: React.FC<FrameCustomizerProps> = ({
   const basePrice = baseProduct ? baseProduct.basePriceINR : 1299
   const finalPrice = basePrice
 
-  // Handle Photo Upload
+  // Handle Photo Upload (automatically optimizes large photos so order payload fits cleanly)
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (file) {
-      if (file.size > 15 * 1024 * 1024) {
-        alert('File size exceeds 15MB limit. Please upload a smaller high-res photo.')
+    if (!file) return
+
+    if (file.size > 15 * 1024 * 1024) {
+      alert('File size exceeds 15MB limit. Please upload a smaller high-res photo.')
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result as string | undefined
+      if (!dataUrl) return
+
+      if (file.size <= 900 * 1024) {
+        setUploadedImage(dataUrl)
+        setIsCustomPhoto(true)
+        setPhotoName(file.name)
         return
       }
-      const reader = new FileReader()
-      reader.onload = (event) => {
-        if (event.target?.result) {
-          setUploadedImage(event.target.result as string)
-          setIsCustomPhoto(true)
-          setPhotoName(file.name)
+
+      const img = new Image()
+      img.onload = () => {
+        const maxDim = 1600
+        let width = img.width
+        let height = img.height
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width)
+            width = maxDim
+          } else {
+            width = Math.round((width * maxDim) / height)
+            height = maxDim
+          }
         }
+        const canvas = document.createElement('canvas')
+        canvas.width = width
+        canvas.height = height
+        const ctx = canvas.getContext('2d')
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height)
+          const compressed = canvas.toDataURL('image/jpeg', 0.85)
+          setUploadedImage(compressed)
+        } else {
+          setUploadedImage(dataUrl)
+        }
+        setIsCustomPhoto(true)
+        setPhotoName(file.name)
       }
-      reader.readAsDataURL(file)
+      img.onerror = () => {
+        setUploadedImage(dataUrl)
+        setIsCustomPhoto(true)
+        setPhotoName(file.name)
+      }
+      img.src = dataUrl
     }
+    reader.readAsDataURL(file)
   }
 
   // Frame Border Styles
@@ -90,6 +130,7 @@ export const FrameCustomizer: React.FC<FrameCustomizerProps> = ({
         frameSize,
         moulding,
         photoUrl: uploadedImage,
+        photoName: isCustomPhoto ? photoName : undefined,
       },
       1,
       finalPrice

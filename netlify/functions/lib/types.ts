@@ -29,6 +29,7 @@ export type AdminRole = 'SUPER_ADMIN' | 'MANAGER' | 'SUPPORT'
 // Shipping Address Schema
 export const AddressSchema = z.object({
   fullName: z.string().min(1, 'Full name is required').max(100),
+  email: z.string().email().optional().or(z.literal('')),
   phone: z.string().min(10, 'Valid 10-digit mobile number required'),
   alternatePhone: z.string().optional(),
   addressLine1: z.string().min(1, 'Address is required').max(255),
@@ -61,6 +62,7 @@ export const OrderItemSchema = z.object({
 
 // Create Order Request Schema
 export const CreateOrderRequestSchema = z.object({
+  userId: z.string().optional(),
   items: z.array(OrderItemSchema).min(1, 'Order must contain at least one item'),
   shippingAddress: AddressSchema,
   paymentMethod: z.enum(['PREPAID_RAZORPAY', 'COD', 'PARTIAL_COD']),
@@ -69,6 +71,15 @@ export const CreateOrderRequestSchema = z.object({
   razorpaySignature: z.string().optional(),
   notes: z.string().max(500).optional(),
   couponCode: z.string().optional(),
+})
+
+// Contact & Newsletter Inquiry Schema
+export const ContactInquirySchema = z.object({
+  type: z.enum(['CONTACT', 'NEWSLETTER']).default('CONTACT'),
+  name: z.string().max(150).optional(),
+  email: z.string().email('Valid email address is required'),
+  phone: z.string().max(30).optional(),
+  message: z.string().max(3000).optional(),
 })
 
 // Product Schema
@@ -246,6 +257,27 @@ export interface DBHomepageSection {
   ctaLink?: string
   badgeText?: string
   customContent?: string
+}
+
+export interface DBCustomer {
+  id: string
+  name: string
+  email: string
+  phone: string
+  isPhoneVerified: boolean
+  lastLoginAt: string
+  createdAt: string
+}
+
+export interface DBContactInquiry {
+  id: string
+  type: 'CONTACT' | 'NEWSLETTER'
+  name?: string
+  email: string
+  phone?: string
+  message?: string
+  status: 'NEW' | 'READ' | 'RESOLVED'
+  createdAt: string
 }
 
 export interface DBAuditLog {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   ShoppingBag,
   Search,
@@ -11,22 +11,34 @@ import {
   XCircle,
   Clock,
   ExternalLink,
+  RefreshCw,
 } from 'lucide-react'
 import { useOrders } from '../../context/OrderContext'
 import { useAdminAuth } from '../../context/AdminAuthContext'
+import { api } from '../../services/api'
 import { formatINR } from '../../utils/formatters'
 import { Order, OrderStatus } from '../../types'
 
 export const OrdersView: React.FC = () => {
-  const { orders, updateOrderStatus } = useOrders()
+  const { orders, updateOrderStatus, refreshAdminOrders } = useOrders()
   const { logAuditAction } = useAdminAuth()
 
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('ALL')
   const [paymentFilter, setPaymentFilter] = useState('ALL')
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
-  const [awbInput, setAwbInput] = useState('')
-  const [courierSelect, setCourierSelect] = useState('Shadowfax Express')
+  const [courierSelect, setCourierSelect] = useState('Shadowfax 360')
+  const [isRefreshing, setIsRefreshing] = useState(false)
+
+  useEffect(() => {
+    refreshAdminOrders()
+  }, [])
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true)
+    await refreshAdminOrders()
+    setIsRefreshing(false)
+  }
 
   const filtered = orders.filter((o) => {
     if (statusFilter !== 'ALL' && o.status !== statusFilter) return false
@@ -36,7 +48,8 @@ export const OrdersView: React.FC = () => {
       if (
         !o.orderNumber.toLowerCase().includes(q) &&
         !o.shippingAddress.fullName.toLowerCase().includes(q) &&
-        !o.shippingAddress.phone.includes(q)
+        !o.shippingAddress.phone.includes(q) &&
+        !(o.shippingAddress.email || '').toLowerCase().includes(q)
       ) {
         return false
       }
@@ -54,44 +67,43 @@ export const OrdersView: React.FC = () => {
 
   const handleBookShipment = async (order: Order) => {
     try {
-      const token = localStorage.getItem('yourframies_admin_token')
-      const res = await fetch('/api/admin/shipping/book-shipment', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ orderNumber: order.orderNumber, courier: courierSelect }),
-      })
-      const data = await res.json()
+      const data = await api.adminBookShipment(order.orderNumber)
       if (data.success && data.data?.awbCode) {
-        updateOrderStatus(order.orderNumber, 'SHIPPED', data.data.awbCode, data.data.courierPartner || courierSelect)
-        logAuditAction('SHIPMENT_BOOKED', 'SHIPMENT', order.orderNumber, `Booked on ${data.data.courierPartner || courierSelect} with AWB: ${data.data.awbCode}`)
-        alert(`Shipment booked successfully with ${data.data.courierPartner || courierSelect}!\nAssigned AWB Tracking: ${data.data.awbCode}`)
+        updateOrderStatus(
+          order.orderNumber,
+          'SHIPPED',
+          data.data.awbCode,
+          data.data.courierPartner || 'SHADOWFAX'
+        )
+        logAuditAction(
+          'SHIPMENT_BOOKED',
+          'SHIPMENT',
+          order.orderNumber,
+          `Booked on ${data.data.courierPartner || 'Shadowfax 360'} with AWB: ${data.data.awbCode}`
+        )
+        alert(`Shipment booked with Shadowfax 360!\nAssigned AWB Tracking: ${data.data.awbCode}`)
         if (selectedOrder) {
-          setSelectedOrder({ ...selectedOrder, status: 'SHIPPED', awbCode: data.data.awbCode })
+          setSelectedOrder({
+            ...selectedOrder,
+            status: 'SHIPPED',
+            awbCode: data.data.awbCode,
+            courierPartner: data.data.courierPartner || 'SHADOWFAX',
+          })
         }
         return
       }
-    } catch (e) {
-      console.warn('Backend book shipment fallback:', e)
-    }
-
-    const generatedAwb = `SFX-${Math.floor(1000000 + Math.random() * 9000000)}`
-    updateOrderStatus(order.orderNumber, 'SHIPPED', generatedAwb, courierSelect)
-    logAuditAction('SHIPMENT_BOOKED', 'SHIPMENT', order.orderNumber, `Booked on ${courierSelect} with AWB: ${generatedAwb}`)
-    alert(`Shipment booked successfully with ${courierSelect}!\nAssigned AWB Tracking: ${generatedAwb}`)
-    if (selectedOrder) {
-      setSelectedOrder({ ...selectedOrder, status: 'SHIPPED', awbCode: generatedAwb })
+      alert(data.message || 'Unable to book shipment on Shadowfax 360.')
+    } catch (e: any) {
+      alert(e?.message || 'Error connecting to Shadowfax 360 booking endpoint.')
     }
   }
 
   const exportCSV = () => {
-    const headers = 'Order Number,Date,Customer,Phone,Email,City,State,PIN,Payment Method,Payment Status,Total,Status\n'
+    const headers = 'Order Number,Date,Customer,Phone,Email,Address Line 1,Address Line 2,Landmark,City,State,PIN,Payment Method,Payment Status,Total,Status,AWB\n'
     const rows = orders
       .map(
         (o) =>
-          `"${o.orderNumber}","${o.createdAt}","${o.shippingAddress.fullName}","${o.shippingAddress.phone}","${o.shippingAddress.fullName}","${o.shippingAddress.city}","${o.shippingAddress.state}","${o.shippingAddress.pincode}","${o.paymentMethod}","${o.paymentStatus}",${o.totalINR},"${o.status}"`
+          `"${o.orderNumber}","${o.createdAt}","${o.shippingAddress.fullName}","${o.shippingAddress.phone}","${o.shippingAddress.email || ''}","${o.shippingAddress.addressLine1}","${o.shippingAddress.addressLine2 || ''}","${o.shippingAddress.landmark || ''}","${o.shippingAddress.city}","${o.shippingAddress.state}","${o.shippingAddress.pincode}","${o.paymentMethod}","${o.paymentStatus}",${o.totalINR},"${o.status}","${o.awbCode || ''}"`
       )
       .join('\n')
 
@@ -117,14 +129,25 @@ export const OrdersView: React.FC = () => {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={exportCSV}
-          className="px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-semibold uppercase tracking-wider rounded-lg flex items-center gap-1.5 shadow-md"
-        >
-          <Download className="w-4 h-4" />
-          <span>Export Orders (CSV)</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="px-3 py-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-semibold uppercase tracking-wider rounded-lg flex items-center gap-1.5"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span>{isRefreshing ? 'Syncing...' : 'Sync'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={exportCSV}
+            className="px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-semibold uppercase tracking-wider rounded-lg flex items-center gap-1.5 shadow-md"
+          >
+            <Download className="w-4 h-4" />
+            <span>Export Orders (CSV)</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter Bar */}
@@ -269,18 +292,34 @@ export const OrdersView: React.FC = () => {
 
             {/* Recipient info */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-neutral-950 rounded-xl border border-neutral-800">
-              <div>
+              <div className="space-y-1">
                 <span className="text-[10px] uppercase font-bold text-neutral-500">
                   Recipient & Contact
                 </span>
                 <p className="font-bold text-white mt-1">{selectedOrder.shippingAddress.fullName}</p>
-                <p className="text-neutral-400">{selectedOrder.shippingAddress.phone}</p>
+                <p className="text-neutral-300 font-mono">+91 {selectedOrder.shippingAddress.phone}</p>
+                {selectedOrder.shippingAddress.alternatePhone && (
+                  <p className="text-neutral-400 font-mono text-[11px]">
+                    Alt: +91 {selectedOrder.shippingAddress.alternatePhone}
+                  </p>
+                )}
+                {selectedOrder.shippingAddress.email && (
+                  <p className="text-amber-300 text-[11px]">{selectedOrder.shippingAddress.email}</p>
+                )}
               </div>
-              <div>
+              <div className="space-y-1">
                 <span className="text-[10px] uppercase font-bold text-neutral-500">
                   Delivery Destination
                 </span>
-                <p className="text-neutral-300 mt-1">{selectedOrder.shippingAddress.addressLine1}</p>
+                <p className="text-neutral-200 mt-1">{selectedOrder.shippingAddress.addressLine1}</p>
+                {selectedOrder.shippingAddress.addressLine2 && (
+                  <p className="text-neutral-300">{selectedOrder.shippingAddress.addressLine2}</p>
+                )}
+                {selectedOrder.shippingAddress.landmark && (
+                  <p className="text-neutral-400 text-[11px]">
+                    Landmark: {selectedOrder.shippingAddress.landmark}
+                  </p>
+                )}
                 <p className="text-neutral-300">
                   {selectedOrder.shippingAddress.city}, {selectedOrder.shippingAddress.state} -{' '}
                   <strong className="text-white font-mono">{selectedOrder.shippingAddress.pincode}</strong>
@@ -288,19 +327,91 @@ export const OrdersView: React.FC = () => {
               </div>
             </div>
 
-            {/* Items */}
+            {/* Payment, Tracking & Customer Notes */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-neutral-950 rounded-xl border border-neutral-800">
+              <div className="space-y-1">
+                <span className="text-[10px] uppercase font-bold text-neutral-500">
+                  Payment Breakdown
+                </span>
+                <p className="text-white font-semibold mt-1">
+                  {selectedOrder.paymentMethod === 'PREPAID_RAZORPAY' ? 'Razorpay Prepaid' : 'Cash on Delivery (COD)'} •{' '}
+                  <span className="text-amber-400">{selectedOrder.paymentStatus}</span>
+                </p>
+                <p className="text-[11px] text-neutral-400">
+                  Subtotal: {formatINR(selectedOrder.subtotalINR)} • Shipping: {formatINR(selectedOrder.shippingFeeINR)} • COD Fee: {formatINR(selectedOrder.codChargeINR)}
+                  {selectedOrder.discountINR > 0 ? ` • Discount: -${formatINR(selectedOrder.discountINR)}` : ''}
+                </p>
+                <p className="text-xs font-bold text-white">Total: {formatINR(selectedOrder.totalINR)}</p>
+                {(selectedOrder as any).razorpayPaymentId && (
+                  <p className="text-[11px] font-mono text-emerald-400">
+                    RZP Pay ID: {(selectedOrder as any).razorpayPaymentId}
+                  </p>
+                )}
+              </div>
+              <div className="space-y-1">
+                <span className="text-[10px] uppercase font-bold text-neutral-500">
+                  Notes & Courier Tracking
+                </span>
+                <p className="text-neutral-300 mt-1">
+                  {selectedOrder.notes ? `Note: "${selectedOrder.notes}"` : 'No special delivery instructions.'}
+                </p>
+                {selectedOrder.awbCode && (
+                  <p className="text-[11px] font-mono text-amber-400 mt-1">
+                    {selectedOrder.courierPartner || 'SHADOWFAX'} AWB: {selectedOrder.awbCode}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Items & Custom Photos */}
             <div className="space-y-2">
-              <span className="text-[10px] uppercase font-bold text-neutral-400">Order Items</span>
+              <span className="text-[10px] uppercase font-bold text-neutral-400">
+                Order Items & Uploaded Client Photos
+              </span>
               <div className="divide-y divide-neutral-800 bg-neutral-950 rounded-xl p-3 border border-neutral-800">
                 {selectedOrder.items.map((i) => (
-                  <div key={i.id} className="py-2.5 flex justify-between items-center">
-                    <div>
-                      <p className="font-bold text-white">{i.title}</p>
-                      <p className="text-[11px] text-neutral-400">
-                        Size: {i.customization.frameSize === 'A4' ? 'A4' : `${i.customization.frameSize}"`} • Color: {i.customization.moulding}
-                      </p>
+                  <div key={i.id} className="py-3 flex justify-between items-start gap-3">
+                    <div className="flex items-start gap-3">
+                      {i.customization?.photoUrl && (
+                        <div className="shrink-0 space-y-1">
+                          <img
+                            src={i.customization.photoUrl}
+                            alt={i.title}
+                            className="w-14 h-16 object-cover rounded border border-neutral-700 bg-neutral-900"
+                          />
+                          <a
+                            href={i.customization.photoUrl}
+                            download={i.customization.photoName || `${selectedOrder.orderNumber}-${i.id}.jpg`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="block text-center text-[10px] text-amber-400 hover:text-amber-300 underline"
+                          >
+                            View / Save
+                          </a>
+                        </div>
+                      )}
+                      <div>
+                        <p className="font-bold text-white">
+                          {i.title} <span className="text-amber-400 font-mono">× {i.quantity}</span>
+                        </p>
+                        <p className="text-[11px] text-neutral-400 mt-0.5">
+                          Size: {i.customization?.frameSize === 'A4' ? 'A4 (21 × 29.7 cm)' : `${i.customization?.frameSize || 'A4'}`} • Moulding: {i.customization?.moulding || 'Deep Black'}
+                        </p>
+                        {(i.customization?.glassType || i.customization?.matColor || i.customization?.paperType || i.customization?.customText) && (
+                          <p className="text-[11px] text-neutral-500 mt-0.5">
+                            {[
+                              i.customization?.glassType && `Glass: ${i.customization.glassType}`,
+                              i.customization?.matColor && i.customization.matColor !== 'None' && `Mat: ${i.customization.matColor}`,
+                              i.customization?.paperType && `Paper: ${i.customization.paperType}`,
+                              i.customization?.customText && `Text: "${i.customization.customText}"`,
+                            ]
+                              .filter(Boolean)
+                              .join(' • ')}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    <span className="font-bold text-white">{formatINR(i.priceINR * i.quantity)}</span>
+                    <span className="font-bold text-white shrink-0">{formatINR(i.priceINR * i.quantity)}</span>
                   </div>
                 ))}
               </div>
@@ -309,7 +420,7 @@ export const OrdersView: React.FC = () => {
             {/* Courier Dispatch Actions */}
             <div className="p-4 bg-neutral-950 rounded-xl border border-neutral-800 space-y-3">
               <span className="text-[10px] uppercase font-bold text-amber-500">
-                Logistics & Carrier Booking
+                Logistics & Carrier Booking (Shadowfax 360 Exclusive)
               </span>
               <div className="flex flex-col sm:flex-row gap-3">
                 <select
@@ -317,10 +428,7 @@ export const OrdersView: React.FC = () => {
                   onChange={(e) => setCourierSelect(e.target.value)}
                   className="flex-1 p-2.5 bg-neutral-900 border border-neutral-700 rounded-lg text-white outline-none"
                 >
-                  <option value="Shadowfax Express">Shadowfax Express (Marketplace Regular)</option>
-                  <option value="Delhivery Surface Express">Delhivery Surface Express</option>
-                  <option value="Shiprocket Air Cargo">Shiprocket Air Priority</option>
-                  <option value="NimbusPost Express">NimbusPost Logistics</option>
+                  <option value="Shadowfax 360">Shadowfax 360 (Exclusive Express Courier)</option>
                 </select>
 
                 <button

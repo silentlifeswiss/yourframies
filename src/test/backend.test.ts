@@ -621,6 +621,60 @@ describe('Your Framies - Backend Serverless Architecture & APIs', () => {
     const loginRes: any = await handler(loginEvent, {} as any)
     expect(loginRes.statusCode).toBe(200)
     expect(JSON.parse(loginRes.body).success).toBe(true)
+
+    // Registered customer appears in Admin Customers directory
+    const adminLoginRes: any = await handler(
+      createEvent('/admin/login', 'POST', {
+        email: 'admin@yourframies.com',
+        password: 'YourFramies2026!',
+      }),
+      {} as any
+    )
+    const adminToken = JSON.parse(adminLoginRes.body).token
+    const adminCustRes: any = await handler(
+      createEvent('/admin/customers', 'GET', null, { authorization: `Bearer ${adminToken}` }),
+      {} as any
+    )
+    expect(adminCustRes.statusCode).toBe(200)
+    const custList = JSON.parse(adminCustRes.body).data
+    expect(custList.some((c: any) => c.phone === '9812345678' && c.email === 'priya@example.com')).toBe(true)
+  })
+
+  it('POST /contact, POST /newsletter, and GET /admin/inquiries capture client leads cleanly', async () => {
+    const contactRes: any = await handler(
+      createEvent('/contact', 'POST', {
+        name: 'Aarav',
+        email: 'aarav@example.com',
+        phone: '9876501234',
+        message: 'Do you do custom collage frames?',
+      }),
+      {} as any
+    )
+    expect(contactRes.statusCode).toBe(201)
+
+    const newsRes: any = await handler(
+      createEvent('/newsletter', 'POST', { email: 'news@example.com' }),
+      {} as any
+    )
+    expect(newsRes.statusCode).toBe(201)
+
+    const adminLoginRes: any = await handler(
+      createEvent('/admin/login', 'POST', {
+        email: 'admin@yourframies.com',
+        password: 'YourFramies2026!',
+      }),
+      {} as any
+    )
+    const adminToken = JSON.parse(adminLoginRes.body).token
+
+    const adminInqRes: any = await handler(
+      createEvent('/admin/inquiries', 'GET', null, { authorization: `Bearer ${adminToken}` }),
+      {} as any
+    )
+    expect(adminInqRes.statusCode).toBe(200)
+    const inquiries = JSON.parse(adminInqRes.body).data
+    expect(inquiries.some((i: any) => i.type === 'CONTACT' && i.email === 'aarav@example.com')).toBe(true)
+    expect(inquiries.some((i: any) => i.type === 'NEWSLETTER' && i.email === 'news@example.com')).toBe(true)
   })
 
   // --------------------------------------------------------------------------

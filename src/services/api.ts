@@ -91,6 +91,7 @@ export const api = {
   // Orders & Checkout
   // ----------------------------------------------------------------------------
   async createOrder(payload: {
+    userId?: string
     items: any[]
     shippingAddress: any
     paymentMethod: 'PREPAID_RAZORPAY' | 'COD' | 'PARTIAL_COD'
@@ -150,6 +151,7 @@ export const api = {
     })
     const data = await res.json()
     if (data.success && data.token) {
+      localStorage.setItem('yourframies_admin_jwt', data.token)
       sessionStorage.setItem('yourframies_admin_jwt', data.token)
     }
     return data
@@ -278,6 +280,50 @@ export const api = {
   async adminGetAuditLogs() {
     const res = await fetch(`${API_BASE}/admin/audit-logs`, {
       headers: { ...getAuthHeader() },
+    })
+    return res.json()
+  },
+
+  async adminGetCustomers() {
+    const res = await fetch(`${API_BASE}/admin/customers`, {
+      headers: { ...getAuthHeader() },
+    })
+    return res.json()
+  },
+
+  async adminGetInquiries() {
+    const res = await fetch(`${API_BASE}/admin/inquiries`, {
+      headers: { ...getAuthHeader() },
+    })
+    return res.json()
+  },
+
+  async adminUpdateInquiryStatus(id: string, status: 'NEW' | 'READ' | 'RESOLVED') {
+    const res = await fetch(`${API_BASE}/admin/inquiries/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+      body: JSON.stringify({ status }),
+    })
+    return res.json()
+  },
+
+  // ----------------------------------------------------------------------------
+  // Public Contact Form & Newsletter Submissions
+  // ----------------------------------------------------------------------------
+  async submitContact(payload: { name: string; email: string; phone?: string; message: string }) {
+    const res = await fetch(`${API_BASE}/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    return res.json()
+  },
+
+  async subscribeNewsletter(email: string) {
+    const res = await fetch(`${API_BASE}/newsletter`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
     })
     return res.json()
   },

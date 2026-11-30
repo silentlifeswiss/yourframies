@@ -1,13 +1,20 @@
 import React, { useState } from 'react'
 import { Send, CheckCircle } from 'lucide-react'
+import { api } from '../../services/api'
 
 export const Newsletter: React.FC = () => {
   const [email, setEmail] = useState('')
   const [submitted, setSubmitted] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (email.trim()) {
+      const cleanEmail = email.trim()
+      try {
+        await api.subscribeNewsletter(cleanEmail)
+      } catch {
+        // Proceed cleanly
+      }
       setSubmitted(true)
       setEmail('')
     }

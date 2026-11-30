@@ -20,9 +20,11 @@ import {
   RazorpayCreateOrderSchema,
   RazorpayVerifyPaymentSchema,
   RefundRequestSchema,
+  ContactInquirySchema,
   DBOrder,
   DBProduct,
   DBCategory,
+  DBContactInquiry,
 } from './lib/types.ts'
 
 // Helper for CORS & JSON response
@@ -455,6 +457,7 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
       }
 
       const {
+        userId,
         items,
         shippingAddress,
         paymentMethod,
@@ -569,6 +572,7 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
       const newOrder: DBOrder = {
         id: `ord-${Date.now()}`,
         orderNumber,
+        userId: userId || undefined,
         status: 'CONFIRMED',
         paymentMethod,
         paymentStatus,
@@ -588,6 +592,15 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
       }
 
       const savedOrder = await db.createOrder(newOrder)
+
+      // Persist customer profile from checkout details for Admin Customers directory
+      db.upsertCustomer({
+        id: userId || `usr-${shippingAddress.phone.replace(/\D/g, '').slice(-10)}`,
+        name: shippingAddress.fullName,
+        email: shippingAddress.email || undefined,
+        phone: shippingAddress.phone,
+        isPhoneVerified: false,
+      }).catch((e) => console.warn('Checkout customer upsert warning:', e))
 
       // Automatic Order Confirmation SMS via Shadowfax 360 & SMS Gateway
       sendOrderConfirmationSms(savedOrder).catch((e) => console.warn('Order SMS background dispatch error:', e))
@@ -1148,6 +1161,80 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
 
       const logs = await db.getAuditLogs()
       return makeResponse(200, { success: true, count: logs.length, data: logs })
+    }
+
+    // Admin: List Registered & Verified Customers GET /admin/customers
+    if (path === '/admin/customers' && method === 'GET') {
+      const auth = await authenticateAdmin(event, ['SUPER_ADMIN', 'MANAGER', 'SUPPORT'])
+      if (auth.error) return makeResponse(auth.status || 401, { success: false, message: auth.error })
+
+      const customers = await db.getCustomers()
+      return makeResponse(200, { success: true, count: customers.length, data: customers })
+    }
+
+    // Public: Contact Form & Newsletter Submissions
+    if (path === '/contact' && method === 'POST') {
+      const body = JSON.parse(event.body || '{}')
+      const validation = ContactInquirySchema.safeParse({ ...body, type: 'CONTACT' })
+      if (!validation.success) {
+        return makeResponse(400, { success: false, message: 'Please provide a valid email and message.', errors: validation.error.format() })
+      }
+
+      const data = validation.data
+      const inquiry: DBContactInquiry = {
+        id: `inq-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        type: 'CONTACT',
+        name: data.name?.trim(),
+        email: data.email.trim().toLowerCase(),
+        phone: data.phone?.trim(),
+        message: data.message?.trim(),
+        status: 'NEW',
+        createdAt: new Date().toISOString(),
+      }
+      const saved = await db.saveInquiry(inquiry)
+      return makeResponse(201, { success: true, data: saved, message: 'Thank you! Your message has been received.' })
+    }
+
+    if (path === '/newsletter' && method === 'POST') {
+      const body = JSON.parse(event.body || '{}')
+      const validation = ContactInquirySchema.safeParse({ email: body.email, type: 'NEWSLETTER' })
+      if (!validation.success) {
+        return makeResponse(400, { success: false, message: 'Please enter a valid email address.' })
+      }
+
+      const inquiry: DBContactInquiry = {
+        id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        type: 'NEWSLETTER',
+        email: validation.data.email.trim().toLowerCase(),
+        message: 'Subscribed to New Drops & ₹200 Off Newsletter',
+        status: 'NEW',
+        createdAt: new Date().toISOString(),
+      }
+      const saved = await db.saveInquiry(inquiry)
+      return makeResponse(201, { success: true, data: saved, message: 'Subscribed successfully!' })
+    }
+
+    // Admin: List Contact Inquiries & Newsletter Subscribers GET /admin/inquiries
+    if (path === '/admin/inquiries' && method === 'GET') {
+      const auth = await authenticateAdmin(event, ['SUPER_ADMIN', 'MANAGER', 'SUPPORT'])
+      if (auth.error) return makeResponse(auth.status || 401, { success: false, message: auth.error })
+
+      const inquiries = await db.getInquiries()
+      return makeResponse(200, { success: true, count: inquiries.length, data: inquiries })
+    }
+
+    // Admin: Update Inquiry Status PUT /admin/inquiries/:id
+    if (path.startsWith('/admin/inquiries/') && method === 'PUT') {
+      const auth = await authenticateAdmin(event, ['SUPER_ADMIN', 'MANAGER', 'SUPPORT'])
+      if (auth.error) return makeResponse(auth.status || 401, { success: false, message: auth.error })
+
+      const id = path.replace('/admin/inquiries/', '')
+      const { status } = JSON.parse(event.body || '{}')
+      const updated = await db.updateInquiryStatus(id, status || 'RESOLVED')
+      if (!updated) {
+        return makeResponse(404, { success: false, message: 'Inquiry not found' })
+      }
+      return makeResponse(200, { success: true, data: updated })
     }
 
     // ==========================================================================

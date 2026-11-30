@@ -34,6 +34,7 @@ export interface Address {
   id?: string
   userId?: string
   fullName: string
+  email?: string
   phone: string
   alternatePhone?: string
   addressLine1: string
@@ -47,11 +48,14 @@ export interface Address {
 
 export interface FrameCustomization {
   photoUrl?: string
+  photoName?: string
   frameSize: 'A4' | '8x10' | '12x18' | '16x24' | '20x30' | '24x36'
   moulding: 'Deep Black' | 'Minimalist White' | 'Black Wood' | 'White Minimalist' | 'Natural Oak' | 'Walnut' | 'Gold Leaf'
   matColor?: 'None' | 'Pure White' | 'Off-White' | 'Jet Black'
   matWidthInches?: number
   glassType?: 'Acrylic Glaze' | 'Anti-Glare UV Glass'
+  paperType?: string
+  customText?: string
   orientation?: 'portrait' | 'landscape' | 'square'
 }
 
@@ -95,8 +99,31 @@ export interface Order {
   totalINR: number
   shippingAddress: Address
   items: OrderItem[]
+  notes?: string
+  couponCode?: string
   awbCode?: string
   courierPartner?: CourierPartner | string
+  createdAt: string
+}
+
+export interface CustomerRecord {
+  id: string
+  name: string
+  email: string
+  phone: string
+  isPhoneVerified: boolean
+  lastLoginAt: string
+  createdAt: string
+}
+
+export interface ContactInquiry {
+  id: string
+  type: 'CONTACT' | 'NEWSLETTER'
+  name?: string
+  email: string
+  phone?: string
+  message?: string
+  status: 'NEW' | 'READ' | 'RESOLVED'
   createdAt: string
 }
 

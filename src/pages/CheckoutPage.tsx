@@ -65,6 +65,7 @@ export const CheckoutPage: React.FC = () => {
   const [state, setState] = useState('')
   const [pincode, setPincode] = useState('')
   const [landmark, setLandmark] = useState('')
+  const [orderNotes, setOrderNotes] = useState('')
 
   // Payment Selection
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('PREPAID_RAZORPAY')
@@ -153,6 +154,7 @@ export const CheckoutPage: React.FC = () => {
 
       // 1. Prepare base order details
       const orderPayloadBase = {
+        userId: user?.id,
         items: items.map((i) => ({
           productId: i.productId,
           title: i.product.title,
@@ -166,6 +168,7 @@ export const CheckoutPage: React.FC = () => {
         })),
         shippingAddress: {
           fullName: fullName.trim(),
+          email: email.trim(),
           phone: cleanedPhone,
           addressLine1: addressLine1.trim(),
           addressLine2: addressLine2.trim() || undefined,
@@ -174,6 +177,8 @@ export const CheckoutPage: React.FC = () => {
           state: determinedState,
           pincode: cleanedPincode,
         },
+        notes: orderNotes.trim() || undefined,
+        couponCode: appliedCoupon?.code || undefined,
         paymentMethod,
       }
 
@@ -202,6 +207,7 @@ export const CheckoutPage: React.FC = () => {
           totalINR: createdOrder.totalINR,
           shippingAddress: createdOrder.shippingAddress,
           items: createdOrder.items,
+          notes: createdOrder.notes,
         } as any)
 
         clearCart()
@@ -268,6 +274,8 @@ export const CheckoutPage: React.FC = () => {
                 totalINR: createdOrder.totalINR,
                 shippingAddress: createdOrder.shippingAddress,
                 items: createdOrder.items,
+                notes: createdOrder.notes,
+                razorpayPaymentId: createdOrder.razorpayPaymentId,
               } as any)
 
               clearCart()
@@ -628,6 +636,20 @@ export const CheckoutPage: React.FC = () => {
                   </span>
                 </div>
               )}
+
+              <div>
+                <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                  Special Framing / Delivery Instructions (Optional)
+                </label>
+                <input
+                  type="text"
+                  maxLength={500}
+                  value={orderNotes}
+                  onChange={(e) => setOrderNotes(e.target.value)}
+                  placeholder="e.g. Call before delivery, gift wrap note..."
+                  className="w-full px-3 py-2.5 border border-neutral-300 rounded text-xs focus:ring-1 focus:ring-black outline-none"
+                />
+              </div>
             </div>
 
             {/* 2. Payment Method */}
