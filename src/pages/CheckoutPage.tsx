@@ -160,10 +160,13 @@ export const CheckoutPage: React.FC = () => {
           title: i.product.title,
           priceINR: i.priceINR,
           quantity: i.quantity,
-          customization: i.customization || {
-            frameSize: 'A4',
-            moulding: 'Deep Black',
-            glassType: 'Acrylic Glaze',
+          customization: {
+            ...(i.customization || {
+              frameSize: 'A4',
+              moulding: 'Deep Black',
+              glassType: 'Acrylic Glaze',
+            }),
+            photoUrl: i.customization?.photoUrl || i.product.images?.[0],
           },
         })),
         shippingAddress: {

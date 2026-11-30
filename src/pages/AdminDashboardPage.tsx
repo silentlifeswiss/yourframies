@@ -381,14 +381,15 @@ export const AdminDashboardPage: React.FC = () => {
                         </select>
                       </td>
                       <td className="py-3.5 px-4">
-                        <Link
-                          to={`/track-order?order=${order.orderNumber}`}
+                        <a
+                          href={`https://tracker.shadowfax.in/#/track/${encodeURIComponent(order.awbCode || order.orderNumber)}`}
                           target="_blank"
+                          rel="noreferrer"
                           className="text-xs text-neutral-900 font-semibold hover:underline flex items-center gap-1"
                         >
-                          <span>Track</span>
+                          <span>Shadowfax</span>
                           <ExternalLink className="w-3 h-3" />
-                        </Link>
+                        </a>
                       </td>
                     </tr>
                   ))}

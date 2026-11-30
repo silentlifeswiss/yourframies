@@ -6,7 +6,6 @@ import {
   User as UserIcon,
   Menu,
   X,
-  Truck,
   Frame,
   LogOut,
   Package,
@@ -87,10 +86,6 @@ export const Navbar: React.FC = () => {
                   <Package className="w-3.5 h-3.5 text-amber-400" />
                   <span>Your Orders</span>
                 </Link>
-                <Link to="/track-order" className="hover:text-white transition-colors flex items-center gap-1.5 whitespace-nowrap">
-                  <Truck className="w-3.5 h-3.5 text-neutral-400" />
-                  Track Order
-                </Link>
               </nav>
             </div>
 
@@ -150,13 +145,7 @@ export const Navbar: React.FC = () => {
                       to="/account"
                       className="block px-4 py-2 text-xs text-neutral-700 hover:bg-neutral-50"
                     >
-                      My Profile & Orders
-                    </Link>
-                    <Link
-                      to="/track-order"
-                      className="block px-4 py-2 text-xs text-neutral-700 hover:bg-neutral-50"
-                    >
-                      Track Package
+                      Your Orders &amp; Profile
                     </Link>
                     <button
                       type="button"
@@ -269,13 +258,6 @@ export const Navbar: React.FC = () => {
                   className="flex items-center gap-2 text-amber-300 font-bold hover:text-amber-200 transition-colors"
                 >
                   <Package className="w-4 h-4" /> Your Orders
-                </Link>
-                <Link
-                  to="/track-order"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2 text-neutral-300 hover:text-white transition-colors"
-                >
-                  <Truck className="w-4 h-4" /> Track Package
                 </Link>
                 <Link
                   to="/wishlist"

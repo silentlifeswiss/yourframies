@@ -125,13 +125,8 @@ export const Footer: React.FC = () => {
           </h4>
           <ul className="space-y-2.5">
             <li>
-              <Link to="/track-order" className="hover:text-white transition-colors">
-                Track Your Shipment
-              </Link>
-            </li>
-            <li>
               <Link to="/account" className="hover:text-white transition-colors">
-                My Account
+                Your Orders &amp; Account
               </Link>
             </li>
             <li>

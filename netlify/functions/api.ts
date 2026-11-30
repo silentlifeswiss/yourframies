@@ -512,7 +512,14 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
           title: item.title,
           priceINR: itemUnitPrice,
           quantity: item.quantity,
-          customization: item.customization,
+          customization: {
+            ...(item.customization || {
+              frameSize: 'A4',
+              moulding: 'Deep Black',
+              glassType: 'Acrylic Glaze',
+            }),
+            photoUrl: item.customization?.photoUrl || catalogProduct?.images?.[0],
+          },
         })
       }
 

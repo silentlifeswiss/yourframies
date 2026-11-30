@@ -13,7 +13,7 @@ describe('Your Framies E-Commerce App', () => {
   it('renders primary navigation links', () => {
     render(<App />)
     expect(screen.getByRole('link', { name: /^Custom Studio$/i })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Track Order/i })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /Your Orders/i }).length).toBeGreaterThan(0)
   })
 
   it('renders hero banner and call to action', () => {

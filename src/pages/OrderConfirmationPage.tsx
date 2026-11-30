@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { CheckCircle2, Package, Truck, Printer, ArrowRight, ShieldCheck } from 'lucide-react'
+import { CheckCircle2, Package, Printer, ArrowRight, ShieldCheck } from 'lucide-react'
 import { useOrders } from '../context/OrderContext'
 import { formatINR } from '../utils/formatters'
 import { api } from '../services/api'
@@ -106,16 +106,24 @@ export const OrderConfirmationPage: React.FC = () => {
             </h3>
             <div className="divide-y divide-white/10">
               {order.items?.map((item: any) => (
-                <div key={item.id} className="py-3 flex justify-between items-center text-xs">
-                  <div>
-                    <p className="font-semibold text-white">{item.title}</p>
-                    <p className="text-neutral-400 text-[11px]">
-                      {item.customization?.frameSize ? `Size: ${item.customization.frameSize === 'A4' ? 'A4' : `${item.customization.frameSize}"`} • ` : ''}
-                      {item.customization?.moulding ? `Moulding: ${item.customization.moulding} ` : ''}
-                      (x{item.quantity})
-                    </p>
+                <div key={item.id} className="py-3 flex justify-between items-center text-xs gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {item.customization?.photoUrl && (
+                      <img
+                        src={item.customization.photoUrl}
+                        alt={item.title}
+                        className="w-12 h-14 object-cover rounded-lg border border-white/15 shrink-0"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <p className="font-semibold text-white truncate">{item.title}</p>
+                      <p className="text-neutral-400 text-[11px]">
+                        {item.customization?.frameSize ? `${item.customization.frameSize === 'A4' ? 'A4' : `${item.customization.frameSize}"`} • ` : ''}
+                        {item.customization?.moulding || ''} (x{item.quantity})
+                      </p>
+                    </div>
                   </div>
-                  <span className="font-bold text-white">
+                  <span className="font-bold text-white shrink-0">
                     {formatINR(item.priceINR * item.quantity)}
                   </span>
                 </div>
@@ -147,11 +155,11 @@ export const OrderConfirmationPage: React.FC = () => {
           {/* Action CTAs */}
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
-              to={`/track-order?order=${order.orderNumber}`}
+              to="/account"
               className="w-full sm:w-auto px-6 py-3 bg-white text-neutral-950 rounded-xl text-xs uppercase tracking-widest font-semibold hover:bg-neutral-200 transition-colors flex items-center justify-center gap-2"
             >
-              <Truck className="w-4 h-4" />
-              <span>Track Live Shipment</span>
+              <Package className="w-4 h-4" />
+              <span>View Your Orders</span>
             </Link>
 
             <button
