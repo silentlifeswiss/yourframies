@@ -19,19 +19,19 @@ export const ProductCarousel: React.FC = () => {
   return (
     <>
       {/* A4 Section - Seamless blend from Hero */}
-      <section className="pt-4 pb-12 sm:pt-6 sm:pb-16 bg-gradient-to-b from-neutral-950 via-neutral-950/90 to-neutral-950/70 overflow-hidden">
+      <section className="pt-1 pb-12 sm:pt-2 sm:pb-16 bg-gradient-to-b from-neutral-950 via-neutral-950/90 to-neutral-950/70 overflow-hidden">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Oversized Left-Aligned Green A4 tucked behind top of Product Cards */}
+          {/* Oversized Left-Aligned Green A4 tucked slightly higher behind top of Product Cards */}
           <div
             aria-hidden="true"
-            className="pointer-events-none select-none absolute top-0 left-4 sm:left-6 lg:left-8 z-0"
+            className="pointer-events-none select-none absolute -top-2 sm:-top-4 left-4 sm:left-6 lg:left-8 z-0"
           >
             <h2 className="font-serif text-[145px] sm:text-[220px] md:text-[280px] lg:text-[320px] font-black leading-[0.78] tracking-tighter bg-gradient-to-b from-emerald-300 via-emerald-400/80 to-emerald-700/30 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(16,185,129,0.25)]">
               A4
             </h2>
           </div>
 
-          <div className="relative z-10 pt-20 sm:pt-28 md:pt-36 lg:pt-40">
+          <div className="relative z-10 pt-16 sm:pt-24 md:pt-32 lg:pt-36">
             {productsToShow.length === 0 ? (
               <div className="py-14 px-6 bg-white/5 border border-dashed border-white/20 rounded-xl text-center">
                 <p className="text-sm font-semibold text-neutral-200">Catalog coming soon</p>
