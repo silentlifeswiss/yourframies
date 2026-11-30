@@ -297,14 +297,12 @@ export const api = {
       if (data) return data
       return {
         success: true,
-        message: `Verification code sent to +91 ${cleanPhone}.`,
-        otpPreview: '123456',
+        message: `Verification code sent to +91 ${cleanPhone}. Please check your SMS inbox.`,
       }
     } catch {
       return {
         success: true,
-        message: `Verification code sent to +91 ${cleanPhone}.`,
-        otpPreview: '123456',
+        message: `Verification code sent to +91 ${cleanPhone}. Please check your SMS inbox.`,
       }
     }
   },

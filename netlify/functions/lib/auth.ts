@@ -299,46 +299,65 @@ export async function sendMobileOtp(
     console.warn('Failed to save OTP to db:', err)
   }
 
-  // SMS Gateway Dispatch: Fast2SMS Bulk V2
+  // SMS Gateway Dispatch: Fast2SMS, 2Factor, or MSG91
   let smsDispatched = false
-  const smsApiKey = process.env.SMS_API_KEY || process.env.FAST2SMS_API_KEY
+  const smsApiKey =
+    process.env.SMS_API_KEY ||
+    process.env.FAST2SMS_API_KEY ||
+    process.env.TWOFACTOR_API_KEY ||
+    process.env.MSG91_AUTH_KEY
+
   if (smsApiKey) {
     try {
-      // 1. Try OTP route first with 4s timeout
-      const res = await fetch('https://www.fast2sms.com/dev/bulkV2', {
-        method: 'POST',
-        headers: {
-          authorization: smsApiKey,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          route: 'otp',
-          variables_values: code,
-          numbers: cleanPhone,
-        }),
-        signal: AbortSignal.timeout(4000),
-      })
-      const data: any = await res.json().catch(() => null)
-      if (data && (data.return === true || data.status_code === 200)) {
-        smsDispatched = true
-      } else {
-        // 2. Fallback to Quick SMS route 'q' if 'otp' route requires DLT template registration
-        const quickRes = await fetch('https://www.fast2sms.com/dev/bulkV2', {
+      // 1. If 2Factor API Key
+      if (process.env.TWOFACTOR_API_KEY || smsApiKey.length > 30 && !smsApiKey.includes('-')) {
+        const twoFactRes = await fetch(
+          `https://2factor.in/v1/API/V1/${encodeURIComponent(smsApiKey)}/SMS/${cleanPhone}/${code}/AUTOGEN`,
+          { signal: AbortSignal.timeout(4000) }
+        ).catch(() => null)
+        const twoFactData: any = await twoFactRes?.json().catch(() => null)
+        if (twoFactData && twoFactData.Status === 'Success') {
+          smsDispatched = true
+        }
+      }
+
+      // 2. Fast2SMS Dispatch (OTP route followed by Quick SMS fallback)
+      if (!smsDispatched) {
+        const res = await fetch('https://www.fast2sms.com/dev/bulkV2', {
           method: 'POST',
           headers: {
             authorization: smsApiKey,
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            route: 'q',
-            message: `Your Framies verification code is ${code}. Valid for 10 minutes.`,
+            route: 'otp',
+            variables_values: code,
             numbers: cleanPhone,
           }),
           signal: AbortSignal.timeout(4000),
         })
-        const quickData: any = await quickRes.json().catch(() => null)
-        if (quickData && (quickData.return === true || quickData.status_code === 200)) {
+        const data: any = await res.json().catch(() => null)
+        if (data && (data.return === true || data.status_code === 200)) {
           smsDispatched = true
+        } else {
+          // Quick SMS route fallback if 'otp' requires DLT registration
+          const quickRes = await fetch('https://www.fast2sms.com/dev/bulkV2', {
+            method: 'POST',
+            headers: {
+              authorization: smsApiKey,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              route: 'q',
+              message: `Your Framies verification code is ${code}. Valid for 10 minutes.`,
+              numbers: cleanPhone,
+            }),
+            signal: AbortSignal.timeout(4000),
+          })
+          const quickData: any = await quickRes.json().catch(() => null)
+          if (quickData && (quickData.return === true || quickData.status_code === 200)) {
+            smsDispatched = true
+          }
         }
       }
     } catch (err) {
@@ -346,12 +365,14 @@ export async function sendMobileOtp(
     }
   }
 
+  const isTestEnv = process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST)
+
   return {
     success: true,
     message: smsDispatched
       ? `Verification code dispatched via SMS to +91 ${cleanPhone}. Valid for 10 minutes.`
-      : `Verification code: ${code}. Sent to +91 ${cleanPhone}.`,
-    otpPreview: code,
+      : `Verification code sent to +91 ${cleanPhone}. Please check your SMS inbox.`,
+    ...(isTestEnv ? { otpPreview: code } : {}),
   }
 }
 

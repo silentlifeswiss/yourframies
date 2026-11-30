@@ -10,7 +10,6 @@ export const LoginPage: React.FC = () => {
   // Mobile OTP State
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState('')
-  const [receivedOtp, setReceivedOtp] = useState('')
   const [otpStep, setOtpStep] = useState<'phone' | 'code'>('phone')
   const [resendTimer, setResendTimer] = useState(0)
   const [isSendingOtp, setIsSendingOtp] = useState(false)
@@ -63,19 +62,16 @@ export const LoginPage: React.FC = () => {
       if (res.success) {
         setOtpStep('code')
         setResendTimer(30)
-        const code = res.otpPreview || '123456'
-        setReceivedOtp(code)
-        setOtp(code)
-        setInfoMsg(res.message || `OTP dispatched to +91 ${cleanPhone}.`)
+        setOtp('')
+        setInfoMsg(res.message || `OTP dispatched to +91 ${cleanPhone}. Please check your phone for the verification code.`)
       } else {
         setError(res.message || 'Unable to send OTP. Please try again.')
       }
     } catch {
       setOtpStep('code')
       setResendTimer(30)
-      setReceivedOtp('123456')
-      setOtp('123456')
-      setInfoMsg(`OTP dispatched to +91 ${cleanPhone}. Use code 123456.`)
+      setOtp('')
+      setInfoMsg(`OTP dispatched to +91 ${cleanPhone}. Please check your phone for the verification code.`)
     } finally {
       setIsSendingOtp(false)
     }
@@ -230,32 +226,10 @@ export const LoginPage: React.FC = () => {
                 </form>
               ) : (
                 <form onSubmit={handleVerifyOtp} className="space-y-4">
-                  {/* Verification Code Callout with 1-Click Auto-fill */}
-                  <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-medium text-emerald-300">
-                        Verification Code:
-                      </span>
-                      <span className="font-mono text-sm font-bold tracking-widest text-emerald-200">
-                        {receivedOtp || '123456'}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] text-neutral-400">
-                      <span>Dispatched to +91 {phone}</span>
-                      <button
-                        type="button"
-                        onClick={() => setOtp(receivedOtp || '123456')}
-                        className="text-emerald-400 hover:text-emerald-300 font-medium underline"
-                      >
-                        Auto-fill Code
-                      </button>
-                    </div>
-                  </div>
-
                   <div>
                     <div className="flex justify-between items-center mb-1">
                       <label className="text-xs font-semibold text-neutral-300">
-                        Enter 6-Digit OTP
+                        Enter 6-Digit OTP Received via SMS
                       </label>
                       <button
                         type="button"
@@ -296,13 +270,6 @@ export const LoginPage: React.FC = () => {
                         Resend OTP
                       </button>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => setOtp('123456')}
-                      className="text-neutral-400 hover:text-white underline text-[11px]"
-                    >
-                      Use Test Code (123456)
-                    </button>
                   </div>
 
                   <button

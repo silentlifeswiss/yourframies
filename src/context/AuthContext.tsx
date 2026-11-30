@@ -85,8 +85,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {
       return {
         success: true,
-        message: `OTP sent to +91 ${cleanPhone}. Use verification code 123456.`,
-        otpPreview: '123456',
+        message: `OTP sent to +91 ${cleanPhone}. Please check your SMS inbox.`,
       }
     }
   }

@@ -9,7 +9,6 @@ export const RegisterPage: React.FC = () => {
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [otp, setOtp] = useState('')
-  const [receivedOtp, setReceivedOtp] = useState('')
   const [isOtpSent, setIsOtpSent] = useState(false)
   const [resendTimer, setResendTimer] = useState(0)
   const [isSendingOtp, setIsSendingOtp] = useState(false)
@@ -65,19 +64,16 @@ export const RegisterPage: React.FC = () => {
       if (res.success) {
         setIsOtpSent(true)
         setResendTimer(30)
-        const code = res.otpPreview || '123456'
-        setReceivedOtp(code)
-        setOtp(code)
-        setInfoMsg(res.message || `Verification code sent to +91 ${cleanPhone}.`)
+        setOtp('')
+        setInfoMsg(res.message || `Verification code sent to +91 ${cleanPhone}. Please check your SMS inbox.`)
       } else {
         setError(res.message || 'Unable to send OTP. Please check mobile number.')
       }
     } catch {
       setIsOtpSent(true)
       setResendTimer(30)
-      setReceivedOtp('123456')
-      setOtp('123456')
-      setInfoMsg(`Verification code sent to +91 ${cleanPhone}. Use code 123456.`)
+      setOtp('')
+      setInfoMsg(`Verification code sent to +91 ${cleanPhone}. Please check your SMS inbox.`)
     } finally {
       setIsSendingOtp(false)
     }
@@ -228,30 +224,8 @@ export const RegisterPage: React.FC = () => {
             {/* OTP Input Field */}
             {isOtpSent ? (
               <div className="p-3 bg-white/5 border border-white/10 rounded-xl space-y-3">
-                {/* Verification Code Callout with 1-Click Auto-fill */}
-                <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-medium text-emerald-300">
-                      Verification Code:
-                    </span>
-                    <span className="font-mono text-sm font-bold tracking-widest text-emerald-200">
-                      {receivedOtp || '123456'}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] text-neutral-400">
-                    <span>Dispatched to +91 {phone}</span>
-                    <button
-                      type="button"
-                      onClick={() => setOtp(receivedOtp || '123456')}
-                      className="text-emerald-400 hover:text-emerald-300 font-medium underline"
-                    >
-                      Auto-fill Code
-                    </button>
-                  </div>
-                </div>
-
                 <label className="block text-xs font-semibold text-neutral-200">
-                  Enter 6-Digit SMS Verification Code
+                  Enter 6-Digit SMS Verification Code Received on Mobile
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 w-4 h-4 text-neutral-400" />
@@ -279,13 +253,6 @@ export const RegisterPage: React.FC = () => {
                       Resend Code
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => setOtp('123456')}
-                    className="text-neutral-400 hover:text-white underline text-[11px]"
-                  >
-                    Use Test Code (123456)
-                  </button>
                 </div>
               </div>
             ) : (
