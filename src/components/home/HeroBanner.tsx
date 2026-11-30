@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { getStoreCategories, syncCategoriesFromApi, Category } from '../../data/categories'
@@ -25,23 +25,25 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
   const [categoriesList, setCategoriesList] = useState<Category[]>(() => getStoreCategories())
   const [productsList, setProductsList] = useState(() => getStoreProducts())
 
-  const count = categoriesList.length
-  const loopedCategories = useMemo(() => {
-    if (count === 0) return []
-    if (count === 1) return categoriesList
-    return [...categoriesList, ...categoriesList, ...categoriesList]
-  }, [categoriesList, count])
-
-  const initialRenderIndex = count > 1 ? count : 0
-  const [activeRenderIndex, setActiveRenderIndex] = useState(initialRenderIndex)
-  const [virtualIndex, setVirtualIndex] = useState(initialRenderIndex)
+  const [virtualPos, setVirtualPos] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
+  const [isDragging, setIsDragging] = useState(false)
+  const [stepPx, setStepPx] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth < 640 ? 176 : 216
+  )
 
-  const trackRef = useRef<HTMLDivElement | null>(null)
-  const cardRefs = useRef<(HTMLAnchorElement | null)[]>([])
+  const count = categoriesList.length
+
+  const currentPosRef = useRef(0)
+  const targetPosRef = useRef(0)
+  const rafRef = useRef<number | null>(null)
+  const lastFrameTimeRef = useRef<number>(0)
+  const isDraggingRef = useRef(false)
+  const hasDraggedRef = useRef(false)
+  const dragStartXRef = useRef(0)
+  const dragStartPosRef = useRef(0)
   const lastManualInteractionRef = useRef<number>(0)
-  const activeRenderIndexRef = useRef(initialRenderIndex)
-  const settleTimerRef = useRef<number | null>(null)
+  const wheelSnapTimerRef = useRef<number | null>(null)
 
   // Keep categories & products synced
   useEffect(() => {
@@ -56,6 +58,15 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
     }
   }, [])
 
+  // Responsive step spacing
+  useEffect(() => {
+    const onResize = () => {
+      setStepPx(window.innerWidth < 640 ? 176 : 216)
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
   // Automatic background slideshow crossfade every 4.5s
   useEffect(() => {
     const timer = setInterval(() => {
@@ -64,153 +75,173 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
     return () => clearInterval(timer)
   }, [])
 
-  const scrollToRenderIndex = useCallback((targetIdx: number, smooth = true) => {
-    const track = trackRef.current
-    const card = cardRefs.current[targetIdx]
-    if (!track || !card) {
-      setActiveRenderIndex(targetIdx)
-      setVirtualIndex(targetIdx)
-      activeRenderIndexRef.current = targetIdx
-      return
-    }
+  // Frame-rate-independent smooth spring animation loop
+  const startAnimationLoop = useCallback(() => {
+    if (rafRef.current !== null) return
+    lastFrameTimeRef.current = performance.now()
 
-    const trackCenter = track.clientWidth / 2
-    const cardCenter = card.offsetLeft + card.clientWidth / 2
-    const targetLeft = Math.max(0, cardCenter - trackCenter)
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTimeRef.current) / 1000))
+      lastFrameTimeRef.current = now
 
-    if (typeof track.scrollTo === 'function') {
-      track.scrollTo({
-        left: targetLeft,
-        behavior: smooth ? 'smooth' : 'auto',
-      })
-    } else {
-      track.scrollLeft = targetLeft
-    }
+      const target = targetPosRef.current
+      const current = currentPosRef.current
+      const diff = target - current
 
-    if (!smooth) {
-      setVirtualIndex(targetIdx)
-    }
-    setActiveRenderIndex(targetIdx)
-    activeRenderIndexRef.current = targetIdx
-  }, [])
-
-  // Center the middle copy's first item cleanly on mount / category count change
-  useEffect(() => {
-    if (count === 0) return
-    const middleStart = count > 1 ? count : 0
-    const raf = requestAnimationFrame(() => {
-      scrollToRenderIndex(middleStart, false)
-    })
-    return () => cancelAnimationFrame(raf)
-  }, [count, scrollToRenderIndex])
-
-  // Silently normalize back into the middle set [count .. 2*count - 1] once scroll settles
-  const normalizeLoopPosition = useCallback(() => {
-    if (count <= 1) return
-    const track = trackRef.current
-    const currentIdx = activeRenderIndexRef.current
-    if (!track || (currentIdx >= count && currentIdx < count * 2)) return
-
-    const modIdx = ((currentIdx % count) + count) % count
-    const middleIdx = count + modIdx
-    const currentCard = cardRefs.current[currentIdx]
-    const middleCard = cardRefs.current[middleIdx]
-    if (!currentCard || !middleCard) return
-
-    const shiftPx = middleCard.offsetLeft - currentCard.offsetLeft
-    track.scrollLeft += shiftPx
-    activeRenderIndexRef.current = middleIdx
-    setActiveRenderIndex(middleIdx)
-    setVirtualIndex((prev) => prev + (middleIdx - currentIdx))
-  }, [count])
-
-  // Update fisheye virtual index smoothly on horizontal scroll
-  const handleTrackScroll = useCallback(() => {
-    const track = trackRef.current
-    if (!track || loopedCategories.length === 0) return
-
-    const viewportCenter = track.scrollLeft + track.clientWidth / 2
-    let closestIdx = activeRenderIndexRef.current
-    let minDistance = Infinity
-
-    const centers: number[] = []
-    for (let i = 0; i < loopedCategories.length; i++) {
-      const el = cardRefs.current[i]
-      if (!el) continue
-      const c = el.offsetLeft + el.clientWidth / 2
-      centers[i] = c
-      const dist = Math.abs(c - viewportCenter)
-      if (dist < minDistance) {
-        minDistance = dist
-        closestIdx = i
+      if (isDraggingRef.current) {
+        currentPosRef.current = target
+        setVirtualPos(target)
+        rafRef.current = requestAnimationFrame(tick)
+        return
       }
+
+      if (Math.abs(diff) < 0.0015) {
+        currentPosRef.current = target
+        setVirtualPos(target)
+        rafRef.current = null
+        return
+      }
+
+      const factor = 1 - Math.exp(-10 * dt)
+      const next = current + diff * factor
+      currentPosRef.current = next
+      setVirtualPos(next)
+      rafRef.current = requestAnimationFrame(tick)
     }
 
-    if (centers.length > 1 && centers[0] !== undefined && centers[1] !== undefined) {
-      const cardStep = Math.max(1, Math.abs(centers[1] - centers[0]))
-      const computedVirtual = (viewportCenter - centers[0]) / cardStep
-      setVirtualIndex(Math.max(-0.5, Math.min(loopedCategories.length - 0.5, computedVirtual)))
-    } else {
-      setVirtualIndex(closestIdx)
-    }
-
-    if (closestIdx !== activeRenderIndexRef.current) {
-      activeRenderIndexRef.current = closestIdx
-      setActiveRenderIndex(closestIdx)
-    }
-
-    if (settleTimerRef.current) {
-      window.clearTimeout(settleTimerRef.current)
-    }
-    settleTimerRef.current = window.setTimeout(() => {
-      normalizeLoopPosition()
-    }, 160)
-  }, [loopedCategories.length, normalizeLoopPosition])
+    rafRef.current = requestAnimationFrame(tick)
+  }, [])
 
   useEffect(() => {
     return () => {
-      if (settleTimerRef.current) {
-        window.clearTimeout(settleTimerRef.current)
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current)
+      }
+      if (wheelSnapTimerRef.current) {
+        window.clearTimeout(wheelSnapTimerRef.current)
       }
     }
   }, [])
 
-  // Auto-slide seamlessly forward 1 category at a time in idle
-  useEffect(() => {
-    if (count <= 1) return
-
-    const timer = setInterval(() => {
-      if (isPaused) return
-      if (Date.now() - lastManualInteractionRef.current < 3600) return
-
-      normalizeLoopPosition()
-      const nextIdx = activeRenderIndexRef.current + 1
-      scrollToRenderIndex(nextIdx, true)
-    }, 3200)
-
-    return () => clearInterval(timer)
-  }, [count, isPaused, normalizeLoopPosition, scrollToRenderIndex])
-
-  const markManualInteraction = () => {
+  const markManualInteraction = useCallback(() => {
     lastManualInteractionRef.current = Date.now()
-  }
+  }, [])
+
+  const goToTarget = useCallback(
+    (nextTarget: number) => {
+      targetPosRef.current = nextTarget
+      startAnimationLoop()
+    },
+    [startAnimationLoop]
+  )
 
   const handleStep = (delta: number) => {
     if (count <= 1) return
     markManualInteraction()
-    normalizeLoopPosition()
-    const targetIdx = activeRenderIndexRef.current + delta
-    scrollToRenderIndex(targetIdx, true)
+    goToTarget(Math.round(targetPosRef.current) + delta)
   }
 
-  const activeCategoryIndex = count > 0 ? ((activeRenderIndex % count) + count) % count : 0
+  // Auto-slide smoothly forward 1 category at a time when idle (zero jump at loop wrap)
+  useEffect(() => {
+    if (count <= 1) return
+
+    const timer = setInterval(() => {
+      if (isPaused || isDraggingRef.current) return
+      if (Date.now() - lastManualInteractionRef.current < 3600) return
+
+      goToTarget(Math.round(targetPosRef.current) + 1)
+    }, 3200)
+
+    return () => clearInterval(timer)
+  }, [count, isPaused, goToTarget])
+
+  // Pointer drag / touch swipe sideways handling
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (count <= 1) return
+    if (e.button !== 0 && e.pointerType === 'mouse') return
+
+    markManualInteraction()
+    isDraggingRef.current = true
+    hasDraggedRef.current = false
+    setIsDragging(true)
+    dragStartXRef.current = e.clientX
+    dragStartPosRef.current = currentPosRef.current
+    startAnimationLoop()
+
+    const handleWindowMove = (moveEvt: PointerEvent) => {
+      if (!isDraggingRef.current) return
+      const dx = moveEvt.clientX - dragStartXRef.current
+      if (Math.abs(dx) > 6) {
+        hasDraggedRef.current = true
+      }
+      const nextPos = dragStartPosRef.current - dx / stepPx
+      targetPosRef.current = nextPos
+      currentPosRef.current = nextPos
+      setVirtualPos(nextPos)
+    }
+
+    const handleWindowUp = () => {
+      window.removeEventListener('pointermove', handleWindowMove)
+      window.removeEventListener('pointerup', handleWindowUp)
+      window.removeEventListener('pointercancel', handleWindowUp)
+
+      isDraggingRef.current = false
+      setIsDragging(false)
+      markManualInteraction()
+      // Snap cleanly to nearest card
+      goToTarget(Math.round(currentPosRef.current))
+      window.setTimeout(() => {
+        hasDraggedRef.current = false
+      }, 60)
+    }
+
+    window.addEventListener('pointermove', handleWindowMove)
+    window.addEventListener('pointerup', handleWindowUp)
+    window.addEventListener('pointercancel', handleWindowUp)
+  }
+
+  // Horizontal trackpad wheel support (leaves vertical page scrolling native)
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (count <= 1) return
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return
+
+    markManualInteraction()
+    const nextPos = targetPosRef.current + e.deltaX / stepPx
+    targetPosRef.current = nextPos
+    currentPosRef.current = nextPos
+    setVirtualPos(nextPos)
+
+    if (wheelSnapTimerRef.current) {
+      window.clearTimeout(wheelSnapTimerRef.current)
+    }
+    wheelSnapTimerRef.current = window.setTimeout(() => {
+      goToTarget(Math.round(currentPosRef.current))
+    }, 110)
+  }
+
+  // Active dot index computed smoothly via modulo
+  const activeRealIndex =
+    count > 0 ? (((Math.round(virtualPos) % count) + count) % count) : 0
+
+  const handleDotClick = (targetRealIdx: number) => {
+    if (count <= 1) return
+    markManualInteraction()
+    const currentRounded = Math.round(targetPosRef.current)
+    const currentMod = ((currentRounded % count) + count) % count
+    let shortestDelta = targetRealIdx - currentMod
+    if (shortestDelta > count / 2) shortestDelta -= count
+    if (shortestDelta < -count / 2) shortestDelta += count
+    goToTarget(currentRounded + shortestDelta)
+  }
+
+  const wrappedVirtual = count > 0 ? ((virtualPos % count) + count) % count : 0
 
   return (
     <section
       aria-label="Categories showcase"
-      className="relative bg-neutral-900 text-white overflow-hidden min-h-[270px] sm:min-h-[320px] flex flex-col justify-center border-b border-white/10"
+      className="relative bg-neutral-950 text-white overflow-hidden min-h-[260px] sm:min-h-[310px] flex flex-col justify-center"
     >
-      {/* Background Photography Slideshow */}
+      {/* Background Photography Slideshow with Seamless Bottom Blend into A4 Section */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         {HERO_IMAGES.map((imgUrl, idx) => (
           <img
@@ -224,12 +255,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
             }`}
           />
         ))}
-        <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/55 to-neutral-950/70" />
+        {/* Soft gradient dissolving smoothly into neutral-950 below */}
+        <div className="absolute inset-0 bg-gradient-to-b from-neutral-950/60 via-neutral-950/35 to-neutral-950" />
       </div>
 
-      {/* Compact Headless Fisheye Categories Carousel */}
+      {/* Headless Circular Fisheye Categories Stage */}
       <div
-        className="relative z-10 w-full py-5 sm:py-7"
+        className="relative z-10 w-full pt-5 pb-4 sm:pt-7 sm:pb-6"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
@@ -240,7 +272,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
                 type="button"
                 onClick={() => handleStep(-1)}
                 aria-label="Previous category"
-                className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-neutral-950/80 hover:bg-neutral-900 border border-white/20 text-white items-center justify-center shadow-lg backdrop-blur-md transition-all hover:scale-105"
+                className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-neutral-950/75 hover:bg-neutral-900 border border-white/20 text-white items-center justify-center shadow-lg backdrop-blur-md transition-all hover:scale-105"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -248,68 +280,81 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
                 type="button"
                 onClick={() => handleStep(1)}
                 aria-label="Next category"
-                className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-neutral-950/80 hover:bg-neutral-900 border border-white/20 text-white items-center justify-center shadow-lg backdrop-blur-md transition-all hover:scale-105"
+                className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-neutral-950/75 hover:bg-neutral-900 border border-white/20 text-white items-center justify-center shadow-lg backdrop-blur-md transition-all hover:scale-105"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </>
           )}
 
-          {/* Horizontal Snap + Fisheye Lens Track */}
+          {/* Smooth 60fps Circular Fisheye Viewport */}
           <div
-            ref={trackRef}
-            onScroll={handleTrackScroll}
-            onTouchStart={markManualInteraction}
-            onWheel={markManualInteraction}
-            onPointerDown={markManualInteraction}
-            style={{ perspective: '1000px' }}
-            className="flex items-center overflow-x-auto snap-x snap-mandatory gap-3 sm:gap-5 py-4 px-[calc(50%-100px)] sm:px-[calc(50%-115px)] md:px-[calc(50%-125px)] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            onPointerDown={handlePointerDown}
+            onWheel={handleWheel}
+            style={{ perspective: '1100px', touchAction: 'pan-y' }}
+            className={`relative w-full h-[215px] sm:h-[240px] select-none overflow-hidden ${
+              isDragging ? 'cursor-grabbing' : 'cursor-grab'
+            }`}
           >
-            {loopedCategories.map((cat, idx) => {
+            {categoriesList.map((cat, idx) => {
               const itemCount = productsList.filter(
                 (p) => p.categoryId === cat.id && p.isActive !== false
               ).length
 
-              const offset = idx - virtualIndex
-              const absOffset = Math.min(2.5, Math.abs(offset))
+              // Circular shortest signed distance in [-count/2, +count/2]
+              let offset = count > 0 ? (((idx - wrappedVirtual) % count) + count) % count : 0
+              if (count > 1 && offset > count / 2) {
+                offset -= count
+              }
+
+              const absOffset = Math.abs(offset)
               const isFocused = absOffset < 0.45
 
-              // Fisheye lens scale + slight inward tilt on neighbor cards
-              const scale = Math.max(0.72, 1.05 - absOffset * 0.16)
-              const rotateY = Math.max(-16, Math.min(16, -offset * 8))
-              const opacity = Math.max(0.38, 1 - absOffset * 0.28)
-              const zIndex = Math.round(20 - absOffset * 5)
+              // Smooth fisheye scale, 3D tilt, horizontal translation & off-screen fade
+              const scale = Math.max(0.68, 1.06 - absOffset * 0.17)
+              const rotateY = Math.max(-22, Math.min(22, -offset * 11))
+              const translateX = offset * stepPx
+              // Fade completely to 0 before wrapping around the back of the circle
+              const opacity = absOffset > 2.25 ? 0 : Math.max(0, 1 - absOffset * 0.34)
+              const zIndex = Math.round(30 - absOffset * 6)
 
               return (
                 <Link
-                  key={`${cat.id}-${idx}`}
-                  ref={(el) => {
-                    cardRefs.current[idx] = el
-                  }}
+                  key={cat.id}
                   to={`/shop?category=${encodeURIComponent(cat.slug)}`}
+                  draggable={false}
+                  onClick={(e) => {
+                    if (hasDraggedRef.current) {
+                      e.preventDefault()
+                      return
+                    }
+                    // Tapping a flanking card brings it to focus first if desired, or navigates directly
+                  }}
                   style={{
-                    transform: `scale(${scale.toFixed(3)}) rotateY(${rotateY.toFixed(2)}deg)`,
-                    opacity: Number(opacity.toFixed(2)),
+                    transform: `translate3d(calc(-50% + ${translateX.toFixed(2)}px), -50%, 0) scale(${scale.toFixed(3)}) rotateY(${rotateY.toFixed(2)}deg)`,
+                    opacity: Number(opacity.toFixed(3)),
                     zIndex,
                     transformStyle: 'preserve-3d',
+                    pointerEvents: opacity < 0.15 ? 'none' : 'auto',
                   }}
-                  className={`snap-center shrink-0 w-[200px] sm:w-[230px] md:w-[250px] h-[185px] sm:h-[210px] relative rounded-2xl overflow-hidden bg-neutral-950 flex flex-col justify-end p-4 transition-[box-shadow,border-color] duration-300 ease-out will-change-transform ${
+                  className={`absolute left-1/2 top-1/2 w-[196px] sm:w-[230px] h-[182px] sm:h-[206px] rounded-2xl overflow-hidden bg-neutral-950 flex flex-col justify-end p-4 will-change-transform ${
                     isFocused
-                      ? 'border-2 border-amber-400/70 shadow-[0_14px_38px_rgba(0,0,0,0.75)]'
-                      : 'border border-white/15 shadow-md'
+                      ? 'border-2 border-amber-400/75 shadow-[0_14px_38px_rgba(0,0,0,0.8)]'
+                      : 'border border-white/15 shadow-lg'
                   }`}
                 >
                   {cat.imageUrl && (
                     <img
                       src={cat.imageUrl}
                       alt={cat.name}
-                      className="absolute inset-0 w-full h-full object-cover"
+                      draggable={false}
+                      className="absolute inset-0 w-full h-full object-cover pointer-events-none"
                       loading="eager"
                       decoding="async"
                     />
                   )}
                   <div
-                    className={`absolute inset-0 transition-opacity duration-300 ${
+                    className={`absolute inset-0 ${
                       isFocused
                         ? 'bg-gradient-to-t from-black/95 via-black/45 to-transparent'
                         : 'bg-gradient-to-t from-black/95 via-black/65 to-black/25'
@@ -337,13 +382,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
                   key={cat.id}
                   type="button"
                   aria-label={`Show ${cat.name}`}
-                  onClick={() => {
-                    markManualInteraction()
-                    normalizeLoopPosition()
-                    scrollToRenderIndex(count + idx, true)
-                  }}
+                  onClick={() => handleDotClick(idx)}
                   className={`h-1.5 rounded-full transition-all duration-300 ${
-                    idx === activeCategoryIndex
+                    idx === activeRealIndex
                       ? 'w-6 bg-amber-400'
                       : 'w-1.5 bg-white/25 hover:bg-white/50'
                   }`}
