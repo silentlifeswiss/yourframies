@@ -5,9 +5,6 @@ import { ProductCarousel } from '../components/home/ProductCarousel'
 import { useSiteContent, HomepageSection } from '../context/SiteContentContext'
 import { ArrowRight } from 'lucide-react'
 
-const FrameCustomizer = lazy(() =>
-  import('../components/product/FrameCustomizer').then((m) => ({ default: m.FrameCustomizer }))
-)
 const WhyChooseUs = lazy(() =>
   import('../components/home/WhyChooseUs').then((m) => ({ default: m.WhyChooseUs }))
 )
@@ -23,7 +20,7 @@ export const HomePage: React.FC = () => {
 
   // Ensure hero (now hosting the fisheye categories carousel) renders first
   const activeSections = [...homepageSections]
-    .filter((s) => s.isActive && s.type !== 'categories')
+    .filter((s) => s.isActive && s.type !== 'categories' && s.type !== 'customizer_banner')
     .sort((a, b) => {
       if (a.type === 'hero') return -1
       if (b.type === 'hero') return 1
@@ -52,37 +49,7 @@ export const HomePage: React.FC = () => {
         return <ProductCarousel key={section.id} />
 
       case 'customizer_banner':
-        return (
-          <section
-            key={section.id}
-            className={`py-20 border-b ${
-              section.backgroundStyle === 'neutral-900'
-                ? 'bg-white/5 text-white border-white/10'
-                : section.backgroundStyle === 'neutral-50'
-                ? 'bg-white/5 border-white/10'
-                : 'border-white/10'
-            }`}
-          >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
-                <span className="text-[11px] font-bold uppercase tracking-widest text-neutral-400">
-                  Live Frame Preview
-                </span>
-                <h2 className="font-serif text-2xl sm:text-4xl text-white mt-1">
-                  {section.title || 'Frame Your Own Photo Live'}
-                </h2>
-                <p className="mt-2 text-sm text-neutral-300">
-                  {section.subtitle ||
-                    'Upload your photo and preview how it looks in our A4 (21 × 29.7 cm) Deep Black or Minimalist White frame at flat ₹225 before ordering.'}
-                </p>
-              </div>
-
-              <Suspense fallback={<div className="min-h-[360px]" />}>
-                <FrameCustomizer />
-              </Suspense>
-            </div>
-          </section>
-        )
+        return null
 
       case 'why_choose_us':
         return (

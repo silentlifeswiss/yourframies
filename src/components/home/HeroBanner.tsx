@@ -67,11 +67,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  // Automatic background slideshow crossfade every 4.5s
+  // Automatic background slideshow crossfade every 2.8s
   useEffect(() => {
     const timer = setInterval(() => {
       setActiveImageIndex((prev) => (prev + 1) % HERO_IMAGES.length)
-    }, 4500)
+    }, 2800)
     return () => clearInterval(timer)
   }, [])
 
@@ -147,10 +147,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
 
     const timer = setInterval(() => {
       if (isPaused || isDraggingRef.current) return
-      if (Date.now() - lastManualInteractionRef.current < 3600) return
+      if (Date.now() - lastManualInteractionRef.current < 2200) return
 
       goToTarget(Math.round(targetPosRef.current) + 1)
-    }, 3200)
+    }, 1800)
 
     return () => clearInterval(timer)
   }, [count, isPaused, goToTarget])
