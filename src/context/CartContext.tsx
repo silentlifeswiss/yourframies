@@ -233,7 +233,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Free shipping on orders over ₹999 or when FREESHIP is used
   const shippingFeeINR = subtotalINR >= 999 || appliedCoupon?.code === 'FREESHIP' || items.length === 0 ? 0 : 99
-  const codChargeINR = 50 // Standard handling fee if COD chosen
+  const codChargeINR = 5 // Nominal ₹5 handling fee if COD chosen
   const totalINR = Math.max(0, subtotalINR - discountINR + shippingFeeINR)
 
   return (

@@ -7,9 +7,12 @@ const API_BASE = '/api'
 
 function getAuthHeader(): Record<string, string> {
   try {
-    const sessionRaw = sessionStorage.getItem('yourframies_admin_jwt')
-    if (sessionRaw) {
-      return { Authorization: `Bearer ${sessionRaw}` }
+    const token =
+      localStorage.getItem('yourframies_admin_jwt') ||
+      localStorage.getItem('yourframies_jwt') ||
+      sessionStorage.getItem('yourframies_admin_jwt')
+    if (token) {
+      return { Authorization: `Bearer ${token}` }
     }
   } catch {
     // Ignore

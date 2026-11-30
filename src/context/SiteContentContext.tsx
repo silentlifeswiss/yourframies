@@ -57,7 +57,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   accentColor: '#171717',
   currencySymbol: '₹',
   freeShippingThreshold: 999,
-  codHandlingFee: 50,
+  codHandlingFee: 5,
   maintenanceMode: false,
 }
 

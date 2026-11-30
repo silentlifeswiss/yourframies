@@ -368,10 +368,10 @@ describe('Your Framies - Backend Serverless Architecture & APIs', () => {
     expect(payload.data.orderNumber).toMatch(/^YF-/)
 
     // Server recalculated price: base (1499) + 12x18 size addon (300) = 1799
-    // Plus ₹50 COD fee = ₹1849 (tampered ₹10 was rejected)
+    // Plus ₹5 COD fee = ₹1804 (tampered ₹10 was rejected)
     expect(payload.data.subtotalINR).toBe(1799)
-    expect(payload.data.codChargeINR).toBe(50)
-    expect(payload.data.totalINR).toBe(1849)
+    expect(payload.data.codChargeINR).toBe(5)
+    expect(payload.data.totalINR).toBe(1804)
 
     // Test GET /orders/:orderNumber
     const trackEvent = createEvent(`/orders/${payload.data.orderNumber}`)

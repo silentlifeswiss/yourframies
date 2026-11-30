@@ -40,15 +40,31 @@ export const AccountPage: React.FC = () => {
 
   if (!user) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center">
-        <h2 className="text-2xl font-serif text-white">Please Sign In</h2>
-        <p className="text-xs text-neutral-400 mt-2">You need to sign in to view customer account details.</p>
-        <Link
-          to="/login"
-          className="mt-6 px-6 py-2.5 bg-white text-neutral-950 hover:bg-neutral-200 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors"
-        >
-          Sign In
-        </Link>
+      <div className="min-h-[65vh] flex flex-col items-center justify-center p-6 text-center">
+        <div className="max-w-md w-full bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 sm:p-10 shadow-2xl">
+          <div className="w-14 h-14 rounded-full bg-amber-400/10 border border-amber-400/25 flex items-center justify-center mx-auto mb-4 text-amber-300">
+            <Package className="w-7 h-7" />
+          </div>
+          <h2 className="text-2xl font-serif text-white font-bold">Your Orders & Account</h2>
+          <p className="text-xs sm:text-sm text-neutral-300 mt-2 leading-relaxed">
+            Sign in to view your past orders, active shipments, and saved delivery addresses.
+          </p>
+          <div className="mt-6 flex flex-col sm:flex-row gap-3">
+            <Link
+              to="/login"
+              className="flex-1 py-3 px-5 bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 hover:brightness-105 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md"
+            >
+              Sign In
+            </Link>
+            <Link
+              to="/track-order"
+              className="flex-1 py-3 px-5 bg-white/10 hover:bg-white/15 text-white border border-white/20 rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5"
+            >
+              <Truck className="w-4 h-4 text-neutral-300" />
+              <span>Track Order</span>
+            </Link>
+          </div>
+        </div>
       </div>
     )
   }

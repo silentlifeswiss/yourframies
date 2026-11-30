@@ -6,6 +6,7 @@ import {
   hashPassword,
   sendMobileOtp,
   verifyMobileOtp,
+  sendOrderConfirmationSms,
 } from './lib/auth.ts'
 import { payments } from './lib/payments.ts'
 import { shipping } from './lib/shipping.ts'
@@ -583,6 +584,10 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
       }
 
       const savedOrder = await db.createOrder(newOrder)
+
+      // Automatic Order Confirmation SMS via Shadowfax 360 & SMS Gateway
+      sendOrderConfirmationSms(savedOrder).catch((e) => console.warn('Order SMS background dispatch error:', e))
+
       return makeResponse(201, { success: true, data: savedOrder })
     }
 

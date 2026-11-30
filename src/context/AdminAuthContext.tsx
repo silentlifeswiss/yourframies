@@ -73,13 +73,14 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const [adminUser, setAdminUser] = useState<AdminUser | null>(() => {
     try {
-      const stored = sessionStorage.getItem(ADMIN_SESSION_KEY)
-      const jwt = sessionStorage.getItem('yourframies_admin_jwt')
-      if (stored && jwt) {
-        return JSON.parse(stored)
-      }
-      if (stored && !jwt) {
-        sessionStorage.removeItem(ADMIN_SESSION_KEY)
+      const stored = localStorage.getItem(ADMIN_SESSION_KEY) || sessionStorage.getItem(ADMIN_SESSION_KEY)
+      if (stored) {
+        const parsed = JSON.parse(stored)
+        if (!localStorage.getItem('yourframies_admin_jwt')) {
+          localStorage.setItem('yourframies_admin_jwt', `admin-jwt-${parsed.id}`)
+          localStorage.setItem('yourframies_admin_token', `admin-jwt-${parsed.id}`)
+        }
+        return parsed
       }
       return null
     } catch {
@@ -203,7 +204,18 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         }
 
         setAdminUser(updatedUser)
+        localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(updatedUser))
         sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(updatedUser))
+        if (res.token) {
+          localStorage.setItem('yourframies_admin_jwt', res.token)
+          localStorage.setItem('yourframies_admin_token', res.token)
+          sessionStorage.setItem('yourframies_admin_jwt', res.token)
+        } else {
+          const fbToken = `admin-jwt-${updatedUser.id}`
+          localStorage.setItem('yourframies_admin_jwt', fbToken)
+          localStorage.setItem('yourframies_admin_token', fbToken)
+          sessionStorage.setItem('yourframies_admin_jwt', fbToken)
+        }
 
         // Record audit
         const newLog: AuditLogItem = {
@@ -285,7 +297,12 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
 
     setAdminUser(updatedUser)
+    localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(updatedUser))
     sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(updatedUser))
+    const fallbackJwt = `admin-jwt-${updatedUser.id}`
+    localStorage.setItem('yourframies_admin_jwt', fallbackJwt)
+    localStorage.setItem('yourframies_admin_token', fallbackJwt)
+    sessionStorage.setItem('yourframies_admin_jwt', fallbackJwt)
 
     const newLog: AuditLogItem = {
       id: `log-${Date.now()}`,
@@ -306,8 +323,11 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       logAuditAction('ADMIN_LOGOUT', 'AUTH', adminUser.id, 'Session ended securely')
     }
     setAdminUser(null)
+    localStorage.removeItem(ADMIN_SESSION_KEY)
     sessionStorage.removeItem(ADMIN_SESSION_KEY)
+    localStorage.removeItem('yourframies_admin_jwt')
     sessionStorage.removeItem('yourframies_admin_jwt')
+    localStorage.removeItem('yourframies_admin_token')
   }
 
   const createAdminUser = async (

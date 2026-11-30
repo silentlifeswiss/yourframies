@@ -270,7 +270,7 @@ export class PaymentsManager {
 
     return {
       eligible: true,
-      feeINR: 50,
+      feeINR: 5,
     }
   }
 }

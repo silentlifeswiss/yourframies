@@ -19,7 +19,7 @@ export const FaqPage: React.FC = () => {
     },
     {
       q: 'Do you offer Cash on Delivery (COD)?',
-      a: 'Yes, Cash on Delivery is available across serviceable Indian PIN codes with a nominal ₹50 handling fee. Orders of ₹999 or above qualify for free shipping.',
+      a: 'Yes, Cash on Delivery is available across serviceable Indian PIN codes with a nominal ₹5 handling fee. Orders of ₹999 or above qualify for free shipping.',
     },
     {
       q: 'How long does delivery take across India?',

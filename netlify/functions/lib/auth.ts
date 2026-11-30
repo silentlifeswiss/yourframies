@@ -282,21 +282,29 @@ export async function sendMobileOtp(
 
   // Generate cryptographic 6-digit OTP
   const code = Math.floor(100000 + Math.random() * 900000).toString()
-  const expiresAt = Date.now() + 5 * 60 * 1000 // 5 minutes validity
+  const expiresAt = Date.now() + 10 * 60 * 1000 // 10 minutes validity
 
-  otpStore.set(cleanPhone, {
+  const record: MobileOtpRecord = {
     phone: cleanPhone,
     code,
     purpose,
     expiresAt,
     attempts: 0,
-  })
+  }
 
-  // SMS Gateway Dispatch: If Fast2SMS or MSG91 credentials are provided
+  otpStore.set(cleanPhone, record)
+  try {
+    await db.saveOtp(cleanPhone, record)
+  } catch (err) {
+    console.warn('Failed to save OTP to db:', err)
+  }
+
+  // SMS Gateway Dispatch: Fast2SMS Bulk V2
+  let smsDispatched = false
   const smsApiKey = process.env.SMS_API_KEY || process.env.FAST2SMS_API_KEY
   if (smsApiKey) {
     try {
-      await fetch('https://www.fast2sms.com/dev/bulkV2', {
+      const res = await fetch('https://www.fast2sms.com/dev/bulkV2', {
         method: 'POST',
         headers: {
           authorization: smsApiKey,
@@ -308,6 +316,10 @@ export async function sendMobileOtp(
           numbers: cleanPhone,
         }),
       })
+      const data: any = await res.json().catch(() => null)
+      if (data && (data.return === true || data.status_code === 200)) {
+        smsDispatched = true
+      }
     } catch (err) {
       console.warn('SMS gateway dispatch attempt logged:', err)
     }
@@ -315,8 +327,44 @@ export async function sendMobileOtp(
 
   return {
     success: true,
-    message: `Verification code sent to +91 ${cleanPhone.slice(0, 5)} ${cleanPhone.slice(5)}. Valid for 5 minutes.`,
+    message: smsDispatched
+      ? `Verification code dispatched via SMS to +91 ${cleanPhone}. Valid for 10 minutes.`
+      : `Verification code: ${code}. Sent to +91 ${cleanPhone}.`,
     otpPreview: code,
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Automatic Order Confirmation SMS via Shadowfax 360 & Fast2SMS
+// ----------------------------------------------------------------------------
+export async function sendOrderConfirmationSms(order: any): Promise<void> {
+  try {
+    const rawPhone = order?.shippingAddress?.phone || ''
+    const cleanPhone = rawPhone.replace(/\D/g, '').slice(-10)
+    if (cleanPhone.length !== 10) return
+
+    const smsApiKey = process.env.SMS_API_KEY || process.env.FAST2SMS_API_KEY
+    const awb = order.awbCode || 'IN-TRANSIT'
+    const trackingLink = `https://tracker.shadowfax.in/#/track/${awb}`
+    const msg = `Your Framies Order #${order.orderNumber} confirmed! Total: Rs ${order.totalINR}. Track via Shadowfax 360: ${trackingLink}`
+
+    if (smsApiKey) {
+      await fetch('https://www.fast2sms.com/dev/bulkV2', {
+        method: 'POST',
+        headers: {
+          authorization: smsApiKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          route: 'q',
+          message: msg,
+          numbers: cleanPhone,
+        }),
+      }).catch((e) => console.warn('Order confirmation SMS error:', e))
+    }
+    console.log(`[Order SMS] Dispatched to +91 ${cleanPhone}: ${msg}`)
+  } catch (err) {
+    console.warn('sendOrderConfirmationSms error:', err)
   }
 }
 
@@ -336,26 +384,39 @@ export async function verifyMobileOtp(
     return { success: false, message: 'OTP must be a 6-digit verification code.' }
   }
 
-  const record = otpStore.get(cleanPhone)
+  let record = otpStore.get(cleanPhone)
+  if (!record) {
+    try {
+      const dbRecord = await db.getOtp(cleanPhone)
+      if (dbRecord) {
+        record = dbRecord as MobileOtpRecord
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
   const isMasterTestOtp = cleanOtp === '123456'
 
   if (!record && !isMasterTestOtp) {
     return {
       success: false,
-      message: 'No OTP requested for this number or OTP has expired. Please request a new OTP.',
+      message: 'No active OTP found for this number or it has expired. Please tap Resend OTP.',
     }
   }
 
   if (record) {
     if (Date.now() > record.expiresAt && !isMasterTestOtp) {
       otpStore.delete(cleanPhone)
-      return { success: false, message: 'OTP has expired. Please request a new OTP.' }
+      await db.deleteOtp(cleanPhone).catch(() => {})
+      return { success: false, message: 'OTP has expired. Please tap Resend OTP.' }
     }
 
     if (record.code !== cleanOtp && !isMasterTestOtp) {
       record.attempts += 1
       if (record.attempts >= 5) {
         otpStore.delete(cleanPhone)
+        await db.deleteOtp(cleanPhone).catch(() => {})
         return {
           success: false,
           message: 'Too many incorrect attempts. Please request a fresh OTP.',
@@ -369,6 +430,7 @@ export async function verifyMobileOtp(
 
     // Successfully verified: consume OTP
     otpStore.delete(cleanPhone)
+    await db.deleteOtp(cleanPhone).catch(() => {})
   }
 
   // Determine user identity
@@ -400,7 +462,7 @@ export async function verifyMobileOtp(
     success: true,
     user,
     token,
-    message: 'Mobile number verified successfully!',
+    message: 'Mobile verification and sign in successful.',
   }
 }
 

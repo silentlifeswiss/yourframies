@@ -9,6 +9,7 @@ import {
   Truck,
   Frame,
   LogOut,
+  Package,
 } from 'lucide-react'
 import { useWishlist } from '../../context/WishlistContext'
 import { useAuth } from '../../context/AuthContext'
@@ -72,12 +73,19 @@ export const Navbar: React.FC = () => {
                 <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
 
-              <nav className="hidden lg:flex items-center space-x-7 text-xs tracking-widest uppercase font-semibold text-neutral-300">
+              <nav className="hidden lg:flex items-center space-x-6 text-xs tracking-widest uppercase font-semibold text-neutral-300">
                 <Link
                   to="/customize"
                   className="text-white border-b-2 border-white pb-0.5 hover:text-neutral-300 transition-colors whitespace-nowrap"
                 >
                   Custom Studio
+                </Link>
+                <Link
+                  to="/account"
+                  className="hover:text-amber-300 text-neutral-200 transition-colors flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <Package className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Your Orders</span>
                 </Link>
                 <Link to="/track-order" className="hover:text-white transition-colors flex items-center gap-1.5 whitespace-nowrap">
                   <Truck className="w-3.5 h-3.5 text-neutral-400" />
@@ -254,6 +262,13 @@ export const Navbar: React.FC = () => {
                   className="block text-white font-bold border-l-2 border-white pl-2"
                 >
                   Custom Frame Builder
+                </Link>
+                <Link
+                  to="/account"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2 text-amber-300 font-bold hover:text-amber-200 transition-colors"
+                >
+                  <Package className="w-4 h-4" /> Your Orders
                 </Link>
                 <Link
                   to="/track-order"

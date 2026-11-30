@@ -391,7 +391,7 @@ const INITIAL_SITE_SETTINGS: DBSiteSettings = {
   accentColor: '#171717',
   currencySymbol: '₹',
   freeShippingThreshold: 999,
-  codHandlingFee: 50,
+  codHandlingFee: 5,
   maintenanceMode: false,
   updatedAt: new Date().toISOString(),
 }
@@ -426,6 +426,7 @@ class DataStore {
   private draftHomepageSections: DBHomepageSection[] = [...INITIAL_HOMEPAGE_SECTIONS]
   private draftSiteSettings: DBSiteSettings = { ...INITIAL_SITE_SETTINGS }
   private auditLogs: DBAuditLog[] = []
+  private otps: Record<string, { phone: string; code: string; purpose: string; expiresAt: number; attempts: number }> = {}
   private pool: any = null
   private isPostgresConnected = false
   private connectionError: string | null = null
@@ -453,6 +454,7 @@ class DataStore {
         if (data.draftHomepageSections) this.draftHomepageSections = data.draftHomepageSections
         if (data.draftSiteSettings) this.draftSiteSettings = data.draftSiteSettings
         if (data.auditLogs) this.auditLogs = data.auditLogs
+        if (data.otps) this.otps = data.otps
       }
     } catch {
       // Ignore file load issues, use in-memory seed
@@ -472,6 +474,7 @@ class DataStore {
         draftHomepageSections: this.draftHomepageSections,
         draftSiteSettings: this.draftSiteSettings,
         auditLogs: this.auditLogs,
+        otps: this.otps,
       }
       fs.writeFileSync(this.storageFilePath, JSON.stringify(data, null, 2), 'utf-8')
     } catch {
@@ -1370,6 +1373,24 @@ class DataStore {
 
   public async getAuditLogs(): Promise<DBAuditLog[]> {
     return this.auditLogs
+  }
+
+  // ----------------------------------------------------------------------------
+  // OTP Verification Datastore (Multi-Instance Serverless Support)
+  // ----------------------------------------------------------------------------
+  public async saveOtp(phone: string, record: { phone: string; code: string; purpose: string; expiresAt: number; attempts: number }): Promise<void> {
+    this.otps[phone] = record
+    this.saveToFile()
+  }
+
+  public async getOtp(phone: string): Promise<{ phone: string; code: string; purpose: string; expiresAt: number; attempts: number } | null> {
+    this.loadFromFile()
+    return this.otps[phone] || null
+  }
+
+  public async deleteOtp(phone: string): Promise<void> {
+    delete this.otps[phone]
+    this.saveToFile()
   }
 }
 

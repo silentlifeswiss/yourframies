@@ -110,8 +110,8 @@ export const CheckoutPage: React.FC = () => {
     }
   }
 
-  // Cost Computations
-  const codCharge = paymentMethod === 'COD' ? 50 : 0
+  // Cost Computations (₹5 nominal COD handling fee)
+  const codCharge = paymentMethod === 'COD' ? 5 : 0
   const totalPayable = subtotalINR - discountINR + shippingFeeINR + codCharge
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
