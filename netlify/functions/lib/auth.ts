@@ -514,7 +514,7 @@ export async function sendMobileOtp(
       return {
         success: false,
         message:
-          'SMS OTP gateway is not configured on the server yet (missing SMS_API_KEY / FAST2SMS_API_KEY / TWOFACTOR_API_KEY). Please add an SMS API key in Netlify environment variables or sign in using Email & Password.',
+          'SMS OTP gateway is not configured on the server yet (missing FAST2SMS_API_KEY / SMS_API_KEY / TWOFACTOR_API_KEY). Please add an SMS API key in Vercel Environment Variables or sign in using Email & Password.',
       }
     }
     if (!smsResult.dispatched) {
