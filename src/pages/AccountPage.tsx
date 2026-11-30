@@ -6,22 +6,15 @@ import {
   LogOut,
   Plus,
   Trash2,
-  Truck,
-  ExternalLink,
-  ChevronDown,
-  ChevronUp,
-  CheckCircle2,
-  ShieldCheck,
-  Loader2,
+  ChevronRight,
   Frame,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useOrders } from '../context/OrderContext'
-import { INITIAL_PRODUCTS } from '../data/products'
+import { getStoreProducts, syncProductsFromApi } from '../data/products'
 import { formatINR } from '../utils/formatters'
 import { checkIndianPincode, lookupPincode } from '../data/pincodes'
-import { api } from '../services/api'
-import { Order, Product } from '../types'
+import { Product } from '../types'
 
 const FRIENDLY_STATUS: Record<string, string> = {
   PENDING: 'Order Placed',
@@ -39,20 +32,14 @@ const FRIENDLY_STATUS: Record<string, string> = {
 export const AccountPage: React.FC = () => {
   const { user, addresses, addAddress, deleteAddress, logout } = useAuth()
   const { orders, refreshCustomerOrders } = useOrders()
-  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS)
+  const [products, setProducts] = useState<Product[]>(() => getStoreProducts())
   const navigate = useNavigate()
 
   useEffect(() => {
-    api.getProducts().then((res: any) => {
-      const list = Array.isArray(res) ? res : res?.products
-      if (Array.isArray(list) && list.length > 0) setProducts(list)
-    }).catch(() => {})
+    syncProductsFromApi().then(setProducts).catch(() => {})
   }, [])
 
   const [activeTab, setActiveTab] = useState<'orders' | 'addresses' | 'profile'>('orders')
-  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null)
-  const [trackingByOrder, setTrackingByOrder] = useState<Record<string, any>>({})
-  const [loadingTrackId, setLoadingTrackId] = useState<string | null>(null)
 
   // Auto-refresh customer orders from live database
   useEffect(() => {
@@ -108,28 +95,6 @@ export const AccountPage: React.FC = () => {
     return matched?.images?.[0]
   }
 
-  const handleToggleOrder = async (order: Order) => {
-    if (expandedOrderId === order.id) {
-      setExpandedOrderId(null)
-      return
-    }
-    setExpandedOrderId(order.id)
-
-    if (!trackingByOrder[order.orderNumber]) {
-      setLoadingTrackId(order.id)
-      try {
-        const res = await api.trackOrder(order.orderNumber)
-        if (res.success && res.data?.tracking) {
-          setTrackingByOrder((prev) => ({ ...prev, [order.orderNumber]: res.data.tracking }))
-        }
-      } catch {
-        // Keep timeline rendered from order.status
-      } finally {
-        setLoadingTrackId(null)
-      }
-    }
-  }
-
   const handleAddrPinChange = async (val: string) => {
     const cleaned = val.replace(/\D/g, '').slice(0, 6)
     setAddrPin(cleaned)
@@ -170,23 +135,6 @@ export const AccountPage: React.FC = () => {
     setAddrPhone('')
     setAddrLine1('')
     setAddrPin('')
-  }
-
-  const getOrderMilestones = (order: Order) => {
-    const isDelivered = order.status === 'DELIVERED'
-    const isOut = ['OUT_FOR_DELIVERY', 'DELIVERED'].includes(order.status)
-    const isShipped = ['SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(order.status)
-    const isFraming = ['PROCESSING', 'PRINTING', 'FRAMING', 'PACKAGED', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(order.status)
-    const isPrinting = ['PRINTING', 'FRAMING', 'PACKAGED', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(order.status)
-
-    return [
-      { label: 'Confirmed', done: true },
-      { label: 'Printing', done: isPrinting },
-      { label: 'Framing', done: isFraming },
-      { label: 'Shipped', done: isShipped },
-      { label: 'Out for Delivery', done: isOut },
-      { label: 'Delivered', done: isDelivered },
-    ]
   }
 
   return (
@@ -271,27 +219,18 @@ export const AccountPage: React.FC = () => {
               </div>
             ) : (
               orders.map((order) => {
-                const isExpanded = expandedOrderId === order.id
                 const firstItem = order.items[0]
                 const primaryThumb = resolveItemImage(firstItem)
                 const extraItemsCount = Math.max(0, order.items.length - 1)
                 const totalQty = order.items.reduce((sum, i) => sum + (i.quantity || 1), 0)
-                const liveTrack = trackingByOrder[order.orderNumber]
-                const milestones = getOrderMilestones(order)
 
                 return (
-                  <div
+                  <Link
                     key={order.id}
-                    className={`bg-white/5 backdrop-blur-md rounded-2xl border transition-all overflow-hidden text-white ${
-                      isExpanded ? 'border-amber-400/50 shadow-2xl' : 'border-white/10 hover:border-white/25'
-                    }`}
+                    to={`/account/orders/${encodeURIComponent(order.orderNumber)}`}
+                    className="block bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 hover:border-amber-400/50 hover:bg-white/[0.07] transition-all overflow-hidden text-white p-4 sm:p-5 group"
                   >
-                    {/* Clickable Visual Order Summary Card */}
-                    <button
-                      type="button"
-                      onClick={() => handleToggleOrder(order)}
-                      className="w-full p-4 sm:p-5 flex items-center justify-between gap-4 text-left hover:bg-white/[0.03] transition-colors"
-                    >
+                    <div className="flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
                         {/* Ordered Product Thumbnail */}
                         <div className="relative w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden bg-neutral-900 border border-white/15 shrink-0 flex items-center justify-center">
@@ -299,7 +238,7 @@ export const AccountPage: React.FC = () => {
                             <img
                               src={primaryThumb}
                               alt={firstItem?.title || 'Ordered Frame'}
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             />
                           ) : (
                             <Frame className="w-6 h-6 text-neutral-500" />
@@ -311,9 +250,9 @@ export const AccountPage: React.FC = () => {
                           )}
                         </div>
 
-                        {/* Product Name & Clean Delivery Info (No Order Number Headline) */}
+                        {/* Product Name & Clean Delivery Info */}
                         <div className="min-w-0 flex-1 space-y-1">
-                          <h3 className="text-sm sm:text-base font-semibold text-white truncate">
+                          <h3 className="text-sm sm:text-base font-semibold text-white truncate group-hover:text-amber-200 transition-colors">
                             {firstItem?.title || 'Custom Framed Print'}
                             {extraItemsCount > 0 ? ` + ${extraItemsCount} more` : ''}
                           </h3>
@@ -344,179 +283,13 @@ export const AccountPage: React.FC = () => {
                         <span className="text-sm sm:text-base font-bold text-white">
                           {formatINR(order.totalINR)}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-300">
-                          <span>{isExpanded ? 'Hide' : 'Details'}</span>
-                          {isExpanded ? (
-                            <ChevronUp className="w-3.5 h-3.5" />
-                          ) : (
-                            <ChevronDown className="w-3.5 h-3.5" />
-                          )}
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-300 group-hover:translate-x-0.5 transition-transform">
+                          <span>View Journey</span>
+                          <ChevronRight className="w-3.5 h-3.5" />
                         </span>
                       </div>
-                    </button>
-
-                    {/* Expanded Smooth Details & Live Shadowfax 360 Tracking */}
-                    {isExpanded && (
-                      <div className="px-4 sm:px-6 pb-6 pt-4 border-t border-white/10 bg-black/30 space-y-6 text-xs">
-                        {/* Visual Progress Milestones */}
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[11px] uppercase tracking-wider font-bold text-neutral-300 flex items-center gap-1.5">
-                              <Truck className="w-3.5 h-3.5 text-amber-400" />
-                              Order Journey (Shadowfax 360)
-                            </span>
-                            {loadingTrackId === order.id && (
-                              <span className="inline-flex items-center gap-1 text-[11px] text-neutral-400">
-                                <Loader2 className="w-3 h-3 animate-spin" /> Updating...
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                            {milestones.map((m, idx) => (
-                              <div
-                                key={idx}
-                                className={`p-2 rounded-xl border text-center transition-all ${
-                                  m.done
-                                    ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
-                                    : 'bg-white/[0.03] border-white/10 text-neutral-500'
-                                }`}
-                              >
-                                <div className="flex justify-center mb-1">
-                                  <CheckCircle2
-                                    className={`w-3.5 h-3.5 ${m.done ? 'text-emerald-400' : 'text-neutral-600'}`}
-                                  />
-                                </div>
-                                <span className="text-[10px] font-semibold block leading-tight">{m.label}</span>
-                              </div>
-                            ))}
-                          </div>
-
-                          {liveTrack && (
-                            <div className="p-3 bg-emerald-950/35 border border-emerald-500/25 rounded-xl space-y-1.5">
-                              <div className="flex items-center justify-between text-[11px]">
-                                <span className="font-semibold text-emerald-300 flex items-center gap-1.5">
-                                  <ShieldCheck className="w-3.5 h-3.5" />
-                                  {liveTrack.currentStatus || 'Booked with Shadowfax 360'}
-                                </span>
-                                {order.awbCode && (
-                                  <a
-                                    href={`https://tracker.shadowfax.in/#/track/${encodeURIComponent(order.awbCode)}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-amber-300 hover:underline inline-flex items-center gap-1 font-medium"
-                                  >
-                                    Live Map <ExternalLink className="w-3 h-3" />
-                                  </a>
-                                )}
-                              </div>
-                              {Array.isArray(liveTrack.events) &&
-                                liveTrack.events.slice(0, 3).map((ev: any, eIdx: number) => (
-                                  <p key={eIdx} className="text-[11px] text-emerald-200/80">
-                                    • {ev.status} ({ev.location})
-                                  </p>
-                                ))}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Ordered Products List with Images */}
-                        <div className="space-y-2">
-                          <span className="text-[11px] uppercase tracking-wider font-bold text-neutral-300 block">
-                            Ordered Items ({order.items.length})
-                          </span>
-                          <div className="divide-y divide-white/10 rounded-xl bg-white/[0.03] border border-white/10 px-3">
-                            {order.items.map((item) => {
-                              const thumb = resolveItemImage(item)
-                              return (
-                                <div key={item.id} className="py-3 flex items-center justify-between gap-3">
-                                  <div className="flex items-center gap-3 min-w-0">
-                                    {thumb ? (
-                                      <img
-                                        src={thumb}
-                                        alt={item.title}
-                                        className="w-12 h-14 object-cover rounded-lg border border-white/15 shrink-0"
-                                      />
-                                    ) : (
-                                      <div className="w-12 h-14 rounded-lg bg-neutral-900 border border-white/15 flex items-center justify-center shrink-0">
-                                        <Frame className="w-4 h-4 text-neutral-500" />
-                                      </div>
-                                    )}
-                                    <div className="min-w-0">
-                                      <p className="font-semibold text-white truncate">{item.title}</p>
-                                      <p className="text-[11px] text-neutral-400">
-                                        {item.customization?.frameSize === 'A4'
-                                          ? 'A4'
-                                          : item.customization?.frameSize || 'A4'}{' '}
-                                        • {item.customization?.moulding || 'Deep Black'} • Qty {item.quantity}
-                                      </p>
-                                    </div>
-                                  </div>
-                                  <span className="font-bold text-white shrink-0">
-                                    {formatINR(item.priceINR * item.quantity)}
-                                  </span>
-                                </div>
-                              )
-                            })}
-                          </div>
-                        </div>
-
-                        {/* Delivery & Payment Info */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
-                          <div>
-                            <span className="text-[10px] uppercase tracking-wider font-bold text-neutral-400">
-                              Delivering To
-                            </span>
-                            <p className="font-semibold text-white mt-1">{order.shippingAddress?.fullName}</p>
-                            <p className="text-neutral-300">{order.shippingAddress?.addressLine1}</p>
-                            {order.shippingAddress?.addressLine2 && (
-                              <p className="text-neutral-300">{order.shippingAddress.addressLine2}</p>
-                            )}
-                            <p className="text-neutral-300">
-                              {order.shippingAddress?.city}, {order.shippingAddress?.state} -{' '}
-                              {order.shippingAddress?.pincode}
-                            </p>
-                            <p className="text-neutral-400 mt-0.5">+91 {order.shippingAddress?.phone}</p>
-                          </div>
-
-                          <div className="space-y-1">
-                            <span className="text-[10px] uppercase tracking-wider font-bold text-neutral-400">
-                              Payment &amp; Summary
-                            </span>
-                            <p className="text-white font-semibold mt-1">
-                              {order.paymentMethod === 'PREPAID_RAZORPAY'
-                                ? 'Razorpay Prepaid'
-                                : 'Cash on Delivery (COD)'}
-                            </p>
-                            <p className="text-neutral-400">
-                              Subtotal {formatINR(order.subtotalINR)} • Shipping{' '}
-                              {order.shippingFeeINR === 0 ? 'FREE' : formatINR(order.shippingFeeINR)}
-                              {order.codChargeINR > 0 ? ` • COD Fee ${formatINR(order.codChargeINR)}` : ''}
-                            </p>
-                            <p className="text-sm font-bold text-amber-300 pt-1">
-                              Total: {formatINR(order.totalINR)}
-                            </p>
-                            {order.awbCode && (
-                              <a
-                                href={`https://tracker.shadowfax.in/#/track/${encodeURIComponent(order.awbCode)}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[11px] text-neutral-300 hover:text-white underline pt-1"
-                              >
-                                Track on Shadowfax <ExternalLink className="w-3 h-3" />
-                              </a>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Subtle Support Reference at bottom */}
-                        <div className="text-[10px] text-neutral-500 flex justify-between items-center pt-1">
-                          <span>Reference ID: {order.orderNumber}</span>
-                          {order.awbCode && <span>AWB: {order.awbCode}</span>}
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                    </div>
+                  </Link>
                 )
               })
             )}

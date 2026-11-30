@@ -9,6 +9,8 @@ import {
   Frame,
   LogOut,
   Package,
+  ChevronDown,
+  LayoutGrid,
 } from 'lucide-react'
 import { useWishlist } from '../../context/WishlistContext'
 import { useAuth } from '../../context/AuthContext'
@@ -19,6 +21,7 @@ export const Navbar: React.FC = () => {
   const { wishlistCount } = useWishlist()
   const { user, isAuthenticated, logout } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [categoriesOpen, setCategoriesOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [categoriesList, setCategoriesList] = useState<Category[]>(() => getStoreCategories())
@@ -79,6 +82,75 @@ export const Navbar: React.FC = () => {
                 >
                   Custom Studio
                 </Link>
+
+                {/* Categories Dropdown Section */}
+                <div
+                  className="relative"
+                  onMouseEnter={() => setCategoriesOpen(true)}
+                  onMouseLeave={() => setCategoriesOpen(false)}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setCategoriesOpen((prev) => !prev)}
+                    aria-expanded={categoriesOpen}
+                    className="hover:text-amber-300 text-neutral-200 transition-colors flex items-center gap-1 whitespace-nowrap py-2 uppercase tracking-widest"
+                  >
+                    <span>Categories</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                        categoriesOpen ? 'rotate-180 text-amber-300' : ''
+                      }`}
+                    />
+                  </button>
+
+                  {categoriesOpen && (
+                    <div className="absolute left-0 top-full pt-1 w-80 z-50">
+                      <div className="bg-neutral-950/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl p-2.5 space-y-1">
+                        <Link
+                          to="/shop"
+                          onClick={() => setCategoriesOpen(false)}
+                          className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white transition-colors"
+                        >
+                          <div className="w-8 h-8 rounded-lg bg-amber-400/15 border border-amber-400/30 flex items-center justify-center shrink-0">
+                            <LayoutGrid className="w-4 h-4 text-amber-300" />
+                          </div>
+                          <div>
+                            <p className="text-xs font-bold tracking-wider uppercase text-amber-300">All Frames</p>
+                            <p className="text-[11px] font-normal normal-case tracking-normal text-neutral-400">
+                              Browse our full A4 collection
+                            </p>
+                          </div>
+                        </Link>
+
+                        <div className="pt-1 border-t border-white/10 space-y-0.5 max-h-80 overflow-y-auto">
+                          {categoriesList.map((cat) => (
+                            <Link
+                              key={cat.id}
+                              to={`/shop?category=${encodeURIComponent(cat.slug)}`}
+                              onClick={() => setCategoriesOpen(false)}
+                              className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/10 transition-colors group"
+                            >
+                              <img
+                                src={cat.imageUrl}
+                                alt={cat.name}
+                                className="w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <p className="text-xs font-semibold normal-case tracking-normal text-white group-hover:text-amber-300 truncate transition-colors">
+                                  {cat.name}
+                                </p>
+                                <p className="text-[10px] font-normal normal-case tracking-normal text-neutral-400 truncate">
+                                  {cat.description}
+                                </p>
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 <Link
                   to="/account"
                   className="hover:text-amber-300 text-neutral-200 transition-colors flex items-center gap-1.5 whitespace-nowrap"
@@ -259,10 +331,42 @@ export const Navbar: React.FC = () => {
                 >
                   <Package className="w-4 h-4" /> Your Orders
                 </Link>
+
+                {/* Mobile Categories Section */}
+                <div className="pt-4 border-t border-white/10 space-y-2.5">
+                  <span className="text-[11px] uppercase tracking-widest text-neutral-400 font-bold block">
+                    Categories
+                  </span>
+                  <div className="space-y-1.5 pl-1">
+                    <Link
+                      to="/shop"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="block py-1.5 text-xs normal-case tracking-normal font-semibold text-amber-300 hover:text-amber-200"
+                    >
+                      All Frames
+                    </Link>
+                    {categoriesList.map((cat) => (
+                      <Link
+                        key={cat.id}
+                        to={`/shop?category=${encodeURIComponent(cat.slug)}`}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center gap-2.5 py-1.5 text-xs normal-case tracking-normal font-medium text-neutral-200 hover:text-white"
+                      >
+                        <img
+                          src={cat.imageUrl}
+                          alt={cat.name}
+                          className="w-7 h-7 rounded-md object-cover border border-white/15 shrink-0"
+                        />
+                        <span className="truncate">{cat.name}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+
                 <Link
                   to="/wishlist"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2 text-neutral-300 hover:text-white transition-colors"
+                  className="flex items-center gap-2 text-neutral-300 hover:text-white transition-colors pt-2 border-t border-white/10"
                 >
                   <Heart className="w-4 h-4" /> Wishlist ({wishlistCount})
                 </Link>
