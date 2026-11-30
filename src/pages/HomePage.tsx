@@ -1,7 +1,6 @@
 import React, { Suspense, lazy } from 'react'
 import { Link } from 'react-router-dom'
 import { HeroBanner } from '../components/home/HeroBanner'
-import { CategoryGrid } from '../components/home/CategoryGrid'
 import { ProductCarousel } from '../components/home/ProductCarousel'
 import { useSiteContent, HomepageSection } from '../context/SiteContentContext'
 import { ArrowRight } from 'lucide-react'
@@ -22,14 +21,12 @@ const Newsletter = lazy(() =>
 export const HomePage: React.FC = () => {
   const { homepageSections } = useSiteContent()
 
-  // Ensure categories always follows directly after hero section
+  // Ensure hero (now hosting the fisheye categories carousel) renders first
   const activeSections = [...homepageSections]
-    .filter((s) => s.isActive)
+    .filter((s) => s.isActive && s.type !== 'categories')
     .sort((a, b) => {
       if (a.type === 'hero') return -1
       if (b.type === 'hero') return 1
-      if (a.type === 'categories') return -1
-      if (b.type === 'categories') return 1
       return a.order - b.order
     })
 
@@ -49,7 +46,7 @@ export const HomePage: React.FC = () => {
         )
 
       case 'categories':
-        return <CategoryGrid key={section.id} />
+        return null
 
       case 'bestsellers':
         return <ProductCarousel key={section.id} />

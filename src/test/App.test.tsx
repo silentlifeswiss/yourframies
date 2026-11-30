@@ -17,9 +17,9 @@ describe('Your Framies E-Commerce App', () => {
     expect(screen.getAllByRole('link', { name: /Your Orders/i }).length).toBeGreaterThan(0)
   })
 
-  it('renders hero banner and call to action', () => {
+  it('renders categories carousel inside the hero section', () => {
     render(<App />)
-    expect(screen.getByText(/A4 Wall Art/i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Explore Collections/i })).toBeInTheDocument()
+    expect(screen.getByText(/Shop by Category/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /View All Frames/i })).toBeInTheDocument()
   })
 })
