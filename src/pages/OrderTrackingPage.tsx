@@ -198,10 +198,10 @@ export const OrderTrackingPage: React.FC = () => {
                 </span>
                 <span className="text-[11px] text-neutral-300 mt-1.5 flex items-center gap-1">
                   <Truck className="w-3.5 h-3.5 text-neutral-400" />
-                  Courier: {searchedOrder.courierPartner || 'Delhivery Express'}
+                  Courier: {searchedOrder.courierPartner || 'Shadowfax 360'}
                   {searchedOrder.awbCode ? (
                     <a
-                      href={`https://www.delhivery.com/track/package/${searchedOrder.awbCode}`}
+                      href={`https://tracker.shadowfax.in/#/track/${encodeURIComponent(searchedOrder.awbCode)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="ml-1 text-white font-mono font-bold underline hover:text-amber-300 flex items-center gap-0.5"
@@ -216,23 +216,24 @@ export const OrderTrackingPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Live Delhivery Scan Details if available */}
+            {/* Live Shadowfax 360 Transit Details if available */}
             {liveTracking && (
               <div className="p-4 bg-emerald-950/40 border border-emerald-500/30 rounded-xl space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span className="text-xs font-bold text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                    Live Delhivery One Transit Status
+                    Live Shadowfax 360 Transit Status
                   </span>
                   <span className="text-xs font-semibold text-emerald-300">
-                    {liveTracking.status || 'Active In-Transit'}
+                    {liveTracking.currentStatus || liveTracking.status || 'Active In-Transit'}
                   </span>
                 </div>
-                {liveTracking.scans && liveTracking.scans.length > 0 && (
-                  <div className="pt-2 border-t border-emerald-500/20 text-xs text-emerald-300 space-y-1">
-                    {liveTracking.scans.slice(0, 3).map((scan: any, sIdx: number) => (
+                {(liveTracking.events || liveTracking.scans)?.length > 0 && (
+                  <div className="pt-2 border-t border-emerald-500/20 text-xs text-emerald-200 space-y-1">
+                    {(liveTracking.events || liveTracking.scans).slice(0, 5).map((scan: any, sIdx: number) => (
                       <p key={sIdx} className="text-[11px]">
-                        • <span className="font-semibold">{scan.scanDateTime || scan.date}:</span> {scan.instructions || scan.activity} ({scan.location})
+                        • <span className="font-semibold">{scan.timestamp || scan.scanDateTime || scan.date}:</span>{' '}
+                        {scan.status || scan.instructions || scan.activity} ({scan.location})
                       </p>
                     ))}
                   </div>
@@ -275,23 +276,23 @@ export const OrderTrackingPage: React.FC = () => {
             </div>
 
             {/* Package Items */}
-            <div className="pt-6 border-t border-neutral-200">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-700 mb-3">
+            <div className="pt-6 border-t border-white/10">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-200 mb-3">
                 Items in Consignment
               </h3>
               <div className="space-y-2">
                 {searchedOrder.items.map((i: any) => (
                   <div
                     key={i.id}
-                    className="flex justify-between items-center text-xs p-3 bg-neutral-50 rounded border border-neutral-100"
+                    className="flex justify-between items-center text-xs p-3 bg-black/30 rounded border border-white/10"
                   >
                     <div>
-                      <p className="font-semibold text-neutral-900">{i.title}</p>
-                      <p className="text-[11px] text-neutral-500">
+                      <p className="font-semibold text-white">{i.title}</p>
+                      <p className="text-[11px] text-neutral-400">
                         {i.customization.frameSize === 'A4' ? 'A4' : `${i.customization.frameSize}"`} • {i.customization.moulding} (Qty: {i.quantity})
                       </p>
                     </div>
-                    <span className="font-bold text-neutral-900">
+                    <span className="font-bold text-white">
                       {formatINR(i.priceINR * i.quantity)}
                     </span>
                   </div>

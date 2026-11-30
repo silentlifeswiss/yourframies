@@ -489,7 +489,7 @@ export const CheckoutPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                  <label className="block text-xs font-semibold text-neutral-200 mb-1">
                     Full Name *
                   </label>
                   <input
@@ -499,12 +499,12 @@ export const CheckoutPage: React.FC = () => {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Recipient's Name"
-                    className="w-full px-3 py-2.5 border border-neutral-300 rounded text-xs focus:ring-1 focus:ring-black outline-none"
+                    className="w-full px-3 py-2.5 bg-black/40 border border-white/20 text-white placeholder:text-neutral-500 rounded text-xs focus:ring-1 focus:ring-white outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                  <label className="block text-xs font-semibold text-neutral-200 mb-1">
                     10-Digit Mobile Number *
                   </label>
                   <input
@@ -516,13 +516,13 @@ export const CheckoutPage: React.FC = () => {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
                     placeholder="9876543210 (For Courier SMS & OTP)"
-                    className="w-full px-3 py-2.5 border border-neutral-300 rounded text-xs focus:ring-1 focus:ring-black outline-none font-mono"
+                    className="w-full px-3 py-2.5 bg-black/40 border border-white/20 text-white placeholder:text-neutral-500 rounded text-xs focus:ring-1 focus:ring-white outline-none font-mono"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                <label className="block text-xs font-semibold text-neutral-200 mb-1">
                   Email Address *
                 </label>
                 <input
@@ -533,12 +533,12 @@ export const CheckoutPage: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="For Order Receipt & Live Tracking"
-                  className="w-full px-3 py-2.5 border border-neutral-300 rounded text-xs focus:ring-1 focus:ring-black outline-none"
+                  className="w-full px-3 py-2.5 bg-black/40 border border-white/20 text-white placeholder:text-neutral-500 rounded text-xs focus:ring-1 focus:ring-white outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                <label className="block text-xs font-semibold text-neutral-200 mb-1">
                   House / Flat / Building No. & Street *
                 </label>
                 <input
@@ -548,13 +548,13 @@ export const CheckoutPage: React.FC = () => {
                   value={addressLine1}
                   onChange={(e) => setAddressLine1(e.target.value)}
                   placeholder="e.g. Flat 402, Prestige Towers, 8th Main"
-                  className="w-full px-3 py-2.5 border border-neutral-300 rounded text-xs focus:ring-1 focus:ring-black outline-none"
+                  className="w-full px-3 py-2.5 bg-black/40 border border-white/20 text-white placeholder:text-neutral-500 rounded text-xs focus:ring-1 focus:ring-white outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                  <label className="block text-xs font-semibold text-neutral-200 mb-1">
                     Apartment / Area / Locality
                   </label>
                   <input
@@ -563,12 +563,12 @@ export const CheckoutPage: React.FC = () => {
                     value={addressLine2}
                     onChange={(e) => setAddressLine2(e.target.value)}
                     placeholder="e.g. Indiranagar"
-                    className="w-full px-3 py-2.5 border border-neutral-300 rounded text-xs focus:ring-1 focus:ring-black outline-none"
+                    className="w-full px-3 py-2.5 bg-black/40 border border-white/20 text-white placeholder:text-neutral-500 rounded text-xs focus:ring-1 focus:ring-white outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                  <label className="block text-xs font-semibold text-neutral-200 mb-1">
                     Landmark (Optional)
                   </label>
                   <input
@@ -576,14 +576,14 @@ export const CheckoutPage: React.FC = () => {
                     value={landmark}
                     onChange={(e) => setLandmark(e.target.value)}
                     placeholder="e.g. Near Metro Station"
-                    className="w-full px-3 py-2.5 border border-neutral-300 rounded text-xs focus:ring-1 focus:ring-black outline-none"
+                    className="w-full px-3 py-2.5 bg-black/40 border border-white/20 text-white placeholder:text-neutral-500 rounded text-xs focus:ring-1 focus:ring-white outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                  <label className="block text-xs font-semibold text-neutral-200 mb-1">
                     6-Digit Postal PIN *
                   </label>
                   <input
@@ -596,31 +596,31 @@ export const CheckoutPage: React.FC = () => {
                     value={pincode}
                     onChange={(e) => handlePincodeChange(e.target.value)}
                     placeholder="560001"
-                    className="w-full px-3 py-2.5 border border-neutral-300 rounded text-xs focus:ring-1 focus:ring-black outline-none font-mono"
+                    className="w-full px-3 py-2.5 bg-black/40 border border-white/20 text-white placeholder:text-neutral-500 rounded text-xs focus:ring-1 focus:ring-white outline-none font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">City *</label>
+                  <label className="block text-xs font-semibold text-neutral-200 mb-1">City *</label>
                   <input
                     type="text"
                     required
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="Bengaluru"
-                    className="w-full px-3 py-2.5 border border-neutral-300 rounded text-xs focus:ring-1 focus:ring-black outline-none"
+                    className="w-full px-3 py-2.5 bg-black/40 border border-white/20 text-white placeholder:text-neutral-500 rounded text-xs focus:ring-1 focus:ring-white outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">State *</label>
+                  <label className="block text-xs font-semibold text-neutral-200 mb-1">State *</label>
                   <input
                     type="text"
                     required
                     value={state}
                     onChange={(e) => setState(e.target.value)}
                     placeholder="Karnataka"
-                    className="w-full px-3 py-2.5 border border-neutral-300 rounded text-xs focus:ring-1 focus:ring-black outline-none"
+                    className="w-full px-3 py-2.5 bg-black/40 border border-white/20 text-white placeholder:text-neutral-500 rounded text-xs focus:ring-1 focus:ring-white outline-none"
                   />
                 </div>
               </div>
@@ -629,20 +629,20 @@ export const CheckoutPage: React.FC = () => {
                 <div
                   className={`p-3 rounded text-xs flex items-center gap-2 ${
                     pincodeStatus.isServiceable
-                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                      : 'bg-red-50 text-red-800 border border-red-200'
+                      ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-500/40'
+                      : 'bg-red-950/60 text-red-300 border border-red-500/40'
                   }`}
                 >
-                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
                   <span>
-                    Delivery available to <strong>{pincodeStatus.city}</strong>. Cash on Delivery (COD) is{' '}
+                    Delivery via Shadowfax 360 available to <strong>{pincodeStatus.city}</strong>. Cash on Delivery (COD) is{' '}
                     <strong>{pincodeStatus.isCodAvailable ? 'Available' : 'Unavailable'}</strong>.
                   </span>
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                <label className="block text-xs font-semibold text-neutral-200 mb-1">
                   Special Framing / Delivery Instructions (Optional)
                 </label>
                 <input
@@ -651,7 +651,7 @@ export const CheckoutPage: React.FC = () => {
                   value={orderNotes}
                   onChange={(e) => setOrderNotes(e.target.value)}
                   placeholder="e.g. Call before delivery, gift wrap note..."
-                  className="w-full px-3 py-2.5 border border-neutral-300 rounded text-xs focus:ring-1 focus:ring-black outline-none"
+                  className="w-full px-3 py-2.5 bg-black/40 border border-white/20 text-white placeholder:text-neutral-500 rounded text-xs focus:ring-1 focus:ring-white outline-none"
                 />
               </div>
             </div>
@@ -713,7 +713,7 @@ export const CheckoutPage: React.FC = () => {
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-bold text-neutral-900">Cash on Delivery (COD)</p>
-                    <span className="text-[10px] text-neutral-600 font-medium">+₹50 Handling Fee</span>
+                    <span className="text-[10px] text-neutral-700 font-semibold">+₹5 Handling Fee</span>
                   </div>
                   <p className="text-[11px] text-neutral-500 mt-1">
                     Pay in cash upon doorstep delivery by courier agent. Courier will verify delivery PIN.

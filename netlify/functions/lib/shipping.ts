@@ -227,7 +227,7 @@ export class ShippingManager {
       isServiceable: true,
       isCodAvailable: codAllowed,
       estimatedDays: match.days,
-      courier: 'DELHIVERY',
+      courier: 'SHADOWFAX',
       source: 'postal_index',
     }
   }
@@ -454,23 +454,29 @@ export class ShippingManager {
     currentStatus: string
     events: Array<{ status: string; location: string; timestamp: string }>
   }> {
-    // 1. Live Shadowfax Tracking (V4 Clients Orders Track API)
-    if (
-      this.shadowfaxToken &&
-      !this.shadowfaxToken.includes('your_api_token') &&
-      (courierPartner === 'SHADOWFAX' || awbCode.startsWith('SFX') || awbCode.startsWith('SF') || !this.delhiveryToken)
-    ) {
+    // 1. Live Shadowfax 360 Tracking (V4 Clients Orders Track API on dale.shadowfax.in)
+    if (this.shadowfaxToken && !this.shadowfaxToken.includes('your_api_token')) {
       try {
         const res = await fetch(`${this.shadowfaxBaseUrl}/api/v4/clients/orders/${encodeURIComponent(awbCode)}/track/`, {
           headers: { Authorization: `Token ${this.shadowfaxToken}` },
+          signal: AbortSignal.timeout(5000),
         })
-        const json: any = await res.json()
-        const events = json.tracking_details || json.data?.events || json.tracking_history || json.scans || json.events
+        const json: any = await res.json().catch(() => null)
+        const events =
+          json?.tracking_details ||
+          json?.data?.events ||
+          json?.tracking_history ||
+          json?.scans ||
+          json?.events
         if (events && Array.isArray(events) && events.length > 0) {
           const latest = events[events.length - 1] || events[0]
           return {
             awbCode,
-            currentStatus: json.order_details?.status_display || latest.remarks || latest.status || 'In Transit with Shadowfax Express',
+            currentStatus:
+              json?.order_details?.status_display ||
+              latest.remarks ||
+              latest.status ||
+              'In Transit with Shadowfax 360',
             events: events.map((e: any) => ({
               status: e.remarks || e.status || e.description || e.event || 'Status Update',
               location: e.location || e.city || 'Shadowfax Hub',
@@ -483,48 +489,14 @@ export class ShippingManager {
       }
     }
 
-    // 2. Live Delhivery Tracking if token is available
-    if (this.delhiveryToken && !this.delhiveryToken.includes('YourDelhivery')) {
-      try {
-        const res = await fetch(`https://track.delhivery.com/api/v1/packages/json/?waybill=${awbCode}`, {
-          headers: { Authorization: `Token ${this.delhiveryToken}` },
-        })
-        const json = (await res.json()) as any
-        const scans = json.ShipmentData?.[0]?.Shipment?.Scans
-        if (scans && Array.isArray(scans)) {
-          return {
-            awbCode,
-            currentStatus: json.ShipmentData[0].Shipment.Status.Status || 'In Transit',
-            events: scans.map((s: any) => ({
-              status: s.ScanDetail?.Scan || 'Status Update',
-              location: s.ScanDetail?.ScannedLocation || 'Hub',
-              timestamp: s.ScanDetail?.ScanDateTime || new Date().toISOString(),
-            })),
-          }
-        }
-      } catch {
-        // Fallback to simulated tracking timeline below
-      }
-    }
-
     return {
       awbCode,
-      currentStatus: 'In Transit with Express Courier',
+      currentStatus: 'Confirmed with Shadowfax 360 — Awaiting Pickup Scan',
       events: [
         {
-          status: 'Shipment Manifested & Picked Up from Atelier',
-          location: 'Bengaluru Outer Ring Road Hub',
-          timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-        },
-        {
-          status: 'Arrived at Mother Sorting Facility',
-          location: 'Nelamangala Express Hub',
-          timestamp: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
-        },
-        {
-          status: 'Departed towards Destination Sorting Center',
-          location: 'Transit Linehaul',
-          timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+          status: 'Shipment Booked Exclusively on Shadowfax 360',
+          location: process.env.SHADOWFAX_PICKUP_CITY || 'Bageshwar Atelier',
+          timestamp: new Date().toISOString(),
         },
       ],
     }

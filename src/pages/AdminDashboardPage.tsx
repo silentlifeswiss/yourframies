@@ -61,7 +61,7 @@ export const AdminDashboardPage: React.FC = () => {
   const [shiprocketEmail, setShiprocketEmail] = useState('shipping@yourframies.com')
   const [standardShippingFee, setStandardShippingFee] = useState(99)
   const [freeShippingThreshold, setFreeShippingThreshold] = useState(999)
-  const [codFee, setCodFee] = useState(50)
+  const [codFee, setCodFee] = useState(5)
   const [savedSettingsSuccess, setSavedSettingsSuccess] = useState(false)
 
   // KPIs
