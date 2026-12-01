@@ -891,7 +891,7 @@ async function dispatchVerificationEmail(
 
 export async function sendEmailCode(
   email: string,
-  purpose: 'login' | 'register' = 'login'
+  purpose: 'login' | 'register' | 'checkout' = 'login'
 ): Promise<{ success: boolean; message: string; challengeToken?: string; codePreview?: string }> {
   const cleanEmail = String(email || '').trim().toLowerCase()
   if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
@@ -934,14 +934,19 @@ export async function sendEmailCode(
       return {
         success: false,
         message:
-          'Email verification service is not configured yet (add RESEND_API_KEY, BREVO_API_KEY, SENDGRID_API_KEY, or GMAIL_USER & GMAIL_APP_PASSWORD in Vercel Environment Variables). Please sign in using Email & Password for now.',
+          purpose === 'checkout'
+            ? 'Email verification service is not configured yet (add RESEND_API_KEY, BREVO_API_KEY, SENDGRID_API_KEY, or GMAIL_USER & GMAIL_APP_PASSWORD in environment settings).'
+            : 'Email verification service is not configured yet (add RESEND_API_KEY, BREVO_API_KEY, SENDGRID_API_KEY, or GMAIL_USER & GMAIL_APP_PASSWORD in Vercel Environment Variables). Please sign in using Email & Password for now.',
       }
     }
     if (!emailResult.dispatched) {
       console.error(`[Email OTP Failed] ${cleanEmail}:`, emailResult.error)
       return {
         success: false,
-        message: `Unable to dispatch verification code to ${cleanEmail} (${emailResult.error}). Please retry or sign in with Email & Password.`,
+        message:
+          purpose === 'checkout'
+            ? `Unable to dispatch verification code to ${cleanEmail} (${emailResult.error}). Please check your email address and retry.`
+            : `Unable to dispatch verification code to ${cleanEmail} (${emailResult.error}). Please retry or sign in with Email & Password.`,
       }
     }
   }
@@ -957,7 +962,7 @@ export async function sendEmailCode(
 export async function verifyEmailCode(
   email: string,
   enteredCode: string,
-  userData?: { name?: string; phone?: string; purpose?: 'login' | 'register'; challengeToken?: string }
+  userData?: { name?: string; phone?: string; purpose?: 'login' | 'register' | 'checkout'; challengeToken?: string }
 ): Promise<{ success: boolean; user?: any; token?: string; message?: string }> {
   const cleanEmail = String(email || '').trim().toLowerCase()
   const cleanCode = String(enteredCode || '').trim()

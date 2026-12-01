@@ -328,7 +328,7 @@ export const api = {
     return res.json()
   },
 
-  async sendEmailCode(email: string, purpose: 'login' | 'register' = 'login') {
+  async sendEmailCode(email: string, purpose: 'login' | 'register' | 'checkout' = 'login') {
     const cleanEmail = email.trim().toLowerCase()
     try {
       const res = await fetch(`${API_BASE}/auth/send-email-code`, {
@@ -355,7 +355,7 @@ export const api = {
     code: string
     name?: string
     phone?: string
-    purpose?: 'login' | 'register'
+    purpose?: 'login' | 'register' | 'checkout'
     challengeToken?: string
   }) {
     const cleanEmail = payload.email.trim().toLowerCase()

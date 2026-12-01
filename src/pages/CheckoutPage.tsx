@@ -81,17 +81,17 @@ export const CheckoutPage: React.FC = () => {
   const [pincode, setPincode] = useState(() => initialDraft.pincode ?? '')
   const [landmark, setLandmark] = useState(() => initialDraft.landmark ?? '')
   const [orderNotes, setOrderNotes] = useState(() => initialDraft.orderNotes ?? '')
-  const [verifiedPhone, setVerifiedPhone] = useState(() =>
-    initialDraft.verifiedPhone || (user?.isPhoneVerified ? normalizeIndianPhone(user.phone) : '')
+  const [verifiedEmail, setVerifiedEmail] = useState(() =>
+    (initialDraft.verifiedEmail || user?.email || '').trim().toLowerCase()
   )
-  const [otpSent, setOtpSent] = useState(false)
-  const [otpInput, setOtpInput] = useState('')
-  const [otpChallengeToken, setOtpChallengeToken] = useState('')
-  const [isSendingOtp, setIsSendingOtp] = useState(false)
-  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false)
-  const [otpFeedback, setOtpFeedback] = useState<{ text: string; isError: boolean } | null>(null)
+  const [emailCodeSent, setEmailCodeSent] = useState(false)
+  const [emailCodeInput, setEmailCodeInput] = useState('')
+  const [emailChallengeToken, setEmailChallengeToken] = useState('')
+  const [isSendingEmailCode, setIsSendingEmailCode] = useState(false)
+  const [isVerifyingEmailCode, setIsVerifyingEmailCode] = useState(false)
+  const [emailCodeFeedback, setEmailCodeFeedback] = useState<{ text: string; isError: boolean } | null>(null)
   const [resendTimer, setResendTimer] = useState(0)
-  const phoneSectionRef = useRef<HTMLDivElement>(null)
+  const emailSectionRef = useRef<HTMLDivElement>(null)
 
   // Payment Selection
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(() =>
@@ -144,13 +144,13 @@ export const CheckoutPage: React.FC = () => {
           landmark,
           orderNotes,
           paymentMethod,
-          verifiedPhone,
+          verifiedEmail,
         })
       )
     } catch {
       // Ignore storage quota errors
     }
-  }, [fullName, email, phone, addressLine1, addressLine2, city, state, pincode, landmark, orderNotes, paymentMethod, verifiedPhone])
+  }, [fullName, email, phone, addressLine1, addressLine2, city, state, pincode, landmark, orderNotes, paymentMethod, verifiedEmail])
 
   const handlePincodeChange = async (val: string) => {
     const cleaned = val.replace(/\D/g, '').slice(0, 6)
@@ -183,75 +183,79 @@ export const CheckoutPage: React.FC = () => {
 
   const cleanPhone = normalizeIndianPhone(phone)
   const isNumberFormatValid = isValidIndianPhone(cleanPhone)
-  const isPhoneVerified = Boolean(
-    isNumberFormatValid &&
-      ((user?.isPhoneVerified && normalizeIndianPhone(user.phone) === cleanPhone) ||
-        verifiedPhone === cleanPhone)
+  const cleanEmail = email.trim().toLowerCase()
+  const isEmailFormatValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)
+  const isEmailVerified = Boolean(
+    isEmailFormatValid &&
+      (verifiedEmail === cleanEmail || user?.email?.trim().toLowerCase() === cleanEmail)
   )
 
-  const handleSendCheckoutOtp = async (): Promise<{ ok: boolean; message?: string }> => {
-    if (!isNumberFormatValid) {
-      const msg = 'Enter a valid 10-digit Indian mobile number (starting with 6–9).'
-      setOtpFeedback({ text: msg, isError: true })
+  const handleSendCheckoutEmailCode = async (): Promise<{ ok: boolean; message?: string }> => {
+    if (!isEmailFormatValid) {
+      const msg = 'Enter a valid email address for order confirmation.'
+      setEmailCodeFeedback({ text: msg, isError: true })
       return { ok: false, message: msg }
     }
-    setIsSendingOtp(true)
-    setOtpFeedback(null)
+    setIsSendingEmailCode(true)
+    setEmailCodeFeedback(null)
     try {
-      const res = await api.sendOtp(cleanPhone, 'checkout')
+      const res = await api.sendEmailCode(cleanEmail, 'checkout')
       if (res.success) {
-        setOtpChallengeToken(res.challengeToken || '')
-        setOtpSent(true)
-        setOtpInput('')
+        setEmailChallengeToken(res.challengeToken || '')
+        setEmailCodeSent(true)
+        setEmailCodeInput('')
         setResendTimer(30)
-        setOtpFeedback({
-          text: res.message || `OTP sent via SMS to +91 ${cleanPhone}.`,
+        setEmailCodeFeedback({
+          text: res.message || `6-digit verification code sent to ${cleanEmail}.`,
           isError: false,
         })
         return { ok: true, message: res.message }
       }
-      const errText = res.message || 'Unable to send OTP right now.'
-      setOtpFeedback({ text: errText, isError: true })
+      const errText = res.message || 'Unable to send verification code right now.'
+      setEmailCodeFeedback({ text: errText, isError: true })
       return { ok: false, message: errText }
     } catch {
-      const errText = 'Connection error while sending OTP.'
-      setOtpFeedback({ text: errText, isError: true })
+      const errText = 'Connection error while sending verification code.'
+      setEmailCodeFeedback({ text: errText, isError: true })
       return { ok: false, message: errText }
     } finally {
-      setIsSendingOtp(false)
+      setIsSendingEmailCode(false)
     }
   }
 
-  const handleVerifyCheckoutOtp = async () => {
-    const cleanOtp = otpInput.replace(/\D/g, '').trim()
-    if (cleanOtp.length !== 6) {
-      setOtpFeedback({ text: 'Enter the 6-digit OTP code.', isError: true })
+  const handleVerifyCheckoutEmailCode = async () => {
+    const cleanCode = emailCodeInput.replace(/\D/g, '').trim()
+    if (cleanCode.length !== 6) {
+      setEmailCodeFeedback({ text: 'Enter the 6-digit verification code.', isError: true })
       return
     }
-    setIsVerifyingOtp(true)
-    setOtpFeedback(null)
+    setIsVerifyingEmailCode(true)
+    setEmailCodeFeedback(null)
     try {
-      const res = await api.verifyOtp({
-        phone: cleanPhone,
-        otp: cleanOtp,
+      const res = await api.verifyEmailCode({
+        email: cleanEmail,
+        code: cleanCode,
         name: fullName.trim() || undefined,
-        email: email.trim() || undefined,
+        phone: isNumberFormatValid ? cleanPhone : undefined,
         purpose: 'checkout',
-        challengeToken: otpChallengeToken || undefined,
+        challengeToken: emailChallengeToken || undefined,
       })
       if (res.success) {
-        setVerifiedPhone(cleanPhone)
-        setOtpSent(false)
-        setOtpInput('')
-        setOtpFeedback({ text: 'Mobile number verified!', isError: false })
+        setVerifiedEmail(cleanEmail)
+        setEmailCodeSent(false)
+        setEmailCodeInput('')
+        setEmailCodeFeedback({ text: 'Email address verified!', isError: false })
         setErrorMsg('')
       } else {
-        setOtpFeedback({ text: res.message || 'Invalid OTP. Please check and retry.', isError: true })
+        setEmailCodeFeedback({
+          text: res.message || 'Invalid verification code. Please check and retry.',
+          isError: true,
+        })
       }
     } catch {
-      setOtpFeedback({ text: 'Verification failed. Please retry.', isError: true })
+      setEmailCodeFeedback({ text: 'Verification failed. Please retry.', isError: true })
     } finally {
-      setIsVerifyingOtp(false)
+      setIsVerifyingEmailCode(false)
     }
   }
 
@@ -306,19 +310,19 @@ export const CheckoutPage: React.FC = () => {
       return
     }
 
-    if (!isPhoneVerified) {
-      phoneSectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
-      if (!otpSent) {
+    if (!isEmailVerified) {
+      emailSectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+      if (!emailCodeSent) {
         setIsProcessing(true)
-        const otpRes = await handleSendCheckoutOtp()
+        const codeRes = await handleSendCheckoutEmailCode()
         setIsProcessing(false)
-        if (otpRes.ok) {
-          setErrorMsg('OTP sent to your mobile number. Enter the 6-digit code to verify before placing your order.')
+        if (codeRes.ok) {
+          setErrorMsg('Verification code sent to your email. Enter the 6-digit code to verify before placing your order.')
         } else {
-          setErrorMsg(otpRes.message || 'Please verify your mobile number via OTP before placing your order.')
+          setErrorMsg(codeRes.message || 'Please verify your email address before placing your order.')
         }
       } else {
-        setErrorMsg('Please enter and confirm the 6-digit OTP sent to your mobile number first.')
+        setErrorMsg('Please enter and confirm the 6-digit verification code sent to your email first.')
       }
       return
     }
@@ -762,111 +766,114 @@ export const CheckoutPage: React.FC = () => {
                   />
                 </div>
 
-                <div ref={phoneSectionRef}>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-semibold text-neutral-200">
-                      10-Digit Mobile Number *
-                    </label>
-                    {isPhoneVerified && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        Verified
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex gap-2">
-                    <input
-                      type="tel"
-                      inputMode="tel"
-                      autoComplete="tel"
-                      required
-                      maxLength={10}
-                      value={phone}
-                      onChange={(e) => {
-                        const cleaned = normalizeIndianPhone(e.target.value)
-                        setPhone(cleaned)
-                        if (cleaned !== verifiedPhone) {
-                          setOtpSent(false)
-                          setOtpInput('')
-                          setOtpFeedback(null)
-                        }
-                      }}
-                      placeholder="9876543210 (For OTP & Delivery)"
-                      className="flex-1 min-w-0 px-3 py-2.5 bg-black/40 border border-white/20 text-white placeholder:text-neutral-500 rounded text-base sm:text-xs focus:ring-1 focus:ring-white outline-none font-mono"
-                    />
-                    {!isPhoneVerified && (
-                      <button
-                        type="button"
-                        onClick={handleSendCheckoutOtp}
-                        disabled={!isNumberFormatValid || isSendingOtp || (otpSent && resendTimer > 0)}
-                        className="px-3.5 py-2 rounded bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 text-[11px] font-extrabold uppercase tracking-wider disabled:opacity-45 shrink-0 hover:brightness-105 transition-all"
-                      >
-                        {isSendingOtp
-                          ? 'Sending...'
-                          : otpSent
-                            ? resendTimer > 0
-                              ? `${resendTimer}s`
-                              : 'Resend'
-                            : 'Send OTP'}
-                      </button>
-                    )}
-                  </div>
-
-                  {otpSent && !isPhoneVerified && (
-                    <div className="mt-2.5 p-2.5 rounded-lg bg-black/50 border border-amber-400/35 flex items-center gap-2">
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        maxLength={6}
-                        value={otpInput}
-                        onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ''))}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault()
-                            handleVerifyCheckoutOtp()
-                          }
-                        }}
-                        placeholder="6-digit OTP"
-                        className="flex-1 min-w-0 px-3 py-2 bg-black/60 border border-white/20 rounded text-white text-base sm:text-xs font-mono tracking-widest text-center focus:ring-1 focus:ring-amber-400 outline-none"
-                      />
-                      <button
-                        type="button"
-                        onClick={handleVerifyCheckoutOtp}
-                        disabled={otpInput.length !== 6 || isVerifyingOtp}
-                        className="px-3.5 py-2 rounded bg-emerald-500 hover:bg-emerald-400 text-neutral-950 text-[11px] font-extrabold uppercase tracking-wider disabled:opacity-45 shrink-0 transition-all"
-                      >
-                        {isVerifyingOtp ? 'Checking...' : 'Confirm'}
-                      </button>
-                    </div>
-                  )}
-
-                  {otpFeedback && (
-                    <p
-                      className={`mt-1.5 text-[11px] ${
-                        otpFeedback.isError ? 'text-red-400' : 'text-emerald-400'
-                      }`}
-                    >
-                      {otpFeedback.text}
-                    </p>
-                  )}
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-200 mb-1">
+                    10-Digit Mobile Number *
+                  </label>
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    required
+                    maxLength={10}
+                    value={phone}
+                    onChange={(e) => {
+                      const cleaned = normalizeIndianPhone(e.target.value)
+                      setPhone(cleaned)
+                    }}
+                    placeholder="9876543210 (For Courier & Updates)"
+                    className="w-full px-3 py-2.5 bg-black/40 border border-white/20 text-white placeholder:text-neutral-500 rounded-md text-base sm:text-xs focus:ring-1 focus:ring-white outline-none font-mono"
+                  />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-neutral-200 mb-1">
-                  Email Address *
-                </label>
-                <input
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="For Order Receipt & Live Tracking"
-                  className="w-full px-3 py-2.5 bg-black/40 border border-white/20 text-white placeholder:text-neutral-500 rounded text-xs focus:ring-1 focus:ring-white outline-none"
-                />
+              <div ref={emailSectionRef}>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-neutral-200">
+                    Email Address *
+                  </label>
+                  {isEmailVerified && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Verified
+                    </span>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => {
+                      const nextEmail = e.target.value
+                      setEmail(nextEmail)
+                      if (nextEmail.trim().toLowerCase() !== verifiedEmail) {
+                        setEmailCodeSent(false)
+                        setEmailCodeInput('')
+                        setEmailCodeFeedback(null)
+                      }
+                    }}
+                    placeholder="For Order Receipt & Verification Code"
+                    className="flex-1 min-w-0 px-3 py-2.5 bg-black/40 border border-white/20 text-white placeholder:text-neutral-500 rounded-md text-base sm:text-xs focus:ring-1 focus:ring-white outline-none"
+                  />
+                  {!isEmailVerified && (
+                    <button
+                      type="button"
+                      onClick={handleSendCheckoutEmailCode}
+                      disabled={!isEmailFormatValid || isSendingEmailCode || (emailCodeSent && resendTimer > 0)}
+                      className="px-3.5 py-2 rounded-md bg-amber-400 hover:bg-amber-300 text-neutral-950 text-[11px] font-bold uppercase tracking-wider disabled:opacity-45 shrink-0 transition-colors"
+                    >
+                      {isSendingEmailCode
+                        ? 'Sending...'
+                        : emailCodeSent
+                          ? resendTimer > 0
+                            ? `${resendTimer}s`
+                            : 'Resend'
+                          : 'Send Code'}
+                    </button>
+                  )}
+                </div>
+
+                {emailCodeSent && !isEmailVerified && (
+                  <div className="mt-2.5 p-2.5 rounded-md bg-black/50 border border-white/15 flex items-center gap-2">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      value={emailCodeInput}
+                      onChange={(e) => setEmailCodeInput(e.target.value.replace(/\D/g, ''))}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          handleVerifyCheckoutEmailCode()
+                        }
+                      }}
+                      placeholder="6-digit code"
+                      className="flex-1 min-w-0 px-3 py-2 bg-black/60 border border-white/20 rounded-md text-white text-base sm:text-xs font-mono tracking-widest text-center focus:ring-1 focus:ring-amber-400 outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleVerifyCheckoutEmailCode}
+                      disabled={emailCodeInput.length !== 6 || isVerifyingEmailCode}
+                      className="px-3.5 py-2 rounded-md bg-emerald-500 hover:bg-emerald-400 text-neutral-950 text-[11px] font-bold uppercase tracking-wider disabled:opacity-45 shrink-0 transition-colors"
+                    >
+                      {isVerifyingEmailCode ? 'Checking...' : 'Confirm'}
+                    </button>
+                  </div>
+                )}
+
+                {emailCodeFeedback && (
+                  <p
+                    className={`mt-1.5 text-[11px] ${
+                      emailCodeFeedback.isError ? 'text-red-400' : 'text-emerald-400'
+                    }`}
+                  >
+                    {emailCodeFeedback.text}
+                  </p>
+                )}
               </div>
 
               <div>

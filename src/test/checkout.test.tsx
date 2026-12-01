@@ -58,8 +58,8 @@ function renderCheckout(seedCart = true) {
 
 function fillRequiredShippingFields(pincode = '560001') {
   fireEvent.change(screen.getByPlaceholderText("Recipient's Name"), { target: { value: 'Aarav Test' } })
-  fireEvent.change(screen.getByPlaceholderText('9876543210 (For OTP & Delivery)'), { target: { value: '9876543210' } })
-  fireEvent.change(screen.getByPlaceholderText('For Order Receipt & Live Tracking'), { target: { value: 'aarav@example.com' } })
+  fireEvent.change(screen.getByPlaceholderText('9876543210 (For Courier & Updates)'), { target: { value: '9876543210' } })
+  fireEvent.change(screen.getByPlaceholderText('For Order Receipt & Verification Code'), { target: { value: 'aarav@example.com' } })
   fireEvent.change(screen.getByPlaceholderText('e.g. Flat 402, Prestige Towers, 8th Main'), { target: { value: '123 MG Road' } })
   fireEvent.change(screen.getByPlaceholderText('560001'), { target: { value: pincode } })
 }
@@ -96,9 +96,10 @@ describe('CheckoutPage end-to-end UI & verification', () => {
   it('displays accurate unserviceable PIN message and blocks checkout before calling payment or order APIs', async () => {
     const rzpSpy = vi.spyOn(api, 'createRazorpayOrder')
     const orderSpy = vi.spyOn(api, 'createOrder')
-    const otpSpy = vi.spyOn(api, 'sendOtp')
+    const emailCodeSpy = vi.spyOn(api, 'sendEmailCode')
 
     renderCheckout(true)
+    expect(screen.queryByRole('button', { name: /Send OTP/i })).not.toBeInTheDocument()
     fillRequiredShippingFields('999999')
     fireEvent.change(screen.getByPlaceholderText('Bengaluru'), { target: { value: 'Nowhere' } })
     fireEvent.change(screen.getByPlaceholderText('Karnataka'), { target: { value: 'Nowhere' } })
@@ -111,13 +112,13 @@ describe('CheckoutPage end-to-end UI & verification', () => {
     expect(screen.getByText(/not serviceable by our courier partners/i)).toBeInTheDocument()
     expect(rzpSpy).not.toHaveBeenCalled()
     expect(orderSpy).not.toHaveBeenCalled()
-    expect(otpSpy).not.toHaveBeenCalled()
+    expect(emailCodeSpy).not.toHaveBeenCalled()
   })
 
-  it('surfaces real SMS OTP error instead of claiming OTP was sent when gateway fails', async () => {
-    vi.spyOn(api, 'sendOtp').mockResolvedValue({
+  it('surfaces real email verification error instead of claiming code was sent when gateway fails', async () => {
+    vi.spyOn(api, 'sendEmailCode').mockResolvedValue({
       success: false,
-      message: 'Unable to send SMS OTP to +91 9876543210 (Fast2SMS: Number blocked in Fast2SMS DND list).',
+      message: 'Unable to dispatch verification code to aarav@example.com (SMTP timeout). Please check your email address and retry.',
     })
 
     renderCheckout(true)
@@ -126,23 +127,23 @@ describe('CheckoutPage end-to-end UI & verification', () => {
     fireEvent.click(screen.getByRole('button', { name: /Place Order/i }))
 
     await waitFor(() => {
-      expect(screen.getAllByText(/Number blocked in Fast2SMS DND list/i).length).toBeGreaterThan(0)
+      expect(screen.getAllByText(/SMTP timeout/i).length).toBeGreaterThan(0)
     })
-    expect(screen.queryByText(/OTP sent to your mobile number/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Verification code sent to your email/i)).not.toBeInTheDocument()
   })
 
-  it('blocks COD on restricted COD PIN before creating order even after phone verification', async () => {
-    vi.spyOn(api, 'sendOtp').mockResolvedValue({ success: true, challengeToken: 'tok-123', message: 'OTP sent' })
-    vi.spyOn(api, 'verifyOtp').mockResolvedValue({ success: true })
+  it('blocks COD on restricted COD PIN before creating order even after email verification', async () => {
+    vi.spyOn(api, 'sendEmailCode').mockResolvedValue({ success: true, challengeToken: 'tok-123', message: 'Code sent' })
+    vi.spyOn(api, 'verifyEmailCode').mockResolvedValue({ success: true })
     const orderSpy = vi.spyOn(api, 'createOrder')
 
     renderCheckout(true)
     fillRequiredShippingFields('110006')
 
-    // Verify phone via Send OTP -> Confirm
-    fireEvent.click(screen.getByRole('button', { name: /Send OTP/i }))
-    await waitFor(() => expect(screen.getByPlaceholderText('6-digit OTP')).toBeInTheDocument())
-    fireEvent.change(screen.getByPlaceholderText('6-digit OTP'), { target: { value: '123456' } })
+    // Verify email inline via Send Code -> Confirm
+    fireEvent.click(screen.getByRole('button', { name: /Send Code/i }))
+    await waitFor(() => expect(screen.getByPlaceholderText('6-digit code')).toBeInTheDocument())
+    fireEvent.change(screen.getByPlaceholderText('6-digit code'), { target: { value: '123456' } })
     fireEvent.click(screen.getByRole('button', { name: /Confirm/i }))
     await waitFor(() => expect(screen.getByText('Verified')).toBeInTheDocument())
 
@@ -154,9 +155,9 @@ describe('CheckoutPage end-to-end UI & verification', () => {
     expect(orderSpy).not.toHaveBeenCalled()
   })
 
-  it('completes inline OTP verification + COD checkout and navigates to confirmation', async () => {
-    vi.spyOn(api, 'sendOtp').mockResolvedValue({ success: true, challengeToken: 'tok-abc', message: 'OTP sent' })
-    vi.spyOn(api, 'verifyOtp').mockResolvedValue({ success: true })
+  it('completes inline email verification + COD checkout and navigates to confirmation', async () => {
+    vi.spyOn(api, 'sendEmailCode').mockResolvedValue({ success: true, challengeToken: 'tok-abc', message: 'Code sent' })
+    vi.spyOn(api, 'verifyEmailCode').mockResolvedValue({ success: true })
     const orderSpy = vi.spyOn(api, 'createOrder').mockResolvedValue({
       success: true,
       data: {
@@ -178,10 +179,10 @@ describe('CheckoutPage end-to-end UI & verification', () => {
     renderCheckout(true)
     fillRequiredShippingFields('560001')
 
-    fireEvent.click(screen.getByRole('button', { name: /Send OTP/i }))
-    await waitFor(() => expect(screen.getByPlaceholderText('6-digit OTP')).toBeInTheDocument())
+    fireEvent.click(screen.getByRole('button', { name: /Send Code/i }))
+    await waitFor(() => expect(screen.getByPlaceholderText('6-digit code')).toBeInTheDocument())
 
-    fireEvent.change(screen.getByPlaceholderText('6-digit OTP'), { target: { value: '654321' } })
+    fireEvent.change(screen.getByPlaceholderText('6-digit code'), { target: { value: '654321' } })
     fireEvent.click(screen.getByRole('button', { name: /Confirm/i }))
     await waitFor(() => expect(screen.getByText('Verified')).toBeInTheDocument())
 
@@ -195,8 +196,8 @@ describe('CheckoutPage end-to-end UI & verification', () => {
   })
 
   it('completes verified Prepaid Razorpay checkout and records verified payment order', async () => {
-    vi.spyOn(api, 'sendOtp').mockResolvedValue({ success: true, challengeToken: 'tok-rzp', message: 'OTP sent' })
-    vi.spyOn(api, 'verifyOtp').mockResolvedValue({ success: true })
+    vi.spyOn(api, 'sendEmailCode').mockResolvedValue({ success: true, challengeToken: 'tok-rzp', message: 'Code sent' })
+    vi.spyOn(api, 'verifyEmailCode').mockResolvedValue({ success: true })
     vi.spyOn(api, 'createRazorpayOrder').mockResolvedValue({
       success: true,
       keyId: 'rzp_test_key',
@@ -236,9 +237,9 @@ describe('CheckoutPage end-to-end UI & verification', () => {
     renderCheckout(true)
     fillRequiredShippingFields('560001')
 
-    fireEvent.click(screen.getByRole('button', { name: /Send OTP/i }))
-    await waitFor(() => expect(screen.getByPlaceholderText('6-digit OTP')).toBeInTheDocument())
-    fireEvent.change(screen.getByPlaceholderText('6-digit OTP'), { target: { value: '654321' } })
+    fireEvent.click(screen.getByRole('button', { name: /Send Code/i }))
+    await waitFor(() => expect(screen.getByPlaceholderText('6-digit code')).toBeInTheDocument())
+    fireEvent.change(screen.getByPlaceholderText('6-digit code'), { target: { value: '654321' } })
     fireEvent.click(screen.getByRole('button', { name: /Confirm/i }))
     await waitFor(() => expect(screen.getByText('Verified')).toBeInTheDocument())
 
@@ -258,8 +259,8 @@ describe('CheckoutPage end-to-end UI & verification', () => {
   })
 
   it('displays Please wait loading screen popup while order request is in flight', async () => {
-    vi.spyOn(api, 'sendOtp').mockResolvedValue({ success: true, challengeToken: 'tok-wait', message: 'OTP sent' })
-    vi.spyOn(api, 'verifyOtp').mockResolvedValue({ success: true })
+    vi.spyOn(api, 'sendEmailCode').mockResolvedValue({ success: true, challengeToken: 'tok-wait', message: 'Code sent' })
+    vi.spyOn(api, 'verifyEmailCode').mockResolvedValue({ success: true })
 
     let resolveOrder!: (val: any) => void
     vi.spyOn(api, 'createOrder').mockImplementation(
@@ -272,9 +273,9 @@ describe('CheckoutPage end-to-end UI & verification', () => {
     renderCheckout(true)
     fillRequiredShippingFields('560001')
 
-    fireEvent.click(screen.getByRole('button', { name: /Send OTP/i }))
-    await waitFor(() => expect(screen.getByPlaceholderText('6-digit OTP')).toBeInTheDocument())
-    fireEvent.change(screen.getByPlaceholderText('6-digit OTP'), { target: { value: '654321' } })
+    fireEvent.click(screen.getByRole('button', { name: /Send Code/i }))
+    await waitFor(() => expect(screen.getByPlaceholderText('6-digit code')).toBeInTheDocument())
+    fireEvent.change(screen.getByPlaceholderText('6-digit code'), { target: { value: '654321' } })
     fireEvent.click(screen.getByRole('button', { name: /Confirm/i }))
     await waitFor(() => expect(screen.getByText('Verified')).toBeInTheDocument())
 
