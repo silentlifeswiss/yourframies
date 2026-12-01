@@ -9,6 +9,13 @@ export default async function vercelHandler(
   const host = req.headers.host || 'localhost'
   const fullUrl = new URL(req.url || '/', `${protocol}://${host}`)
 
+  // Restore full /api/* sub-path if Vercel rewrite mapped /api/(.*) -> /api?__path=$1
+  const rewrittenPath = fullUrl.searchParams.get('__path')
+  fullUrl.searchParams.delete('__path')
+  const resolvedPath = rewrittenPath
+    ? `/api/${rewrittenPath.replace(/^\/+/, '')}`
+    : fullUrl.pathname
+
   // Extract query parameters
   const queryStringParameters: Record<string, string> = {}
   fullUrl.searchParams.forEach((val, key) => {
@@ -34,7 +41,7 @@ export default async function vercelHandler(
   }
 
   const event = {
-    path: fullUrl.pathname,
+    path: resolvedPath,
     httpMethod: (req.method || 'GET').toUpperCase(),
     headers: req.headers as Record<string, string>,
     queryStringParameters,
@@ -42,21 +49,28 @@ export default async function vercelHandler(
   }
 
   try {
-    const result = await handler(event as any, {} as any)
+    const result = (await handler(event as any, {} as any)) as
+      | {
+          statusCode?: number
+          headers?: Record<string, string | number | boolean>
+          body?: string
+        }
+      | undefined
 
-    if (result.headers) {
+    if (result?.headers) {
       Object.entries(result.headers).forEach(([k, v]) => {
         if (v !== undefined && v !== null) {
-          res.setHeader(k, v)
+          res.setHeader(k, String(v))
         }
       })
     }
 
-    res.statusCode = result.statusCode || 200
-    res.end(result.body || '')
+    res.statusCode = result?.statusCode || 200
+    res.end(result?.body || '')
   } catch (err: any) {
+    console.error('Vercel API handler error:', err)
     res.statusCode = 500
     res.setHeader('Content-Type', 'application/json')
-    res.end(JSON.stringify({ success: false, error: err.message || 'Internal Server Error' }))
+    res.end(JSON.stringify({ success: false, error: err?.message || 'Internal Server Error' }))
   }
 }

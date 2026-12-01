@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { handler } from '../../netlify/functions/api.ts'
+import vercelHandler from '../../api/index.ts'
 import type { HandlerEvent } from '@netlify/functions'
 
 function createEvent(
@@ -924,5 +925,42 @@ describe('Your Framies - Backend Serverless Architecture & APIs', () => {
     expect(verifyPayload.success).toBe(true)
     expect(verifyPayload.user.email).toBe('customer@example.com')
     expect(verifyPayload).toHaveProperty('token')
+  })
+
+  it('Vercel API adapter routes rewritten /api?__path=... and direct /api/* email verification requests', async () => {
+    const invokeVercel = async (url: string, method: string, body?: any) => {
+      let status = 0
+      let rawBody = ''
+      const res: any = {
+        statusCode: 200,
+        setHeader: () => {},
+        end: (chunk: string) => {
+          status = res.statusCode
+          rawBody = chunk
+        },
+      }
+      await vercelHandler(
+        {
+          url,
+          method,
+          headers: { host: 'yourframies.com', 'x-forwarded-proto': 'https' },
+          body,
+        } as any,
+        res
+      )
+      return { status, body: JSON.parse(rawBody || '{}') }
+    }
+
+    const healthRes = await invokeVercel('/api?__path=health', 'GET')
+    expect(healthRes.status).toBe(200)
+    expect(healthRes.body.success).toBe(true)
+
+    const emailRes = await invokeVercel('/api?__path=auth/send-email-code', 'POST', {
+      email: 'vercel-buyer@example.com',
+      purpose: 'checkout',
+    })
+    expect(emailRes.status).toBe(200)
+    expect(emailRes.body.success).toBe(true)
+    expect(emailRes.body.codePreview).toMatch(/^\d{6}$/)
   })
 })

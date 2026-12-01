@@ -723,13 +723,21 @@ export async function verifyMobileOtp(
 
 const emailOtpStore = new Map<string, { email: string; code: string; purpose: string; expiresAt: number; attempts: number }>()
 
+function cleanEnvSecret(val: string | undefined): string | undefined {
+  const trimmed = val?.trim()
+  if (!trimmed) return undefined
+  return trimmed.replace(/^["']|["']$/g, '').trim() || undefined
+}
+
 export function isEmailGatewayConfigured(): boolean {
   return Boolean(
-    process.env.RESEND_API_KEY ||
-      process.env.BREVO_API_KEY ||
-      process.env.SENDGRID_API_KEY ||
-      (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) ||
-      (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS)
+    cleanEnvSecret(process.env.RESEND_API_KEY) ||
+      cleanEnvSecret(process.env.BREVO_API_KEY) ||
+      cleanEnvSecret(process.env.SENDGRID_API_KEY) ||
+      (cleanEnvSecret(process.env.GMAIL_USER) && cleanEnvSecret(process.env.GMAIL_APP_PASSWORD)) ||
+      (cleanEnvSecret(process.env.SMTP_HOST) &&
+        cleanEnvSecret(process.env.SMTP_USER) &&
+        cleanEnvSecret(process.env.SMTP_PASS))
   )
 }
 
@@ -737,21 +745,21 @@ async function dispatchVerificationEmail(
   cleanEmail: string,
   code: string
 ): Promise<{ configured: boolean; dispatched: boolean; provider?: string; error?: string }> {
-  const resendKey = process.env.RESEND_API_KEY
-  const brevoKey = process.env.BREVO_API_KEY
-  const sendGridKey = process.env.SENDGRID_API_KEY
-  const gmailUser = process.env.GMAIL_USER
-  const gmailPass = process.env.GMAIL_APP_PASSWORD
-  const smtpHost = process.env.SMTP_HOST
-  const smtpUser = process.env.SMTP_USER
-  const smtpPass = process.env.SMTP_PASS
+  const resendKey = cleanEnvSecret(process.env.RESEND_API_KEY)
+  const brevoKey = cleanEnvSecret(process.env.BREVO_API_KEY)
+  const sendGridKey = cleanEnvSecret(process.env.SENDGRID_API_KEY)
+  const gmailUser = cleanEnvSecret(process.env.GMAIL_USER)
+  const gmailPass = cleanEnvSecret(process.env.GMAIL_APP_PASSWORD)
+  const smtpHost = cleanEnvSecret(process.env.SMTP_HOST)
+  const smtpUser = cleanEnvSecret(process.env.SMTP_USER)
+  const smtpPass = cleanEnvSecret(process.env.SMTP_PASS)
 
   if (!isEmailGatewayConfigured()) {
     return { configured: false, dispatched: false, error: 'No email delivery provider configured.' }
   }
 
-  const fromEmail = process.env.EMAIL_FROM || gmailUser || smtpUser || 'onboarding@resend.dev'
-  const fromName = process.env.EMAIL_FROM_NAME || 'Your Framies'
+  const fromEmail = cleanEnvSecret(process.env.EMAIL_FROM) || gmailUser || smtpUser || 'onboarding@resend.dev'
+  const fromName = cleanEnvSecret(process.env.EMAIL_FROM_NAME) || 'Your Framies'
   const subject = `${code} is your Your Framies verification code`
   const textBody = `Your Your Framies verification code is ${code}. It is valid for 10 minutes. If you did not request this code, please ignore this email.`
   const htmlBody = `
