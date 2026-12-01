@@ -1,5 +1,5 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Heart, ShoppingBag, Image as ImageIcon } from 'lucide-react'
 import { Product } from '../../types'
 import { useWishlist } from '../../context/WishlistContext'
@@ -12,6 +12,7 @@ interface ProductCardProps {
 export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product }) => {
   const { isInWishlist, toggleWishlist } = useWishlist()
   const { addToCart } = useCart()
+  const navigate = useNavigate()
 
   const inWishlist = isInWishlist(product.id)
 
@@ -22,6 +23,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product }) 
       frameSize: 'A4',
       moulding: 'Deep Black',
     })
+    navigate('/cart')
   }
 
   return (
@@ -55,11 +57,10 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product }) 
             e.stopPropagation()
             toggleWishlist(product.id)
           }}
-          className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-md flex items-center justify-center active:scale-90 transition-all ${
-            inWishlist
-              ? 'bg-red-950/90 text-red-400 border border-red-500/40'
-              : 'bg-neutral-950/75 text-white/85 border border-white/15 hover:text-white'
-          }`}
+          className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-md flex items-center justify-center active:scale-90 transition-all ${inWishlist
+            ? 'bg-red-950/90 text-red-400 border border-red-500/40'
+            : 'bg-neutral-950/75 text-white/85 border border-white/15 hover:text-white'
+            }`}
           aria-label={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
         >
           <Heart className={`w-4 h-4 ${inWishlist ? 'fill-red-400 text-red-400' : ''}`} />

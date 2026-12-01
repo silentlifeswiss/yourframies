@@ -6,7 +6,7 @@ import { ThreeDFramesModal } from '../common/ThreeDFramesModal'
 
 export const MobileBottomNav: React.FC = () => {
   const location = useLocation()
-  const { itemCount, isCartOpen, setIsCartOpen } = useCart()
+  const { itemCount } = useCart()
   const [is3DModalOpen, setIs3DModalOpen] = useState(false)
 
   // Hide bottom bar during checkout or on admin pages
@@ -18,25 +18,11 @@ export const MobileBottomNav: React.FC = () => {
   if (isHidden) return null
 
   const isActive = (path: string) => {
-    if (isCartOpen) return false
     if (path === '/') return location.pathname === '/'
     return location.pathname.startsWith(path)
   }
 
-  const isCartActive = isCartOpen || location.pathname.startsWith('/cart')
-
-  const handleNavClick = () => {
-    if (isCartOpen) setIsCartOpen(false)
-  }
-
-  const handleBagClick = () => {
-    if (location.pathname.startsWith('/cart')) {
-      setIsCartOpen(false)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-      return
-    }
-    setIsCartOpen(!isCartOpen)
-  }
+  const isCartActive = location.pathname.startsWith('/cart')
 
   return (
     <>
@@ -48,7 +34,6 @@ export const MobileBottomNav: React.FC = () => {
           {/* 1. Home */}
           <Link
             to="/"
-            onClick={handleNavClick}
             className={`flex flex-col items-center justify-center border-t-2 transition-colors active:scale-95 ${
               isActive('/') ? 'border-amber-400 text-white font-semibold' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
@@ -60,7 +45,6 @@ export const MobileBottomNav: React.FC = () => {
           {/* 2. Custom Studio */}
           <Link
             to="/customize"
-            onClick={handleNavClick}
             className={`flex flex-col items-center justify-center border-t-2 transition-colors active:scale-95 ${
               isActive('/customize')
                 ? 'border-amber-400 text-amber-300 font-semibold'
@@ -77,7 +61,6 @@ export const MobileBottomNav: React.FC = () => {
           {/* 3. Explore Catalog */}
           <Link
             to="/shop"
-            onClick={handleNavClick}
             className={`flex flex-col items-center justify-center border-t-2 transition-colors active:scale-95 ${
               isActive('/shop') ? 'border-amber-400 text-white font-semibold' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
@@ -102,15 +85,13 @@ export const MobileBottomNav: React.FC = () => {
             </span>
           </button>
 
-          {/* 4. Cart / Bag */}
-          <button
-            type="button"
-            onClick={handleBagClick}
+          {/* 5. Cart / Bag Page Link */}
+          <Link
+            to="/cart"
             className={`relative flex flex-col items-center justify-center border-t-2 transition-colors active:scale-95 ${
               isCartActive ? 'border-amber-400 text-white font-semibold' : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
             aria-label="Open Shopping Bag"
-            aria-pressed={isCartActive}
           >
             <div className="relative">
               <ShoppingBag className={`w-4.5 h-4.5 ${isCartActive ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />
@@ -121,7 +102,7 @@ export const MobileBottomNav: React.FC = () => {
               )}
             </div>
             <span className="text-[10px] tracking-wider uppercase mt-1">Bag</span>
-          </button>
+          </Link>
         </div>
       </nav>
 

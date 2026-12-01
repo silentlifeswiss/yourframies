@@ -1,7 +1,10 @@
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
 import { FrameCustomizer } from '../components/product/FrameCustomizer'
 
 export const CustomizerPage: React.FC = () => {
+  const navigate = useNavigate()
+
   return (
     <div className="min-h-screen py-8 sm:py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -21,7 +24,7 @@ export const CustomizerPage: React.FC = () => {
         </div>
 
         {/* Interactive Customizer Studio */}
-        <FrameCustomizer />
+        <FrameCustomizer onAddedToCart={() => navigate('/cart')} />
 
         {/* Ruled Three-Step Studio Process */}
         <div className="mt-12 sm:mt-16 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/10 border border-white/10 rounded-lg bg-neutral-900/45">

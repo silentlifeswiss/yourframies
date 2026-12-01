@@ -52,8 +52,6 @@ interface CartContextType {
   appliedCoupon: Coupon | null
   applyCoupon: (code: string) => { success: boolean; message: string }
   removeCoupon: () => void
-  isCartOpen: boolean
-  setIsCartOpen: (open: boolean) => void
   subtotalINR: number
   discountINR: number
   shippingFeeINR: number
@@ -86,8 +84,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return null
     }
   })
-
-  const [isCartOpen, setIsCartOpen] = useState(false)
 
   // Hydrate & synchronize remote database cart when customer logs in
   useEffect(() => {
@@ -174,7 +170,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     setItems((prev) => [...prev, newItem])
-    setIsCartOpen(true)
   }
 
   const removeFromCart = (itemId: string) => {
@@ -246,8 +241,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         appliedCoupon,
         applyCoupon,
         removeCoupon,
-        isCartOpen,
-        setIsCartOpen,
         subtotalINR,
         discountINR,
         shippingFeeINR,

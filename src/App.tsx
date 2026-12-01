@@ -16,7 +16,6 @@ import { applyInAppBrowserClass } from './utils/browserEnv'
 import { AnnouncementBar } from './components/layout/AnnouncementBar'
 import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
-import { CartDrawer } from './components/cart/CartDrawer'
 import { MobileBottomNav } from './components/layout/MobileBottomNav'
 import { WhatsAppButton } from './components/common/WhatsAppButton'
 import { ScrollToTop } from './components/common/ScrollToTop'
@@ -93,7 +92,6 @@ const AppContent: React.FC = () => {
       <div className="relative z-10 min-h-screen flex flex-col">
       <AnnouncementBar />
       <Navbar />
-      <CartDrawer />
 
       <main className="flex-1 pb-24 sm:pb-16">
         <Suspense fallback={<RouteFallback />}>

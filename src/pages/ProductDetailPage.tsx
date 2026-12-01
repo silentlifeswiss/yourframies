@@ -156,10 +156,20 @@ export const ProductDetailPage: React.FC = () => {
       1,
       finalPrice
     )
+    navigate('/cart')
   }
 
   const handleBuyNow = () => {
-    handleAddToCart()
+    addToCart(
+      product,
+      {
+        photoUrl: uploadedPhotoUrl || undefined,
+        frameSize: selectedSize,
+        moulding: selectedMoulding,
+      },
+      1,
+      finalPrice
+    )
     navigate('/checkout')
   }
 
@@ -237,11 +247,10 @@ export const ProductDetailPage: React.FC = () => {
                     key={idx}
                     type="button"
                     onClick={() => setActiveImageIndex(idx)}
-                    className={`w-20 h-24 rounded-lg overflow-hidden border-2 transition-all ${
-                      activeImageIndex === idx
-                        ? 'border-white shadow-md ring-1 ring-white'
-                        : 'border-transparent opacity-60 hover:opacity-100'
-                    }`}
+                    className={`w-20 h-24 rounded-lg overflow-hidden border-2 transition-all ${activeImageIndex === idx
+                      ? 'border-white shadow-md ring-1 ring-white'
+                      : 'border-transparent opacity-60 hover:opacity-100'
+                      }`}
                   >
                     <img src={img} alt="" className="w-full h-full object-cover" />
                   </button>
@@ -312,11 +321,10 @@ export const ProductDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedMoulding('Deep Black')}
-                  className={`p-3.5 rounded-lg border text-left flex items-center gap-3 transition-all min-h-[56px] ${
-                    selectedMoulding === 'Deep Black'
-                      ? 'border-white bg-white/15 text-white shadow-sm ring-1 ring-white'
-                      : 'border-white/10 text-neutral-300 hover:border-white/30 bg-black/20'
-                  }`}
+                  className={`p-3.5 rounded-lg border text-left flex items-center gap-3 transition-all min-h-[56px] ${selectedMoulding === 'Deep Black'
+                    ? 'border-white bg-white/15 text-white shadow-sm ring-1 ring-white'
+                    : 'border-white/10 text-neutral-300 hover:border-white/30 bg-black/20'
+                    }`}
                 >
                   <div className="w-5 h-5 rounded-full bg-black border border-neutral-700 shadow-inner shrink-0" />
                   <div>
@@ -330,11 +338,10 @@ export const ProductDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedMoulding('Minimalist White')}
-                  className={`p-3.5 rounded-lg border text-left flex items-center gap-3 transition-all min-h-[56px] ${
-                    selectedMoulding === 'Minimalist White'
-                      ? 'border-white bg-white/15 text-white shadow-sm ring-1 ring-white'
-                      : 'border-white/10 text-neutral-300 hover:border-white/30 bg-black/20'
-                  }`}
+                  className={`p-3.5 rounded-lg border text-left flex items-center gap-3 transition-all min-h-[56px] ${selectedMoulding === 'Minimalist White'
+                    ? 'border-white bg-white/15 text-white shadow-sm ring-1 ring-white'
+                    : 'border-white/10 text-neutral-300 hover:border-white/30 bg-black/20'
+                    }`}
                 >
                   <div className="w-5 h-5 rounded-full bg-white border border-neutral-300 shadow-sm shrink-0" />
                   <div>
@@ -374,11 +381,10 @@ export const ProductDetailPage: React.FC = () => {
                   onDragLeave={() => setIsDraggingPhoto(false)}
                   onDrop={handlePhotoDrop}
                   onClick={() => photoInputRef.current?.click()}
-                  className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition ${
-                    isDraggingPhoto
-                      ? 'border-white bg-white/10'
-                      : 'border-white/20 hover:border-white/40 bg-black/20'
-                  }`}
+                  className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition ${isDraggingPhoto
+                    ? 'border-white bg-white/10'
+                    : 'border-white/20 hover:border-white/40 bg-black/20'
+                    }`}
                 >
                   <input
                     ref={photoInputRef}
@@ -475,11 +481,10 @@ export const ProductDetailPage: React.FC = () => {
 
               {pincodeResult && (
                 <div
-                  className={`mt-3 p-3 rounded-md text-xs border ${
-                    pincodeResult.isServiceable
-                      ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-300'
-                      : 'bg-red-950/50 border-red-500/40 text-red-300'
-                  }`}
+                  className={`mt-3 p-3 rounded-md text-xs border ${pincodeResult.isServiceable
+                    ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-300'
+                    : 'bg-red-950/50 border-red-500/40 text-red-300'
+                    }`}
                 >
                   {pincodeResult.isServiceable ? (
                     <div className="space-y-1">

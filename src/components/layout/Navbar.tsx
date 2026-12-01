@@ -11,14 +11,17 @@ import {
   Package,
   ChevronDown,
   LayoutGrid,
+  ShoppingBag,
 } from 'lucide-react'
 import { useWishlist } from '../../context/WishlistContext'
 import { useAuth } from '../../context/AuthContext'
+import { useCart } from '../../context/CartContext'
 import { getStoreProducts, syncProductsFromApi } from '../../data/products'
 import { getStoreCategories, syncCategoriesFromApi, Category } from '../../data/categories'
 
 export const Navbar: React.FC = () => {
   const { wishlistCount } = useWishlist()
+  const { itemCount } = useCart()
   const { user, isAuthenticated, logout } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [categoriesOpen, setCategoriesOpen] = useState(false)
@@ -193,6 +196,20 @@ export const Navbar: React.FC = () => {
                 {wishlistCount > 0 && (
                   <span className="absolute top-1 right-1 w-4 h-4 bg-amber-400 text-neutral-950 rounded-full text-[10px] font-bold flex items-center justify-center">
                     {wishlistCount}
+                  </span>
+                )}
+              </Link>
+
+              {/* Shopping Bag Page Link */}
+              <Link
+                to="/cart"
+                className="relative p-2 text-neutral-300 hover:text-white transition-colors"
+                aria-label="Shopping Bag"
+              >
+                <ShoppingBag className="w-5 h-5" />
+                {itemCount > 0 && (
+                  <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 bg-amber-400 text-neutral-950 rounded-full text-[10px] font-bold flex items-center justify-center">
+                    {itemCount > 9 ? '9+' : itemCount}
                   </span>
                 )}
               </Link>
