@@ -38,9 +38,9 @@ export const InstagramSection: React.FC = () => {
   ]
 
   return (
-    <section className="py-12 sm:py-16 bg-neutral-900 text-white">
+    <section className="py-12 sm:py-16 bg-neutral-950 border-b border-white/10 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <span className="text-[11px] font-bold uppercase tracking-widest text-neutral-400">
+        <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-400">
           #YourFramies
         </span>
         <h2 className="font-serif text-2xl sm:text-4xl text-white mt-1">
@@ -50,7 +50,7 @@ export const InstagramSection: React.FC = () => {
           href="https://instagram.com"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 mt-2 text-xs font-semibold text-neutral-300 hover:text-white transition-colors"
+          className="inline-flex items-center gap-2 mt-2 text-xs font-semibold text-amber-300 hover:text-amber-200 transition-colors"
         >
           <InstagramIcon className="w-4 h-4" />
           <span>@yourframies</span>
@@ -60,7 +60,7 @@ export const InstagramSection: React.FC = () => {
           {posts.map((p, idx) => (
             <div
               key={idx}
-              className="group relative aspect-square overflow-hidden rounded-md bg-neutral-800"
+              className="group relative aspect-square overflow-hidden rounded-xl border border-white/10 bg-neutral-900"
             >
               <img
                 src={p.img}
@@ -69,8 +69,8 @@ export const InstagramSection: React.FC = () => {
                 loading="lazy"
                 decoding="async"
               />
-              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4 text-center">
-                <p className="text-xs text-neutral-100 line-clamp-2">{p.caption}</p>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex items-end p-3 text-left">
+                <p className="text-[11px] sm:text-xs text-neutral-100 line-clamp-2">{p.caption}</p>
               </div>
             </div>
           ))}

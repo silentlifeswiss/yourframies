@@ -38,7 +38,7 @@ export const ProductCarousel: React.FC = () => {
 
             <Link
               to="/shop"
-              className="inline-flex items-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-white/10 hover:bg-amber-400 hover:text-neutral-950 text-white border border-white/20 hover:border-amber-400 text-xs font-bold uppercase tracking-widest transition-all active:scale-95 shrink-0 shadow-md"
+              className="inline-flex items-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-300 hover:brightness-105 text-neutral-950 text-xs font-extrabold uppercase tracking-widest transition-all active:scale-95 shrink-0 shadow-[0_4px_16px_rgba(251,191,36,0.3)]"
             >
               <span>More</span>
               <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />

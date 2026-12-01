@@ -193,7 +193,7 @@ export const Navbar: React.FC = () => {
               >
                 <Heart className="w-5 h-5" />
                 {wishlistCount > 0 && (
-                  <span className="absolute top-1 right-1 w-4 h-4 bg-neutral-900 text-white rounded-full text-[10px] font-medium flex items-center justify-center">
+                  <span className="absolute top-1 right-1 w-4 h-4 bg-amber-400 text-neutral-950 rounded-full text-[10px] font-bold flex items-center justify-center">
                     {wishlistCount}
                   </span>
                 )}
