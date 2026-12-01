@@ -242,7 +242,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
   return (
     <section
       aria-label="Categories showcase"
-      className="relative bg-neutral-950 text-white overflow-hidden min-h-[245px] sm:min-h-[290px] flex flex-col justify-center"
+      className="relative bg-neutral-950 text-white overflow-hidden min-h-[220px] sm:min-h-[255px] flex flex-col justify-center"
     >
       {/* Background Photography Slideshow with Seamless Bottom Blend into A4 Section */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
@@ -264,7 +264,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
 
       {/* Headless Circular Fisheye Categories Stage */}
       <div
-        className="relative z-10 w-full pt-4 pb-10 sm:pt-6 sm:pb-14"
+        className="relative z-10 w-full pt-4 pb-4 sm:pt-5 sm:pb-5"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
