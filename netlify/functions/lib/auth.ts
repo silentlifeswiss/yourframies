@@ -749,7 +749,7 @@ async function dispatchVerificationEmail(
   const brevoKey = cleanEnvSecret(process.env.BREVO_API_KEY)
   const sendGridKey = cleanEnvSecret(process.env.SENDGRID_API_KEY)
   const gmailUser = cleanEnvSecret(process.env.GMAIL_USER)
-  const gmailPass = cleanEnvSecret(process.env.GMAIL_APP_PASSWORD)
+  const gmailPass = cleanEnvSecret(process.env.GMAIL_APP_PASSWORD)?.replace(/\s+/g, '')
   const smtpHost = cleanEnvSecret(process.env.SMTP_HOST)
   const smtpUser = cleanEnvSecret(process.env.SMTP_USER)
   const smtpPass = cleanEnvSecret(process.env.SMTP_PASS)
@@ -758,7 +758,8 @@ async function dispatchVerificationEmail(
     return { configured: false, dispatched: false, error: 'No email delivery provider configured.' }
   }
 
-  const fromEmail = cleanEnvSecret(process.env.EMAIL_FROM) || gmailUser || smtpUser || 'onboarding@resend.dev'
+  const explicitFromEmail = cleanEnvSecret(process.env.EMAIL_FROM)
+  const fromEmail = explicitFromEmail || 'onboarding@resend.dev'
   const fromName = cleanEnvSecret(process.env.EMAIL_FROM_NAME) || 'Your Framies'
   const subject = `${code} is your Your Framies verification code`
   const textBody = `Your Your Framies verification code is ${code}. It is valid for 10 minutes. If you did not request this code, please ignore this email.`
@@ -766,7 +767,7 @@ async function dispatchVerificationEmail(
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 28px; background: #0a0a0a; color: #f5f5f5; border-radius: 8px; border: 1px solid #262626;">
       <p style="font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #fbbf24; margin: 0 0 8px;">Your Framies</p>
       <h2 style="font-size: 20px; font-weight: 600; margin: 0 0 12px; color: #ffffff;">Verify your email address</h2>
-      <p style="font-size: 14px; color: #d4d4d4; line-height: 1.5; margin: 0 0 20px;">Enter the 6-digit verification code below to sign in to your Your Framies account. This code expires in 10 minutes.</p>
+      <p style="font-size: 14px; color: #d4d4d4; line-height: 1.5; margin: 0 0 20px;">Enter the 6-digit verification code below to continue with Your Framies. This code expires in 10 minutes.</p>
       <div style="background: #171717; border: 1px solid #404040; border-radius: 6px; padding: 16px; text-align: center; letter-spacing: 0.35em; font-size: 28px; font-weight: 700; color: #fbbf24; font-family: monospace;">
         ${code}
       </div>
@@ -775,6 +776,55 @@ async function dispatchVerificationEmail(
   `
 
   const errors: string[] = []
+
+  const sendViaSmtp = async (): Promise<{
+    configured: boolean
+    dispatched: boolean
+    provider?: string
+  } | null> => {
+    if (!((gmailUser && gmailPass) || (smtpHost && smtpUser && smtpPass))) return null
+    try {
+      const transporter =
+        gmailUser && gmailPass
+          ? nodemailer.createTransport({
+              service: 'gmail',
+              auth: { user: gmailUser, pass: gmailPass },
+              connectionTimeout: 7000,
+              greetingTimeout: 7000,
+              socketTimeout: 10000,
+            })
+          : nodemailer.createTransport({
+              host: smtpHost,
+              port: Number(process.env.SMTP_PORT || 587),
+              secure: process.env.SMTP_SECURE === 'true' || Number(process.env.SMTP_PORT) === 465,
+              auth: { user: smtpUser, pass: smtpPass },
+              connectionTimeout: 7000,
+              greetingTimeout: 7000,
+              socketTimeout: 10000,
+            })
+
+      await transporter.sendMail({
+        from: `"${fromName}" <${gmailUser || smtpUser}>`,
+        to: cleanEmail,
+        subject,
+        text: textBody,
+        html: htmlBody,
+      })
+      return { configured: true, dispatched: true, provider: gmailUser ? 'Gmail SMTP' : 'SMTP' }
+    } catch (err: any) {
+      errors.push(`SMTP: ${err?.message || 'Send failed'}`)
+      return null
+    }
+  }
+
+  // Prefer Gmail/Custom SMTP immediately when no custom verified Resend sender domain is set
+  const hasCustomResendFrom = Boolean(
+    explicitFromEmail && explicitFromEmail !== 'onboarding@resend.dev' && !explicitFromEmail.endsWith('@gmail.com')
+  )
+  if (!hasCustomResendFrom) {
+    const smtpPrimary = await sendViaSmtp()
+    if (smtpPrimary) return smtpPrimary
+  }
 
   // 1. Resend
   if (resendKey) {
@@ -862,32 +912,10 @@ async function dispatchVerificationEmail(
     }
   }
 
-  // 4. Nodemailer (Gmail App Password or Custom SMTP)
-  if ((gmailUser && gmailPass) || (smtpHost && smtpUser && smtpPass)) {
-    try {
-      const transporter = gmailUser && gmailPass
-        ? nodemailer.createTransport({
-            service: 'gmail',
-            auth: { user: gmailUser, pass: gmailPass },
-          })
-        : nodemailer.createTransport({
-            host: smtpHost,
-            port: Number(process.env.SMTP_PORT || 587),
-            secure: process.env.SMTP_SECURE === 'true' || Number(process.env.SMTP_PORT) === 465,
-            auth: { user: smtpUser, pass: smtpPass },
-          })
-
-      await transporter.sendMail({
-        from: `"${fromName}" <${gmailUser || smtpUser}>`,
-        to: cleanEmail,
-        subject,
-        text: textBody,
-        html: htmlBody,
-      })
-      return { configured: true, dispatched: true, provider: gmailUser ? 'Gmail SMTP' : 'SMTP' }
-    } catch (err: any) {
-      errors.push(`SMTP: ${err?.message || 'Send failed'}`)
-    }
+  // 4. Nodemailer fallback (if custom Resend sender failed)
+  if (hasCustomResendFrom) {
+    const smtpFallback = await sendViaSmtp()
+    if (smtpFallback) return smtpFallback
   }
 
   return {
