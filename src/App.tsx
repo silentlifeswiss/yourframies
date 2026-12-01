@@ -18,8 +18,11 @@ import { MobileBottomNav } from './components/layout/MobileBottomNav'
 import { WhatsAppButton } from './components/common/WhatsAppButton'
 import { ScrollToTop } from './components/common/ScrollToTop'
 
-// Primary Home Route (eager for instant First Contentful Paint)
+// Primary Home & Auth Routes (eager for instant First Contentful Paint & zero-latency Login)
 import { HomePage } from './pages/HomePage'
+import { LoginPage } from './pages/LoginPage'
+import { RegisterPage } from './pages/RegisterPage'
+import { AccountPage } from './pages/AccountPage'
 
 // Code-split secondary routes & admin portal for fast mobile loading
 const ShopPage = lazy(() => import('./pages/ShopPage').then((m) => ({ default: m.ShopPage })))
@@ -28,9 +31,6 @@ const CustomizerPage = lazy(() => import('./pages/CustomizerPage').then((m) => (
 const CartPage = lazy(() => import('./pages/CartPage').then((m) => ({ default: m.CartPage })))
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })))
 const OrderConfirmationPage = lazy(() => import('./pages/OrderConfirmationPage').then((m) => ({ default: m.OrderConfirmationPage })))
-const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })))
-const RegisterPage = lazy(() => import('./pages/RegisterPage').then((m) => ({ default: m.RegisterPage })))
-const AccountPage = lazy(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })))
 const OrderDetailPage = lazy(() => import('./pages/OrderDetailPage').then((m) => ({ default: m.OrderDetailPage })))
 const WishlistPage = lazy(() => import('./pages/WishlistPage').then((m) => ({ default: m.WishlistPage })))
 const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })))
@@ -44,7 +44,7 @@ const AdminLogin = lazy(() => import('./admin/AdminLogin').then((m) => ({ defaul
 
 const RouteFallback: React.FC = () => (
   <div className="min-h-[50vh] flex items-center justify-center p-8">
-    <div className="w-6 h-6 border-2 border-neutral-300 border-t-neutral-900 rounded-full animate-spin" aria-label="Loading" />
+    <div className="w-6 h-6 border-2 border-white/20 border-t-amber-400 rounded-full animate-spin" aria-label="Loading" />
   </div>
 )
 

@@ -66,6 +66,15 @@ function netlifyFunctionsPlugin(): Plugin {
 export default defineConfig({
   plugins: [react(), tailwindcss(), netlifyFunctionsPlugin()],
   build: {
+    modulePreload: {
+      resolveDependencies: (_filename, deps) =>
+        deps.filter(
+          (d) =>
+            !d.includes('vendor-charts') &&
+            !d.includes('AdminLayout') &&
+            !d.includes('AdminLogin')
+        ),
+    },
     rollupOptions: {
       output: {
         manualChunks(id) {

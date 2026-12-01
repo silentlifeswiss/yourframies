@@ -16,6 +16,7 @@ export const LoginPage: React.FC = () => {
   const [resendTimer, setResendTimer] = useState(0)
   const [isSendingOtp, setIsSendingOtp] = useState(false)
   const [isVerifying, setIsVerifying] = useState(false)
+  const [isPasswordSigningIn, setIsPasswordSigningIn] = useState(false)
 
   // Password Login State
   const [email, setEmail] = useState('')
@@ -101,24 +102,27 @@ export const LoginPage: React.FC = () => {
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    setIsPasswordSigningIn(true)
+    try {
+      const cleanEmail = email.trim().toLowerCase()
+      if (cleanEmail.endsWith('@yourframies.com')) {
+        const adminAttempt = await adminLogin(email, password)
+        if (adminAttempt.success) {
+          navigate('/admin')
+          return
+        }
+        setError(adminAttempt.message || 'Invalid administrator credentials.')
+        return
+      }
 
-    const adminAttempt = await adminLogin(email, password)
-    if (adminAttempt.success) {
-      navigate('/admin')
-      return
-    }
-
-    // If explicitly an invalid admin password/lockout message, do not log in as customer
-    if (email.trim().toLowerCase() === 'admin@yourframies.com' || adminAttempt.message?.toLowerCase().includes('locked')) {
-      setError(adminAttempt.message || 'Invalid administrator credentials.')
-      return
-    }
-
-    const res = await login(email, password)
-    if (res.success) {
-      navigate('/account')
-    } else {
-      setError(res.message || 'Login failed. Please verify credentials.')
+      const res = await login(email, password)
+      if (res.success) {
+        navigate('/account')
+      } else {
+        setError(res.message || 'Login failed. Please verify credentials.')
+      }
+    } finally {
+      setIsPasswordSigningIn(false)
     }
   }
 
@@ -188,11 +192,13 @@ export const LoginPage: React.FC = () => {
                       </span>
                       <input
                         type="tel"
+                        inputMode="numeric"
+                        autoComplete="tel"
                         required
                         value={phone}
                         onChange={(e) => setPhone(normalizeIndianPhone(e.target.value))}
                         placeholder="9876543210"
-                        className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-r-xl text-xs text-white placeholder:text-neutral-500 focus:ring-1 focus:ring-white outline-none font-mono"
+                        className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-r-xl text-base sm:text-xs text-white placeholder:text-neutral-500 focus:ring-1 focus:ring-amber-400 outline-none font-mono"
                       />
                     </div>
                     <p className="text-[11px] text-neutral-400 mt-1">
@@ -203,7 +209,7 @@ export const LoginPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={phone.replace(/\D/g, '').length !== 10 || isSendingOtp}
-                    className="w-full py-3 bg-white hover:bg-neutral-200 disabled:bg-white/20 disabled:text-neutral-500 text-neutral-950 text-xs uppercase tracking-widest font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 disabled:from-white/15 disabled:to-white/15 disabled:text-neutral-500 text-neutral-950 text-xs uppercase tracking-widest font-extrabold rounded-xl shadow-[0_4px_16px_rgba(251,191,36,0.28)] transition-all flex items-center justify-center gap-2"
                   >
                     <span>{isSendingOtp ? 'Sending Code...' : 'Send OTP'}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -232,12 +238,14 @@ export const LoginPage: React.FC = () => {
                       <Lock className="absolute left-3 top-3 w-4 h-4 text-neutral-400" />
                       <input
                         type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
                         required
                         maxLength={6}
                         value={otp}
                         onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                         placeholder="••••••"
-                        className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white placeholder:text-neutral-500 text-xs focus:ring-1 focus:ring-white outline-none tracking-widest font-mono text-center text-sm font-bold"
+                        className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white placeholder:text-neutral-500 focus:ring-1 focus:ring-amber-400 outline-none tracking-widest font-mono text-center text-base sm:text-sm font-bold"
                       />
                     </div>
                   </div>
@@ -249,7 +257,7 @@ export const LoginPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleSendOtp()}
-                        className="text-white font-medium hover:underline flex items-center gap-1"
+                        className="text-amber-300 font-medium hover:underline flex items-center gap-1"
                       >
                         <RefreshCw className="w-3 h-3" />
                         Resend OTP
@@ -260,7 +268,7 @@ export const LoginPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={otp.length !== 6 || isVerifying}
-                    className="w-full py-3 bg-white hover:bg-neutral-200 disabled:bg-white/20 disabled:text-neutral-500 text-neutral-950 text-xs uppercase tracking-widest font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 disabled:from-white/15 disabled:to-white/15 disabled:text-neutral-500 text-neutral-950 text-xs uppercase tracking-widest font-extrabold rounded-xl shadow-[0_4px_16px_rgba(251,191,36,0.28)] transition-all flex items-center justify-center gap-2"
                   >
                     <span>{isVerifying ? 'Verifying...' : 'Verify & Sign In'}</span>
                     <ShieldCheck className="w-4 h-4" />
@@ -301,20 +309,22 @@ export const LoginPage: React.FC = () => {
                   <Lock className="absolute left-3 top-3 w-4 h-4 text-neutral-400" />
                   <input
                     type="password"
+                    autoComplete="current-password"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white placeholder:text-neutral-500 text-xs focus:ring-1 focus:ring-white outline-none"
+                    className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white placeholder:text-neutral-500 text-base sm:text-xs focus:ring-1 focus:ring-amber-400 outline-none"
                   />
                 </div>
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3 bg-white hover:bg-neutral-200 text-neutral-950 text-xs uppercase tracking-widest font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+                disabled={isPasswordSigningIn}
+                className="w-full py-3 bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 disabled:opacity-60 text-neutral-950 text-xs uppercase tracking-widest font-extrabold rounded-xl shadow-[0_4px_16px_rgba(251,191,36,0.28)] transition-all flex items-center justify-center gap-2"
               >
-                <span>Sign In</span>
+                <span>{isPasswordSigningIn ? 'Signing In...' : 'Sign In'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
