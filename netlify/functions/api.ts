@@ -106,6 +106,12 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
         ? allProducts.filter((p: any) => p.categoryId === categoryParam)
         : allProducts
 
+      const cacheHeaders = {
+        'Cache-Control': db.isUsingLiveDatabase()
+          ? 'public, max-age=0, s-maxage=15, must-revalidate'
+          : 'no-store',
+      }
+
       return makeResponse(
         200,
         {
@@ -113,7 +119,7 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
           count: filtered.length,
           data: filtered,
         },
-        { 'Cache-Control': 'public, max-age=15, s-maxage=45, stale-while-revalidate=120' }
+        cacheHeaders
       )
     }
 
@@ -123,12 +129,16 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
       const product = await db.getProductBySlug(slug)
 
       if (!product) {
-        return makeResponse(404, { success: false, message: 'Product not found' })
+        return makeResponse(404, { success: false, message: 'Product not found' }, { 'Cache-Control': 'no-store' })
       }
       return makeResponse(
         200,
         { success: true, data: product },
-        { 'Cache-Control': 'public, max-age=15, s-maxage=45, stale-while-revalidate=120' }
+        {
+          'Cache-Control': db.isUsingLiveDatabase()
+            ? 'public, max-age=0, s-maxage=15, must-revalidate'
+            : 'no-store',
+        }
       )
     }
 
@@ -138,7 +148,11 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
       return makeResponse(
         200,
         { success: true, count: categories.length, data: categories },
-        { 'Cache-Control': 'public, max-age=15, s-maxage=45, stale-while-revalidate=120' }
+        {
+          'Cache-Control': db.isUsingLiveDatabase()
+            ? 'public, max-age=0, s-maxage=15, must-revalidate'
+            : 'no-store',
+        }
       )
     }
 

@@ -435,6 +435,7 @@ class DataStore {
   private isPostgresConnected = false
   private connectionError: string | null = null
   private initPromise: Promise<void> | null = null
+  private lastConnectAttemptAt = 0
   private storageFilePath: string
 
   constructor() {
@@ -511,6 +512,7 @@ class DataStore {
   }
 
   private async initializePostgres() {
+    this.lastConnectAttemptAt = Date.now()
     const rawDbUrl = this.getDetectedDbUrl()
 
     if (!rawDbUrl) {
@@ -802,6 +804,14 @@ class DataStore {
 
   public async ensureConnected(): Promise<void> {
     if (this.initPromise) {
+      await this.initPromise
+    }
+    if (
+      !this.isPostgresConnected &&
+      this.getDetectedDbUrl() &&
+      Date.now() - this.lastConnectAttemptAt > 15000
+    ) {
+      this.initPromise = this.initializePostgres()
       await this.initPromise
     }
   }
