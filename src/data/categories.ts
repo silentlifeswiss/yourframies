@@ -67,13 +67,19 @@ export const CATEGORIES: Category[] = [
 
 export const CATEGORIES_STORAGE_KEY = 'yourframies_categories_db'
 
+let memoryCategoriesCache: Category[] | null = null
+
 export function getStoreCategories(): Category[] {
+  if (memoryCategoriesCache && memoryCategoriesCache.length > 0) {
+    return memoryCategoriesCache
+  }
   try {
     const raw = localStorage.getItem(CATEGORIES_STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed
+        memoryCategoriesCache = parsed
+        return memoryCategoriesCache
       }
     }
   } catch (e) {
@@ -83,12 +89,13 @@ export function getStoreCategories(): Category[] {
 }
 
 export function saveStoreCategories(categories: Category[]): void {
+  memoryCategoriesCache = categories
   try {
     localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(categories))
-    window.dispatchEvent(new Event('yourframies_categories_updated'))
   } catch (e) {
-    console.error('Error saving categories:', e)
+    console.warn('Categories cache exceeded localStorage quota; keeping live in-memory cache:', e)
   }
+  window.dispatchEvent(new Event('yourframies_categories_updated'))
 }
 
 let inFlightCatsSync: Promise<Category[]> | null = null

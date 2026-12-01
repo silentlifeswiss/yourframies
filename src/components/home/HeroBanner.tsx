@@ -52,6 +52,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
     window.addEventListener('yourframies_categories_updated', handleCatUpdate)
     window.addEventListener('yourframies_products_updated', handleProdUpdate)
     syncCategoriesFromApi().then(setCategoriesList).catch(() => {})
+    syncProductsFromApi().then(setProductsList).catch(() => {})
     return () => {
       window.removeEventListener('yourframies_categories_updated', handleCatUpdate)
       window.removeEventListener('yourframies_products_updated', handleProdUpdate)

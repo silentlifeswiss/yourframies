@@ -196,13 +196,19 @@ export function normalizeProduct(p: Product): Product {
   }
 }
 
+let memoryProductsCache: Product[] | null = null
+
 export function getStoreProducts(): Product[] {
+  if (memoryProductsCache && memoryProductsCache.length > 0) {
+    return memoryProductsCache
+  }
   try {
     const raw = localStorage.getItem(PRODUCTS_STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed.map(normalizeProduct)
+        memoryProductsCache = parsed.map(normalizeProduct)
+        return memoryProductsCache
       }
     }
   } catch (e) {
@@ -212,13 +218,14 @@ export function getStoreProducts(): Product[] {
 }
 
 export function saveStoreProducts(products: Product[]): void {
+  const normalized = products.map(normalizeProduct)
+  memoryProductsCache = normalized
   try {
-    const normalized = products.map(normalizeProduct)
     localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(normalized))
-    window.dispatchEvent(new Event('yourframies_products_updated'))
   } catch (e) {
-    console.error('Error saving products:', e)
+    console.warn('Products cache exceeded localStorage quota; keeping live in-memory cache:', e)
   }
+  window.dispatchEvent(new Event('yourframies_products_updated'))
 }
 
 let inFlightProductsSync: Promise<Product[]> | null = null
