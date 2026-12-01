@@ -30,19 +30,20 @@ export const ProductDetailPage: React.FC = () => {
 
   const [productsList, setProductsList] = useState(() => getStoreProducts())
   const [categoriesList, setCategoriesList] = useState(() => getStoreCategories())
+  const [isSyncing, setIsSyncing] = useState(() => !getStoreProducts().some((p) => p.slug === slug))
 
   useEffect(() => {
     const handleUpdate = () => setProductsList(getStoreProducts())
     const handleCatUpdate = () => setCategoriesList(getStoreCategories())
     window.addEventListener('yourframies_products_updated', handleUpdate)
     window.addEventListener('yourframies_categories_updated', handleCatUpdate)
-    syncProductsFromApi().then(setProductsList)
-    syncCategoriesFromApi().then(setCategoriesList)
+    Promise.all([syncProductsFromApi().then(setProductsList), syncCategoriesFromApi().then(setCategoriesList)])
+      .finally(() => setIsSyncing(false))
     return () => {
       window.removeEventListener('yourframies_products_updated', handleUpdate)
       window.removeEventListener('yourframies_categories_updated', handleCatUpdate)
     }
-  }, [])
+  }, [slug])
 
   const product = productsList.find((p) => p.slug === slug)
 
@@ -61,16 +62,25 @@ export const ProductDetailPage: React.FC = () => {
   const [pincodeInput, setPincodeInput] = useState('')
   const [pincodeResult, setPincodeResult] = useState<PincodeServiceability | null>(null)
 
+  if (!product && isSyncing) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-7 h-7 border-2 border-white/20 border-t-amber-400 rounded-full animate-spin mb-3" />
+        <p className="text-xs uppercase tracking-widest text-neutral-300 font-semibold">Loading frame...</p>
+      </div>
+    )
+  }
+
   if (!product) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center">
-        <h2 className="text-2xl font-serif text-neutral-900">Artwork Not Found</h2>
-        <p className="text-xs text-neutral-500 mt-2">
+        <h2 className="text-2xl sm:text-3xl font-serif text-white font-semibold">Artwork Not Found</h2>
+        <p className="text-xs sm:text-sm text-neutral-400 mt-2">
           The requested frame might have been retired or moved.
         </p>
         <Link
           to="/shop"
-          className="mt-6 px-6 py-2.5 bg-neutral-900 text-white rounded-full text-xs font-semibold uppercase tracking-wider"
+          className="mt-6 px-6 py-2.5 bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 rounded-full text-xs font-extrabold uppercase tracking-wider shadow-md"
         >
           Return to Catalog
         </Link>
@@ -246,10 +256,10 @@ export const ProductDetailPage: React.FC = () => {
               <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
                 {category?.name ? `${category.name} · A4 (21 × 29.7 cm) · ₹225` : 'A4 (21 × 29.7 cm) Framed Print · Flat ₹225'}
               </span>
-              <h1 className="font-serif text-2xl sm:text-4xl text-white mt-1">
+              <h1 className="font-serif text-2xl sm:text-4xl font-semibold text-white mt-1.5 leading-tight">
                 {product.title}
               </h1>
-              <p className="mt-3 text-sm text-neutral-300 leading-relaxed font-light">
+              <p className="mt-3 text-sm text-neutral-200 leading-relaxed">
                 {product.description}
               </p>
             </div>

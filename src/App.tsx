@@ -1,5 +1,7 @@
-import React, { Suspense, lazy } from 'react'
+import React, { Suspense, lazy, useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { syncProductsFromApi } from './data/products'
+import { syncCategoriesFromApi } from './data/categories'
 import { CartProvider } from './context/CartContext'
 import { WishlistProvider } from './context/WishlistContext'
 import { AuthProvider } from './context/AuthContext'
@@ -18,25 +20,23 @@ import { MobileBottomNav } from './components/layout/MobileBottomNav'
 import { WhatsAppButton } from './components/common/WhatsAppButton'
 import { ScrollToTop } from './components/common/ScrollToTop'
 
-// Primary Home, Auth & Checkout Routes (eager for instant First Contentful Paint & glitch-free refresh)
+// Eagerly bundle public storefront routes for instant zero-waterfall navigation on mobile
 import { HomePage } from './pages/HomePage'
+import { ShopPage } from './pages/ShopPage'
+import { ProductDetailPage } from './pages/ProductDetailPage'
+import { CustomizerPage } from './pages/CustomizerPage'
+import { CartPage } from './pages/CartPage'
+import { CheckoutPage } from './pages/CheckoutPage'
+import { OrderConfirmationPage } from './pages/OrderConfirmationPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { AccountPage } from './pages/AccountPage'
-import { CheckoutPage } from './pages/CheckoutPage'
-
-// Code-split secondary routes & admin portal for fast mobile loading
-const ShopPage = lazy(() => import('./pages/ShopPage').then((m) => ({ default: m.ShopPage })))
-const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })))
-const CustomizerPage = lazy(() => import('./pages/CustomizerPage').then((m) => ({ default: m.CustomizerPage })))
-const CartPage = lazy(() => import('./pages/CartPage').then((m) => ({ default: m.CartPage })))
-const OrderConfirmationPage = lazy(() => import('./pages/OrderConfirmationPage').then((m) => ({ default: m.OrderConfirmationPage })))
-const OrderDetailPage = lazy(() => import('./pages/OrderDetailPage').then((m) => ({ default: m.OrderDetailPage })))
-const WishlistPage = lazy(() => import('./pages/WishlistPage').then((m) => ({ default: m.WishlistPage })))
-const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })))
-const ContactPage = lazy(() => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })))
-const FaqPage = lazy(() => import('./pages/FaqPage').then((m) => ({ default: m.FaqPage })))
-const PolicyPage = lazy(() => import('./pages/PolicyPage').then((m) => ({ default: m.PolicyPage })))
+import { OrderDetailPage } from './pages/OrderDetailPage'
+import { WishlistPage } from './pages/WishlistPage'
+import { AboutPage } from './pages/AboutPage'
+import { ContactPage } from './pages/ContactPage'
+import { FaqPage } from './pages/FaqPage'
+import { PolicyPage } from './pages/PolicyPage'
 
 // Private Dedicated Admin Portal (completely isolated from storefront bundle)
 const AdminLayout = lazy(() => import('./admin/AdminLayout').then((m) => ({ default: m.AdminLayout })))
@@ -53,6 +53,14 @@ const AppContent: React.FC = () => {
   const isAdminRoute =
     location.pathname.startsWith(ADMIN_CONFIG.basePath) ||
     location.pathname.startsWith('/admin')
+
+  // Warm catalog & category caches once at app startup
+  useEffect(() => {
+    if (!isAdminRoute) {
+      syncProductsFromApi().catch(() => {})
+      syncCategoriesFromApi().catch(() => {})
+    }
+  }, [isAdminRoute])
 
   if (isAdminRoute) {
     return (

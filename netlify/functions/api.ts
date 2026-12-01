@@ -28,13 +28,14 @@ import {
 } from './lib/types.ts'
 
 // Helper for CORS & JSON response
-const makeResponse = (statusCode: number, data: any) => ({
+const makeResponse = (statusCode: number, data: any, extraHeaders: Record<string, string> = {}) => ({
   statusCode,
   headers: {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    ...extraHeaders,
   },
   body: JSON.stringify(data),
 })
@@ -105,11 +106,15 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
         ? allProducts.filter((p: any) => p.categoryId === categoryParam)
         : allProducts
 
-      return makeResponse(200, {
-        success: true,
-        count: filtered.length,
-        data: filtered,
-      })
+      return makeResponse(
+        200,
+        {
+          success: true,
+          count: filtered.length,
+          data: filtered,
+        },
+        { 'Cache-Control': 'public, max-age=15, s-maxage=45, stale-while-revalidate=120' }
+      )
     }
 
     // Single Product GET /products/:slug
@@ -120,13 +125,21 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
       if (!product) {
         return makeResponse(404, { success: false, message: 'Product not found' })
       }
-      return makeResponse(200, { success: true, data: product })
+      return makeResponse(
+        200,
+        { success: true, data: product },
+        { 'Cache-Control': 'public, max-age=15, s-maxage=45, stale-while-revalidate=120' }
+      )
     }
 
     // Categories GET /categories
     if (path === '/categories' && method === 'GET') {
       const categories = await db.getCategories()
-      return makeResponse(200, { success: true, count: categories.length, data: categories })
+      return makeResponse(
+        200,
+        { success: true, count: categories.length, data: categories },
+        { 'Cache-Control': 'public, max-age=15, s-maxage=45, stale-while-revalidate=120' }
+      )
     }
 
     // Admin: Create Category POST /admin/categories

@@ -12,7 +12,7 @@ export const AboutPage: React.FC = () => {
           <h1 className="font-serif text-3xl sm:text-5xl text-white mt-2">
             Clean A4 (21 × 29.7 cm) Frames at Flat ₹225 for Every Wall
           </h1>
-          <p className="mt-4 text-neutral-300 max-w-xl mx-auto leading-relaxed text-sm sm:text-base font-light">
+          <p className="mt-4 text-neutral-200 max-w-xl mx-auto leading-relaxed text-sm sm:text-base">
             We build ready-to-hang A4 (21 × 29.7 cm) photo frames and wall art at a flat ₹225 — combining iconic automotive photography, minimalist botanical prints, and your own personal memories.
           </p>
         </div>
@@ -26,7 +26,7 @@ export const AboutPage: React.FC = () => {
           />
         </div>
 
-        <div className="bg-white/5 backdrop-blur-md p-6 sm:p-10 rounded-2xl border border-white/10 shadow-xl space-y-5 text-sm sm:text-base text-neutral-200 leading-relaxed font-light">
+        <div className="bg-white/5 backdrop-blur-md p-6 sm:p-10 rounded-2xl border border-white/10 shadow-xl space-y-5 text-sm sm:text-base text-neutral-200 leading-relaxed">
           <p>
             Great photos belong on your desk, shelf, or bedroom wall — not buried in a phone gallery. At <strong className="text-white">Your Framies</strong>, we keep things simple so every frame feels sharp, consistent, and effortless to style.
           </p>

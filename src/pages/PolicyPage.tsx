@@ -11,14 +11,14 @@ export const PolicyPage: React.FC = () => {
   > = {
     shipping: {
       title: 'Shipping & Delivery Policy',
-      subtitle: 'Pan-India Express Dispatch Guidelines',
+      subtitle: 'Pan-India Dispatch & Delivery Guidelines',
       icon: <Truck className="w-6 h-6 text-amber-300" />,
       content: [
         'All orders are carefully prepared and dispatched within 24 to 48 hours of order confirmation.',
-        'We deliver across serviceable Indian PIN codes through reliable express logistics partners.',
+        'We deliver across serviceable Indian PIN codes through reliable Pan-India logistics partners.',
         'Estimated delivery is 2–3 business days for metro cities and 3–5 business days for other locations across India.',
-        'Free Express Shipping applies automatically on orders totaling ₹999 and above. Orders under ₹999 carry a flat shipping fee of ₹99.',
-        'Tracking details are updated as soon as your shipment is picked up and scanned.',
+        'Free Delivery applies automatically on orders totaling ₹999 and above. Orders under ₹999 carry a flat delivery fee of ₹10.',
+        'Tracking updates appear live inside Your Orders as soon as your shipment is picked up and scanned.',
       ],
     },
     returns: {
@@ -71,12 +71,12 @@ export const PolicyPage: React.FC = () => {
           <h1 className="font-serif text-3xl sm:text-4xl text-white mt-1">
             {currentPolicy.title}
           </h1>
-          <p className="mt-2 text-xs sm:text-sm text-neutral-300 font-light">{currentPolicy.subtitle}</p>
+          <p className="mt-2 text-xs sm:text-sm text-neutral-300">{currentPolicy.subtitle}</p>
         </div>
 
         <div className="bg-white/5 backdrop-blur-md p-6 sm:p-10 rounded-2xl border border-white/10 shadow-xl space-y-4">
           {currentPolicy.content.map((paragraph, idx) => (
-            <p key={idx} className="text-neutral-200 text-xs sm:text-sm leading-relaxed font-light">
+            <p key={idx} className="text-neutral-200 text-xs sm:text-sm leading-relaxed">
               {paragraph}
             </p>
           ))}

@@ -37,7 +37,7 @@ export const FaqPage: React.FC = () => {
           <h1 className="font-serif text-3xl sm:text-4xl text-white mt-1">
             Frequently Asked Questions
           </h1>
-          <p className="mt-2 text-xs sm:text-sm text-neutral-300 font-light">
+          <p className="mt-2 text-xs sm:text-sm text-neutral-300">
             Everything you need to know about our framing craftsmanship, ordering, and delivery.
           </p>
         </div>
@@ -62,7 +62,7 @@ export const FaqPage: React.FC = () => {
               </button>
 
               {openIdx === idx && (
-                <div className="px-4 sm:px-5 pb-4 sm:pb-5 text-xs text-neutral-300 font-light leading-relaxed border-t border-white/10 pt-3">
+                <div className="px-4 sm:px-5 pb-4 sm:pb-5 text-xs sm:text-sm text-neutral-200 leading-relaxed border-t border-white/10 pt-3">
                   {faq.a}
                 </div>
               )}

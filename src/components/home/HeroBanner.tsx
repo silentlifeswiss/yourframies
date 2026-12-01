@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { getStoreCategories, syncCategoriesFromApi, Category } from '../../data/categories'
-import { getStoreProducts } from '../../data/products'
+import { getStoreProducts, syncProductsFromApi } from '../../data/products'
 
 const HERO_IMAGES = [
   'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1600&q=85', // Minimalist botanical frames

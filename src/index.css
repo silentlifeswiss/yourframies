@@ -18,8 +18,16 @@
     overflow-x: hidden;
     touch-action: manipulation;
     font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, .font-serif {
+    font-optical-sizing: auto;
+    letter-spacing: -0.015em;
   }
 
   /* Safe area insets for mobile notched devices */
