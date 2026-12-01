@@ -458,7 +458,7 @@ export const CheckoutPage: React.FC = () => {
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span>Express Shipping</span>
+                  <span>Delivery Fee</span>
                   <span className="font-semibold text-white">
                     {shippingFeeINR === 0 ? <strong className="text-emerald-400">FREE</strong> : formatINR(shippingFeeINR)}
                   </span>
@@ -693,7 +693,7 @@ export const CheckoutPage: React.FC = () => {
                     </span>
                   </div>
                   <p className="text-[11px] text-neutral-500 mt-1">
-                    Instant confirmation. Free express shipping automatically applied.
+                    Instant confirmation via Razorpay.
                   </p>
                 </div>
               </label>
@@ -810,7 +810,7 @@ export const CheckoutPage: React.FC = () => {
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span>Express Shipping</span>
+                  <span>Delivery Fee</span>
                   <span className="font-semibold text-white">
                     {shippingFeeINR === 0 ? <strong className="text-emerald-400">FREE</strong> : formatINR(shippingFeeINR)}
                   </span>

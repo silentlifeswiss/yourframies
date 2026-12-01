@@ -94,7 +94,7 @@ export const CartDrawer: React.FC = () => {
             <div className="text-[11px] text-neutral-300 font-medium mb-1.5 flex justify-between">
               {amountNeededForFreeShip > 0 ? (
                 <span>
-                  Add <strong className="text-white">{formatINR(amountNeededForFreeShip)}</strong> more for <strong>Free Express Shipping</strong>!
+                  Add <strong className="text-white">{formatINR(amountNeededForFreeShip)}</strong> more for <strong>Free Delivery</strong>!
                 </span>
               ) : (
                 <span className="text-emerald-400 font-semibold flex items-center gap-1">
@@ -251,7 +251,7 @@ export const CartDrawer: React.FC = () => {
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span>Shipping</span>
+                  <span>Delivery Fee</span>
                   <span className="font-medium text-white">
                     {shippingFeeINR === 0 ? <strong className="text-emerald-400">FREE</strong> : formatINR(shippingFeeINR)}
                   </span>

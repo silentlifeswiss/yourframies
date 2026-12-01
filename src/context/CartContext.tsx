@@ -38,9 +38,9 @@ export const AVAILABLE_COUPONS: Coupon[] = [
   },
   {
     code: 'FREESHIP',
-    discountAmountINR: 99,
+    discountAmountINR: 10,
     minOrderINR: 0,
-    description: 'Free express shipping on all orders',
+    description: 'Free delivery on all orders',
   },
 ]
 
@@ -231,8 +231,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }
 
-  // Free shipping on orders over ₹999 or when FREESHIP is used
-  const shippingFeeINR = subtotalINR >= 999 || appliedCoupon?.code === 'FREESHIP' || items.length === 0 ? 0 : 99
+  // Free delivery on orders over ₹999 or when FREESHIP is used; flat ₹10 otherwise
+  const shippingFeeINR = subtotalINR >= 999 || appliedCoupon?.code === 'FREESHIP' || items.length === 0 ? 0 : 10
   const codChargeINR = 5 // Nominal ₹5 handling fee if COD chosen
   const totalINR = Math.max(0, subtotalINR - discountINR + shippingFeeINR)
 

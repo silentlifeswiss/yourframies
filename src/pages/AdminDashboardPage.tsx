@@ -59,7 +59,7 @@ export const AdminDashboardPage: React.FC = () => {
   // Shipping API Settings State
   const [delhiveryToken, setDelhiveryToken] = useState('del_live_••••••••••••••••')
   const [shiprocketEmail, setShiprocketEmail] = useState('shipping@yourframies.com')
-  const [standardShippingFee, setStandardShippingFee] = useState(99)
+  const [standardShippingFee, setStandardShippingFee] = useState(10)
   const [freeShippingThreshold, setFreeShippingThreshold] = useState(999)
   const [codFee, setCodFee] = useState(5)
   const [savedSettingsSuccess, setSavedSettingsSuccess] = useState(false)

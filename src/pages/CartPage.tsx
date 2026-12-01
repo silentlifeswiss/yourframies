@@ -189,7 +189,7 @@ export const CartPage: React.FC = () => {
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span>Shipping</span>
+                  <span>Delivery Fee</span>
                   <span className="font-semibold text-white">
                     {shippingFeeINR === 0 ? <strong className="text-emerald-400">FREE</strong> : formatINR(shippingFeeINR)}
                   </span>
@@ -211,7 +211,7 @@ export const CartPage: React.FC = () => {
 
               <div className="flex items-center justify-center gap-2 text-[10px] text-neutral-400">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                <span>256-Bit SSL Encryption • Express Doorstep Delivery</span>
+                <span>256-Bit SSL Encryption • Pan-India Doorstep Delivery</span>
               </div>
             </div>
           </div>

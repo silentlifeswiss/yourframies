@@ -272,10 +272,10 @@ export class ShippingManager {
       }
     }
 
-    // Standard Flat Shipping: ₹79
+    // Standard Flat Delivery Fee: ₹10
     return {
       chargeableWeightGrams,
-      shippingFeeINR: 79,
+      shippingFeeINR: 10,
       freeShippingQualified: false,
       selectedCourier: 'SHADOWFAX',
     }
