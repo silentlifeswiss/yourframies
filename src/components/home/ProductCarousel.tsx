@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Sparkles } from 'lucide-react'
 import { getStoreProducts, syncProductsFromApi } from '../../data/products'
@@ -16,28 +16,76 @@ const SlidingProductRow: React.FC<SlidingProductRowProps> = ({
   intervalMs,
   initialDelayMs = 0,
 }) => {
-  const count = products.length
-  const [stepIndex, setStepIndex] = useState(0)
-  const [animateTransition, setAnimateTransition] = useState(true)
-  const [isPaused, setIsPaused] = useState(false)
-  const touchStartXRef = useRef<number | null>(null)
-
+  // Ensure >= 4 items in circular buffer when sliding so wrapping happens far off-screen
+  const loopItems =
+    products.length > 2 && products.length < 4 ? [...products, ...products] : products
+  const count = loopItems.length
   const canSlide = count > 2
-  const displayItems = canSlide ? [...products, products[0], products[1]] : products
+
+  const [virtualPos, setVirtualPos] = useState(0)
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const currentPosRef = useRef(0)
+  const targetPosRef = useRef(0)
+  const rafRef = useRef<number | null>(null)
+  const lastFrameRef = useRef(0)
+  const isHoveredRef = useRef(false)
+  const isDraggingRef = useRef(false)
+  const hasDraggedRef = useRef(false)
+  const dragStartXRef = useRef(0)
+  const dragStartPosRef = useRef(0)
+  const lastInteractionRef = useRef(0)
+  const wheelSnapRef = useRef<number | null>(null)
+
+  const startLoop = useCallback(() => {
+    if (rafRef.current !== null) return
+    lastFrameRef.current = performance.now()
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameRef.current) / 1000))
+      lastFrameRef.current = now
+
+      if (isDraggingRef.current) {
+        rafRef.current = requestAnimationFrame(tick)
+        return
+      }
+
+      const diff = targetPosRef.current - currentPosRef.current
+      if (Math.abs(diff) < 0.0015) {
+        currentPosRef.current = targetPosRef.current
+        setVirtualPos(targetPosRef.current)
+        rafRef.current = null
+        return
+      }
+
+      const factor = 1 - Math.exp(-9.5 * dt)
+      const next = currentPosRef.current + diff * factor
+      currentPosRef.current = next
+      setVirtualPos(next)
+      rafRef.current = requestAnimationFrame(tick)
+    }
+
+    rafRef.current = requestAnimationFrame(tick)
+  }, [])
 
   useEffect(() => {
-    setStepIndex(0)
-    setAnimateTransition(true)
-  }, [count])
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+      if (wheelSnapRef.current) window.clearTimeout(wheelSnapRef.current)
+    }
+  }, [])
 
+  // Staggered idle auto-slide (respects hover, touch, and recent manual interaction)
   useEffect(() => {
-    if (!canSlide || isPaused) return
+    if (!canSlide) return
 
     let intervalId: number | undefined
     const delayId = window.setTimeout(() => {
       intervalId = window.setInterval(() => {
-        setAnimateTransition(true)
-        setStepIndex((prev) => prev + 1)
+        if (isHoveredRef.current || isDraggingRef.current) return
+        if (Date.now() - lastInteractionRef.current < 3200) return
+
+        targetPosRef.current = Math.round(targetPosRef.current) + 1
+        startLoop()
       }, intervalMs)
     }, initialDelayMs)
 
@@ -45,61 +93,134 @@ const SlidingProductRow: React.FC<SlidingProductRowProps> = ({
       window.clearTimeout(delayId)
       if (intervalId) window.clearInterval(intervalId)
     }
-  }, [canSlide, isPaused, intervalMs, initialDelayMs])
+  }, [canSlide, intervalMs, initialDelayMs, startLoop])
 
-  // Seamlessly reset after sliding onto the cloned wrap item
-  useEffect(() => {
-    if (!canSlide || stepIndex < count) return
-    const resetTimer = window.setTimeout(() => {
-      setAnimateTransition(false)
-      setStepIndex(0)
-    }, 720)
-    return () => window.clearTimeout(resetTimer)
-  }, [canSlide, stepIndex, count])
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!canSlide) return
+    if (e.button !== 0 && e.pointerType === 'mouse') return
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    setIsPaused(true)
-    touchStartXRef.current = e.touches[0]?.clientX ?? null
-  }
+    lastInteractionRef.current = Date.now()
+    isDraggingRef.current = false
+    hasDraggedRef.current = false
+    dragStartXRef.current = e.clientX
+    dragStartPosRef.current = currentPosRef.current
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (canSlide && touchStartXRef.current !== null) {
-      const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current
-      const dx = endX - touchStartXRef.current
-      if (Math.abs(dx) > 40) {
-        setAnimateTransition(true)
-        setStepIndex((prev) => {
-          if (dx < 0) return prev + 1
-          return prev > 0 ? prev - 1 : count - 1
-        })
+    const handleMove = (moveEvt: PointerEvent) => {
+      const dx = moveEvt.clientX - dragStartXRef.current
+      if (!isDraggingRef.current) {
+        if (Math.abs(dx) <= 12) return
+        isDraggingRef.current = true
+        hasDraggedRef.current = true
+        startLoop()
       }
+      lastInteractionRef.current = Date.now()
+      const cardWidth = Math.max(120, (containerRef.current?.clientWidth || 320) / 2)
+      const nextPos = dragStartPosRef.current - dx / cardWidth
+      targetPosRef.current = nextPos
+      currentPosRef.current = nextPos
+      setVirtualPos(nextPos)
     }
-    touchStartXRef.current = null
-    window.setTimeout(() => setIsPaused(false), 2000)
+
+    const handleUp = () => {
+      window.removeEventListener('pointermove', handleMove)
+      window.removeEventListener('pointerup', handleUp)
+      window.removeEventListener('pointercancel', handleUp)
+
+      lastInteractionRef.current = Date.now()
+      if (isDraggingRef.current) {
+        isDraggingRef.current = false
+        targetPosRef.current = Math.round(currentPosRef.current)
+        startLoop()
+      }
+      window.setTimeout(() => {
+        hasDraggedRef.current = false
+      }, 80)
+    }
+
+    window.addEventListener('pointermove', handleMove)
+    window.addEventListener('pointerup', handleUp)
+    window.addEventListener('pointercancel', handleUp)
   }
 
-  return (
-    <div
-      className="overflow-hidden"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-    >
-      <div
-        className={`flex ${
-          animateTransition ? 'transition-transform duration-700 ease-in-out' : ''
-        }`}
-        style={{
-          transform: `translate3d(-${stepIndex * 50}%, 0, 0)`,
-        }}
-      >
-        {displayItems.map((product, idx) => (
-          <div key={`${product.id}-${idx}`} className="w-1/2 shrink-0 px-1.5 sm:px-3">
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (!canSlide) return
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return
+
+    lastInteractionRef.current = Date.now()
+    const cardWidth = Math.max(120, (containerRef.current?.clientWidth || 320) / 2)
+    const nextPos = targetPosRef.current + e.deltaX / cardWidth
+    targetPosRef.current = nextPos
+    currentPosRef.current = nextPos
+    setVirtualPos(nextPos)
+
+    if (wheelSnapRef.current) window.clearTimeout(wheelSnapRef.current)
+    wheelSnapRef.current = window.setTimeout(() => {
+      targetPosRef.current = Math.round(currentPosRef.current)
+      startLoop()
+    }, 110)
+  }
+
+  if (!canSlide) {
+    return (
+      <div className="flex">
+        {loopItems.map((product) => (
+          <div key={product.id} className="w-1/2 shrink-0 px-1.5 sm:px-3">
             <ProductCard product={product} />
           </div>
         ))}
       </div>
+    )
+  }
+
+  const wrappedVirtual = ((virtualPos % count) + count) % count
+
+  return (
+    <div
+      ref={containerRef}
+      onMouseEnter={() => {
+        isHoveredRef.current = true
+      }}
+      onMouseLeave={() => {
+        isHoveredRef.current = false
+      }}
+      onPointerDown={handlePointerDown}
+      onWheel={handleWheel}
+      onClickCapture={(e) => {
+        if (hasDraggedRef.current) {
+          e.preventDefault()
+          e.stopPropagation()
+        }
+      }}
+      style={{ touchAction: 'pan-y' }}
+      className="relative overflow-hidden select-none"
+    >
+      {/* Invisible height sizer matching natural ProductCard height */}
+      <div aria-hidden="true" className="w-1/2 px-1.5 sm:px-3 opacity-0 pointer-events-none">
+        <ProductCard product={loopItems[0]} />
+      </div>
+
+      {/* Circular GPU-translated cards (wrapping strictly off-screen outside [-1.5, +2.5]) */}
+      {loopItems.map((product, idx) => {
+        let offset = (((idx - wrappedVirtual) % count) + count) % count
+        if (offset > count - 1.5) {
+          offset -= count
+        }
+        const isOffScreen = offset <= -1.2 || offset >= 2.2
+
+        return (
+          <div
+            key={`${product.id}-${idx}`}
+            style={{
+              transform: `translate3d(${(offset * 100).toFixed(3)}%, 0, 0)`,
+              visibility: isOffScreen ? 'hidden' : 'visible',
+              pointerEvents: isOffScreen ? 'none' : 'auto',
+            }}
+            className="absolute top-0 left-0 w-1/2 px-1.5 sm:px-3 will-change-transform"
+          >
+            <ProductCard product={product} />
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -158,7 +279,7 @@ export const ProductCarousel: React.FC = () => {
             </Link>
           </div>
 
-          {/* 2-Column x 2-Row Staggered Auto-Sliding Carousels */}
+          {/* 2-Column x 2-Row Staggered Circular GPU Carousels */}
           <div className="mt-2 sm:mt-4">
             {activeProducts.length === 0 ? (
               <div className="py-14 px-6 bg-white/5 border border-dashed border-white/20 rounded-xl text-center">
@@ -166,9 +287,9 @@ export const ProductCarousel: React.FC = () => {
               </div>
             ) : (
               <div className="-mx-1.5 sm:-mx-3 space-y-3 sm:space-y-6">
-                <SlidingProductRow products={rowOneProducts} intervalMs={2400} initialDelayMs={0} />
+                <SlidingProductRow products={rowOneProducts} intervalMs={2600} initialDelayMs={0} />
                 {activeProducts.length > 1 && (
-                  <SlidingProductRow products={rowTwoProducts} intervalMs={3500} initialDelayMs={900} />
+                  <SlidingProductRow products={rowTwoProducts} intervalMs={3700} initialDelayMs={1100} />
                 )}
               </div>
             )}
