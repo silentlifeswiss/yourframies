@@ -21,15 +21,15 @@ export const ProductCarousel: React.FC = () => {
       {/* A4 Section - Seamless blend from Hero */}
       <section className="relative z-10 pt-2 pb-20 sm:pt-4 sm:pb-24 md:pb-28 bg-gradient-to-b from-neutral-950 via-neutral-950/90 to-neutral-950/70 overflow-x-clip">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Left-Aligned Green A4 + Matching Serif Full-Yellow 225 */}
+          {/* Left-Aligned Green A4 + Smaller Matching Serif Yellow-Gradient 225 */}
           <div
             aria-hidden="true"
-            className="pointer-events-none select-none absolute -top-11 sm:-top-14 md:-top-16 lg:-top-20 left-4 sm:left-6 lg:left-8 z-0 flex items-baseline gap-3 sm:gap-5"
+            className="pointer-events-none select-none absolute -top-11 sm:-top-14 md:-top-16 lg:-top-20 left-4 sm:left-6 lg:left-8 z-0 flex items-baseline gap-2.5 sm:gap-4"
           >
             <h2 className="font-serif text-[92px] sm:text-[145px] md:text-[185px] lg:text-[210px] font-black leading-[0.88] tracking-tighter bg-gradient-to-b from-emerald-200 via-emerald-400/90 to-emerald-600/45 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(16,185,129,0.28)]">
               A4
             </h2>
-            <span className="font-serif text-[92px] sm:text-[145px] md:text-[185px] lg:text-[210px] font-black leading-[0.88] tracking-tighter text-yellow-400 drop-shadow-[0_4px_24px_rgba(250,204,21,0.3)]">
+            <span className="font-serif text-[44px] sm:text-[68px] md:text-[86px] lg:text-[98px] font-black leading-[0.88] tracking-tighter bg-gradient-to-b from-yellow-200 via-yellow-400/90 to-amber-600/45 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(250,204,21,0.28)]">
               225
             </span>
           </div>
