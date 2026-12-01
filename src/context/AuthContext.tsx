@@ -7,20 +7,20 @@ interface AuthContextType {
   addresses: Address[]
   isAuthenticated: boolean
   isAdmin: boolean
-  sendOtp: (
-    phone: string,
+  sendEmailCode: (
+    email: string,
     purpose?: 'login' | 'register'
-  ) => Promise<{ success: boolean; message?: string; challengeToken?: string; otpPreview?: string }>
-  verifyOtpAndLogin: (
-    phone: string,
-    otp: string,
+  ) => Promise<{ success: boolean; message?: string; challengeToken?: string; codePreview?: string }>
+  verifyEmailCodeAndLogin: (
+    email: string,
+    code: string,
     challengeToken?: string
   ) => Promise<{ success: boolean; message?: string; user?: User }>
-  verifyOtpAndRegister: (payload: {
+  verifyEmailCodeAndRegister: (payload: {
     name: string
     email: string
-    phone: string
-    otp: string
+    phone?: string
+    code: string
     challengeToken?: string
   }) => Promise<{ success: boolean; message?: string; user?: User }>
   login: (email: string, password?: string) => Promise<{ success: boolean; message?: string }>
@@ -90,47 +90,47 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [addresses])
 
-  const sendOtp = async (phone: string, purpose: 'login' | 'register' = 'login') => {
-    const cleanPhone = phone.replace(/\D/g, '').slice(-10)
+  const sendEmailCode = async (email: string, purpose: 'login' | 'register' = 'login') => {
+    const cleanEmail = email.trim().toLowerCase()
     try {
-      const res = await api.sendOtp(cleanPhone, purpose)
+      const res = await api.sendEmailCode(cleanEmail, purpose)
       return res
     } catch {
       return {
         success: false,
-        message: 'Unable to reach OTP service. Please try again.',
+        message: 'Unable to reach email verification service. Please try again.',
       }
     }
   }
 
-  const verifyOtpAndLogin = async (phone: string, otp: string, challengeToken?: string) => {
+  const verifyEmailCodeAndLogin = async (email: string, code: string, challengeToken?: string) => {
     try {
-      const res = await api.verifyOtp({ phone, otp, purpose: 'login', challengeToken })
+      const res = await api.verifyEmailCode({ email, code, purpose: 'login', challengeToken })
       if (res.success && res.user) {
         setUser(res.user)
         const jwt = res.token || `jwt-${res.user.id}`
         localStorage.setItem('yourframies_jwt', jwt)
         return { success: true, user: res.user }
       }
-      return { success: false, message: res.message || 'OTP verification failed' }
+      return { success: false, message: res.message || 'Verification failed' }
     } catch {
       return { success: false, message: 'Verification service unavailable. Please try again.' }
     }
   }
 
-  const verifyOtpAndRegister = async (payload: {
+  const verifyEmailCodeAndRegister = async (payload: {
     name: string
     email: string
-    phone: string
-    otp: string
+    phone?: string
+    code: string
     challengeToken?: string
   }) => {
     try {
-      const res = await api.verifyOtp({
-        phone: payload.phone,
-        otp: payload.otp,
-        name: payload.name,
+      const res = await api.verifyEmailCode({
         email: payload.email,
+        code: payload.code,
+        name: payload.name,
+        phone: payload.phone,
         purpose: 'register',
         challengeToken: payload.challengeToken,
       })
@@ -140,7 +140,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         localStorage.setItem('yourframies_jwt', jwt)
         return { success: true, user: res.user }
       }
-      return { success: false, message: res.message || 'OTP verification failed' }
+      return { success: false, message: res.message || 'Email verification failed' }
     } catch {
       return { success: false, message: 'Registration service unavailable. Please try again.' }
     }
@@ -214,9 +214,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         addresses,
         isAuthenticated: !!user,
         isAdmin: user?.role === 'ADMIN',
-        sendOtp,
-        verifyOtpAndLogin,
-        verifyOtpAndRegister,
+        sendEmailCode,
+        verifyEmailCodeAndLogin,
+        verifyEmailCodeAndRegister,
         login,
         register,
         logout,

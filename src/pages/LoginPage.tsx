@@ -1,20 +1,19 @@
 import React, { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Lock, Mail, Phone, ArrowRight, ShieldCheck, KeyRound, RefreshCw, CheckCircle2 } from 'lucide-react'
+import { Lock, Mail, ArrowRight, ShieldCheck, KeyRound, RefreshCw } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useAdminAuth } from '../context/AdminAuthContext'
-import { isValidIndianPhone, normalizeIndianPhone } from '../utils/formatters'
 
 export const LoginPage: React.FC = () => {
-  const [loginMode, setLoginMode] = useState<'otp' | 'password'>('otp')
-  
-  // Mobile OTP State
-  const [phone, setPhone] = useState('')
-  const [otp, setOtp] = useState('')
+  const [loginMode, setLoginMode] = useState<'email-code' | 'password'>('email-code')
+
+  // Email Verification Code State
+  const [emailForCode, setEmailForCode] = useState('')
+  const [code, setCode] = useState('')
   const [challengeToken, setChallengeToken] = useState('')
-  const [otpStep, setOtpStep] = useState<'phone' | 'code'>('phone')
+  const [codeStep, setCodeStep] = useState<'email' | 'code'>('email')
   const [resendTimer, setResendTimer] = useState(0)
-  const [isSendingOtp, setIsSendingOtp] = useState(false)
+  const [isSendingCode, setIsSendingCode] = useState(false)
   const [isVerifying, setIsVerifying] = useState(false)
   const [isPasswordSigningIn, setIsPasswordSigningIn] = useState(false)
 
@@ -25,71 +24,72 @@ export const LoginPage: React.FC = () => {
   const [error, setError] = useState('')
   const [infoMsg, setInfoMsg] = useState('')
 
-  const { login, sendOtp, verifyOtpAndLogin } = useAuth()
+  const { login, sendEmailCode, verifyEmailCodeAndLogin } = useAuth()
   const { login: adminLogin } = useAdminAuth()
   const navigate = useNavigate()
 
   useEffect(() => {
-    let interval: any
+    let interval: ReturnType<typeof setInterval> | undefined
     if (resendTimer > 0) {
       interval = setInterval(() => {
         setResendTimer((prev) => prev - 1)
       }, 1000)
     }
-    return () => clearInterval(interval)
+    return () => {
+      if (interval) clearInterval(interval)
+    }
   }, [resendTimer])
 
-  // Handle Mobile OTP Dispatch
-  const handleSendOtp = async (e?: React.FormEvent) => {
+  // Handle Email Verification Code Dispatch
+  const handleSendCode = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
     setError('')
     setInfoMsg('')
 
-    const cleanPhone = normalizeIndianPhone(phone)
-
-    if (!isValidIndianPhone(cleanPhone)) {
-      setError('Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.')
+    const cleanEmail = emailForCode.trim().toLowerCase()
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError('Please enter a valid email address.')
       return
     }
 
-    setPhone(cleanPhone)
-    setIsSendingOtp(true)
+    setEmailForCode(cleanEmail)
+    setIsSendingCode(true)
     try {
-      const res = await sendOtp(cleanPhone, 'login')
+      const res = await sendEmailCode(cleanEmail, 'login')
       if (res.success) {
         setChallengeToken(res.challengeToken || '')
-        setOtpStep('code')
+        setCodeStep('code')
         setResendTimer(30)
-        setOtp('')
-        setInfoMsg(res.message || `OTP sent via SMS to +91 ${cleanPhone}.`)
+        setCode('')
+        setInfoMsg(res.message || `6-digit verification code sent to ${cleanEmail}.`)
       } else {
-        setError(res.message || 'Unable to send OTP. Please try again.')
+        setError(res.message || 'Unable to send verification code. Please try again.')
       }
     } catch {
-      setError('Connection error while sending OTP. Please try again.')
+      setError('Connection error while sending verification code. Please try again.')
     } finally {
-      setIsSendingOtp(false)
+      setIsSendingCode(false)
     }
   }
 
-  // Handle Mobile OTP Verification & Sign In
-  const handleVerifyOtp = async (e: React.FormEvent) => {
+  // Handle Email Code Verification & Sign In
+  const handleVerifyCode = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
 
-    const cleanOtp = otp.replace(/\D/g, '').trim()
-    if (cleanOtp.length !== 6) {
+    const cleanCode = code.replace(/\D/g, '').trim()
+    if (cleanCode.length !== 6) {
       setError('Please enter the 6-digit verification code.')
       return
     }
 
     setIsVerifying(true)
     try {
-      const res = await verifyOtpAndLogin(phone, cleanOtp, challengeToken || undefined)
+      const res = await verifyEmailCodeAndLogin(emailForCode, cleanCode, challengeToken || undefined)
       if (res.success) {
         navigate('/account')
       } else {
-        setError(res.message || 'Verification failed. Please check the OTP.')
+        setError(res.message || 'Verification failed. Please check the code.')
       }
     } catch {
       setError('Verification service unavailable. Please try again.')
@@ -145,17 +145,17 @@ export const LoginPage: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                setLoginMode('otp')
+                setLoginMode('email-code')
                 setError('')
               }}
-              className={`flex-1 py-2.5 text-center transition-all border-b-2 flex items-center justify-center gap-1.5 ${
-                loginMode === 'otp'
-                  ? 'border-white text-white'
+              className={`flex-1 py-2.5 text-center transition-colors border-b-2 flex items-center justify-center gap-1.5 ${
+                loginMode === 'email-code'
+                  ? 'border-amber-400 text-white'
                   : 'border-transparent text-neutral-400 hover:text-neutral-200'
               }`}
             >
-              <Phone className="w-3.5 h-3.5" />
-              <span>Mobile OTP (Instant)</span>
+              <Mail className="w-3.5 h-3.5" />
+              <span>Email Code (Instant)</span>
             </button>
             <button
               type="button"
@@ -163,9 +163,9 @@ export const LoginPage: React.FC = () => {
                 setLoginMode('password')
                 setError('')
               }}
-              className={`flex-1 py-2.5 text-center transition-all border-b-2 flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-2.5 text-center transition-colors border-b-2 flex items-center justify-center gap-1.5 ${
                 loginMode === 'password'
-                  ? 'border-white text-white'
+                  ? 'border-amber-400 text-white'
                   : 'border-transparent text-neutral-400 hover:text-neutral-200'
               }`}
             >
@@ -174,63 +174,61 @@ export const LoginPage: React.FC = () => {
             </button>
           </div>
 
-          {error && <div className="p-3 bg-red-500/10 text-red-300 text-xs rounded-xl border border-red-500/30">{error}</div>}
-          {infoMsg && <div className="p-3 bg-emerald-500/10 text-emerald-300 text-xs rounded-xl border border-emerald-500/30">{infoMsg}</div>}
+          {error && <div className="p-3 bg-red-500/10 text-red-300 text-xs rounded-md border border-red-500/30">{error}</div>}
+          {infoMsg && <div className="p-3 bg-emerald-500/10 text-emerald-300 text-xs rounded-md border border-emerald-500/30">{infoMsg}</div>}
 
-          {/* 1. Mobile OTP Authentication Flow */}
-          {loginMode === 'otp' && (
+          {/* 1. Email Verification Code Flow */}
+          {loginMode === 'email-code' && (
             <div className="space-y-4">
-              {otpStep === 'phone' ? (
-                <form onSubmit={handleSendOtp} className="space-y-4">
+              {codeStep === 'email' ? (
+                <form onSubmit={handleSendCode} className="space-y-4">
                   <div>
                     <label className="block text-xs font-semibold text-neutral-300 mb-1">
-                      10-Digit Mobile Number
+                      Email Address
                     </label>
-                    <div className="relative flex">
-                      <span className="inline-flex items-center px-3 text-xs font-medium text-neutral-300 bg-white/10 border border-r-0 border-white/20 rounded-l-md">
-                        +91
-                      </span>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-3 w-4 h-4 text-neutral-400" />
                       <input
-                        type="tel"
-                        inputMode="numeric"
-                        autoComplete="tel"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
                         required
-                        value={phone}
-                        onChange={(e) => setPhone(normalizeIndianPhone(e.target.value))}
-                        placeholder="9876543210"
-                        className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-r-md text-base sm:text-xs text-white placeholder:text-neutral-500 focus:border-amber-400 outline-none font-mono"
+                        value={emailForCode}
+                        onChange={(e) => setEmailForCode(e.target.value)}
+                        placeholder="you@example.com"
+                        className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-md text-base sm:text-xs text-white placeholder:text-neutral-500 focus:border-amber-400 outline-none"
                       />
                     </div>
                     <p className="text-[11px] text-neutral-400 mt-1">
-                      We'll dispatch a 6-digit one-time verification password via SMS.
+                      We&apos;ll send a 6-digit verification code directly to your inbox.
                     </p>
                   </div>
 
                   <button
                     type="submit"
-                    disabled={phone.replace(/\D/g, '').length !== 10 || isSendingOtp}
+                    disabled={!emailForCode.trim() || isSendingCode}
                     className="w-full py-3 bg-amber-400 hover:bg-amber-300 disabled:bg-white/10 disabled:text-neutral-500 text-neutral-950 text-xs uppercase tracking-widest font-bold rounded-md transition-colors flex items-center justify-center gap-2"
                   >
-                    <span>{isSendingOtp ? 'Sending Code...' : 'Send OTP'}</span>
+                    <span>{isSendingCode ? 'Sending Code...' : 'Send Verification Code'}</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </form>
               ) : (
-                <form onSubmit={handleVerifyOtp} className="space-y-4">
+                <form onSubmit={handleVerifyCode} className="space-y-4">
                   <div>
-                    <div className="flex justify-between items-center mb-1">
+                    <div className="flex justify-between items-center mb-1 gap-2">
                       <label className="text-xs font-semibold text-neutral-300">
-                        Enter 6-Digit OTP Received via SMS
+                        Enter 6-Digit Email Verification Code
                       </label>
                       <button
                         type="button"
                         onClick={() => {
-                          setOtpStep('phone')
-                          setOtp('')
+                          setCodeStep('email')
+                          setCode('')
                         }}
-                        className="text-[11px] text-neutral-400 hover:text-white underline"
+                        className="text-[11px] text-neutral-400 hover:text-white underline truncate max-w-[160px]"
                       >
-                        Change (+91 {phone})
+                        Change ({emailForCode})
                       </button>
                     </div>
 
@@ -242,32 +240,32 @@ export const LoginPage: React.FC = () => {
                         autoComplete="one-time-code"
                         required
                         maxLength={6}
-                        value={otp}
-                        onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                        value={code}
+                        onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
                         placeholder="••••••"
-                        className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white placeholder:text-neutral-500 focus:ring-1 focus:ring-amber-400 outline-none tracking-widest font-mono text-center text-base sm:text-sm font-bold"
+                        className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-md text-white placeholder:text-neutral-500 focus:border-amber-400 outline-none tracking-widest font-mono text-center text-base sm:text-sm font-bold"
                       />
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between text-xs text-neutral-400">
                     {resendTimer > 0 ? (
-                      <span>Resend OTP in {resendTimer}s</span>
+                      <span>Resend code in {resendTimer}s</span>
                     ) : (
                       <button
                         type="button"
-                        onClick={() => handleSendOtp()}
+                        onClick={() => handleSendCode()}
                         className="text-amber-300 font-medium hover:underline flex items-center gap-1"
                       >
                         <RefreshCw className="w-3 h-3" />
-                        Resend OTP
+                        Resend Code
                       </button>
                     )}
                   </div>
 
                   <button
                     type="submit"
-                    disabled={otp.length !== 6 || isVerifying}
+                    disabled={code.length !== 6 || isVerifying}
                     className="w-full py-3 bg-amber-400 hover:bg-amber-300 disabled:bg-white/10 disabled:text-neutral-500 text-neutral-950 text-xs uppercase tracking-widest font-bold rounded-md transition-colors flex items-center justify-center gap-2"
                   >
                     <span>{isVerifying ? 'Verifying...' : 'Verify & Sign In'}</span>
@@ -293,7 +291,7 @@ export const LoginPage: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white placeholder:text-neutral-500 text-base sm:text-xs focus:ring-1 focus:ring-white outline-none"
+                    className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-md text-white placeholder:text-neutral-500 text-base sm:text-xs focus:border-amber-400 outline-none"
                   />
                 </div>
               </div>
@@ -301,9 +299,16 @@ export const LoginPage: React.FC = () => {
               <div>
                 <div className="flex justify-between items-center mb-1">
                   <label className="text-xs font-semibold text-neutral-300">Password</label>
-                  <a href="#forgot" className="text-[11px] text-neutral-400 hover:text-white">
-                    Forgot?
-                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoginMode('email-code')
+                      if (email.trim()) setEmailForCode(email.trim())
+                    }}
+                    className="text-[11px] text-amber-300 hover:text-amber-200 underline"
+                  >
+                    Use Email Code Instead
+                  </button>
                 </div>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 w-4 h-4 text-neutral-400" />
@@ -314,7 +319,7 @@ export const LoginPage: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-white placeholder:text-neutral-500 text-base sm:text-xs focus:ring-1 focus:ring-amber-400 outline-none"
+                    className="w-full pl-9 pr-3 py-2.5 bg-black/40 border border-white/20 rounded-md text-white placeholder:text-neutral-500 text-base sm:text-xs focus:border-amber-400 outline-none"
                   />
                 </div>
               </div>
@@ -332,9 +337,9 @@ export const LoginPage: React.FC = () => {
 
           <div className="text-center pt-2">
             <p className="text-xs text-neutral-400">
-              Don't have an account?{' '}
+              Don&apos;t have an account?{' '}
               <Link to="/register" className="font-semibold text-white underline hover:text-neutral-200">
-                Create one with Mobile OTP
+                Create one with Email Verification
               </Link>
             </p>
           </div>

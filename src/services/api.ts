@@ -328,8 +328,59 @@ export const api = {
     return res.json()
   },
 
+  async sendEmailCode(email: string, purpose: 'login' | 'register' = 'login') {
+    const cleanEmail = email.trim().toLowerCase()
+    try {
+      const res = await fetch(`${API_BASE}/auth/send-email-code`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail, purpose }),
+      })
+      const data = await res.json().catch(() => null)
+      if (data && typeof data.success === 'boolean') return data
+      return {
+        success: false,
+        message: `Email verification service returned an invalid response (HTTP ${res.status}). Please try again.`,
+      }
+    } catch {
+      return {
+        success: false,
+        message: 'Unable to reach email verification service. Please check your internet connection and try again.',
+      }
+    }
+  },
+
+  async verifyEmailCode(payload: {
+    email: string
+    code: string
+    name?: string
+    phone?: string
+    purpose?: 'login' | 'register'
+    challengeToken?: string
+  }) {
+    const cleanEmail = payload.email.trim().toLowerCase()
+    try {
+      const res = await fetch(`${API_BASE}/auth/verify-email-code`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, email: cleanEmail }),
+      })
+      const data = await res.json().catch(() => null)
+      if (data && typeof data.success === 'boolean') return data
+      return {
+        success: false,
+        message: `Email verification failed (HTTP ${res.status}). Please request a new code.`,
+      }
+    } catch {
+      return {
+        success: false,
+        message: 'Unable to reach verification service. Please check your connection and try again.',
+      }
+    }
+  },
+
   // ----------------------------------------------------------------------------
-  // Customer Mobile OTP Authentication
+  // Customer Mobile OTP Authentication (Checkout verification)
   // ----------------------------------------------------------------------------
   async sendOtp(phone: string, purpose: 'login' | 'register' | 'checkout' = 'login') {
     const cleanPhone = phone.replace(/\D/g, '').slice(-10)

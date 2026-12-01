@@ -1,4 +1,5 @@
 import crypto from 'node:crypto'
+import nodemailer from 'nodemailer'
 import type { HandlerEvent } from '@netlify/functions'
 import { db } from './db.ts'
 import { AdminRole, DBAdminUser } from './types.ts'
@@ -713,6 +714,377 @@ export async function verifyMobileOtp(
     user,
     token,
     message: 'Mobile verification and sign in successful.',
+  }
+}
+
+// ==============================================================================
+// 6. Customer Email Verification Code Authentication
+// ==============================================================================
+
+const emailOtpStore = new Map<string, { email: string; code: string; purpose: string; expiresAt: number; attempts: number }>()
+
+export function isEmailGatewayConfigured(): boolean {
+  return Boolean(
+    process.env.RESEND_API_KEY ||
+      process.env.BREVO_API_KEY ||
+      process.env.SENDGRID_API_KEY ||
+      (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) ||
+      (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS)
+  )
+}
+
+async function dispatchVerificationEmail(
+  cleanEmail: string,
+  code: string
+): Promise<{ configured: boolean; dispatched: boolean; provider?: string; error?: string }> {
+  const resendKey = process.env.RESEND_API_KEY
+  const brevoKey = process.env.BREVO_API_KEY
+  const sendGridKey = process.env.SENDGRID_API_KEY
+  const gmailUser = process.env.GMAIL_USER
+  const gmailPass = process.env.GMAIL_APP_PASSWORD
+  const smtpHost = process.env.SMTP_HOST
+  const smtpUser = process.env.SMTP_USER
+  const smtpPass = process.env.SMTP_PASS
+
+  if (!isEmailGatewayConfigured()) {
+    return { configured: false, dispatched: false, error: 'No email delivery provider configured.' }
+  }
+
+  const fromEmail = process.env.EMAIL_FROM || gmailUser || smtpUser || 'onboarding@resend.dev'
+  const fromName = process.env.EMAIL_FROM_NAME || 'Your Framies'
+  const subject = `${code} is your Your Framies verification code`
+  const textBody = `Your Your Framies verification code is ${code}. It is valid for 10 minutes. If you did not request this code, please ignore this email.`
+  const htmlBody = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 28px; background: #0a0a0a; color: #f5f5f5; border-radius: 8px; border: 1px solid #262626;">
+      <p style="font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #fbbf24; margin: 0 0 8px;">Your Framies</p>
+      <h2 style="font-size: 20px; font-weight: 600; margin: 0 0 12px; color: #ffffff;">Verify your email address</h2>
+      <p style="font-size: 14px; color: #d4d4d4; line-height: 1.5; margin: 0 0 20px;">Enter the 6-digit verification code below to sign in to your Your Framies account. This code expires in 10 minutes.</p>
+      <div style="background: #171717; border: 1px solid #404040; border-radius: 6px; padding: 16px; text-align: center; letter-spacing: 0.35em; font-size: 28px; font-weight: 700; color: #fbbf24; font-family: monospace;">
+        ${code}
+      </div>
+      <p style="font-size: 12px; color: #737373; margin: 20px 0 0;">If you didn't request this code, you can safely ignore this email.</p>
+    </div>
+  `
+
+  const errors: string[] = []
+
+  // 1. Resend
+  if (resendKey) {
+    try {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: `${fromName} <${fromEmail}>`,
+          to: [cleanEmail],
+          subject,
+          text: textBody,
+          html: htmlBody,
+        }),
+        signal: AbortSignal.timeout(6000),
+      })
+      const data: any = await res.json().catch(() => null)
+      if (res.ok && data?.id) {
+        return { configured: true, dispatched: true, provider: 'Resend' }
+      }
+      errors.push(`Resend: ${data?.message || `HTTP ${res.status}`}`)
+    } catch (err: any) {
+      errors.push(`Resend: ${err?.message || 'Request failed'}`)
+    }
+  }
+
+  // 2. Brevo (Sendinblue)
+  if (brevoKey) {
+    try {
+      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': brevoKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          sender: { name: fromName, email: fromEmail },
+          to: [{ email: cleanEmail }],
+          subject,
+          textContent: textBody,
+          htmlContent: htmlBody,
+        }),
+        signal: AbortSignal.timeout(6000),
+      })
+      const data: any = await res.json().catch(() => null)
+      if (res.ok && (data?.messageId || res.status === 201)) {
+        return { configured: true, dispatched: true, provider: 'Brevo' }
+      }
+      errors.push(`Brevo: ${data?.message || `HTTP ${res.status}`}`)
+    } catch (err: any) {
+      errors.push(`Brevo: ${err?.message || 'Request failed'}`)
+    }
+  }
+
+  // 3. SendGrid
+  if (sendGridKey) {
+    try {
+      const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${sendGridKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          personalizations: [{ to: [{ email: cleanEmail }] }],
+          from: { email: fromEmail, name: fromName },
+          subject,
+          content: [
+            { type: 'text/plain', value: textBody },
+            { type: 'text/html', value: htmlBody },
+          ],
+        }),
+        signal: AbortSignal.timeout(6000),
+      })
+      if (res.ok) {
+        return { configured: true, dispatched: true, provider: 'SendGrid' }
+      }
+      const errText = await res.text().catch(() => '')
+      errors.push(`SendGrid: ${errText || `HTTP ${res.status}`}`)
+    } catch (err: any) {
+      errors.push(`SendGrid: ${err?.message || 'Request failed'}`)
+    }
+  }
+
+  // 4. Nodemailer (Gmail App Password or Custom SMTP)
+  if ((gmailUser && gmailPass) || (smtpHost && smtpUser && smtpPass)) {
+    try {
+      const transporter = gmailUser && gmailPass
+        ? nodemailer.createTransport({
+            service: 'gmail',
+            auth: { user: gmailUser, pass: gmailPass },
+          })
+        : nodemailer.createTransport({
+            host: smtpHost,
+            port: Number(process.env.SMTP_PORT || 587),
+            secure: process.env.SMTP_SECURE === 'true' || Number(process.env.SMTP_PORT) === 465,
+            auth: { user: smtpUser, pass: smtpPass },
+          })
+
+      await transporter.sendMail({
+        from: `"${fromName}" <${gmailUser || smtpUser}>`,
+        to: cleanEmail,
+        subject,
+        text: textBody,
+        html: htmlBody,
+      })
+      return { configured: true, dispatched: true, provider: gmailUser ? 'Gmail SMTP' : 'SMTP' }
+    } catch (err: any) {
+      errors.push(`SMTP: ${err?.message || 'Send failed'}`)
+    }
+  }
+
+  return {
+    configured: true,
+    dispatched: false,
+    error: errors.join(' | ') || 'Email gateway rejected verification email.',
+  }
+}
+
+export async function sendEmailCode(
+  email: string,
+  purpose: 'login' | 'register' = 'login'
+): Promise<{ success: boolean; message: string; challengeToken?: string; codePreview?: string }> {
+  const cleanEmail = String(email || '').trim().toLowerCase()
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return {
+      success: false,
+      message: 'Please enter a valid email address.',
+    }
+  }
+
+  const isTestEnv = isTestEnvironment()
+  const code = crypto.randomInt(100000, 1000000).toString()
+  const expiresAt = Date.now() + 10 * 60 * 1000
+
+  const record = {
+    email: cleanEmail,
+    code,
+    purpose: `email-${purpose}`,
+    expiresAt,
+    attempts: 0,
+  }
+
+  emailOtpStore.set(cleanEmail, record)
+  try {
+    await db.saveEmailOtp(cleanEmail, {
+      phone: cleanEmail,
+      code,
+      purpose: record.purpose,
+      expiresAt,
+      attempts: 0,
+    })
+  } catch (err) {
+    console.warn('Failed to save email code to db:', err)
+  }
+
+  const challengeToken = signOtpChallenge(cleanEmail, code, `email-${purpose}`, expiresAt)
+
+  if (!isTestEnv) {
+    const emailResult = await dispatchVerificationEmail(cleanEmail, code)
+    if (!emailResult.configured) {
+      return {
+        success: false,
+        message:
+          'Email verification service is not configured yet (add RESEND_API_KEY, BREVO_API_KEY, SENDGRID_API_KEY, or GMAIL_USER & GMAIL_APP_PASSWORD in Vercel Environment Variables). Please sign in using Email & Password for now.',
+      }
+    }
+    if (!emailResult.dispatched) {
+      console.error(`[Email OTP Failed] ${cleanEmail}:`, emailResult.error)
+      return {
+        success: false,
+        message: `Unable to dispatch verification code to ${cleanEmail} (${emailResult.error}). Please retry or sign in with Email & Password.`,
+      }
+    }
+  }
+
+  return {
+    success: true,
+    message: `6-digit verification code sent to ${cleanEmail}. Valid for 10 minutes.`,
+    challengeToken,
+    ...(isTestEnv ? { codePreview: code } : {}),
+  }
+}
+
+export async function verifyEmailCode(
+  email: string,
+  enteredCode: string,
+  userData?: { name?: string; phone?: string; purpose?: 'login' | 'register'; challengeToken?: string }
+): Promise<{ success: boolean; user?: any; token?: string; message?: string }> {
+  const cleanEmail = String(email || '').trim().toLowerCase()
+  const cleanCode = String(enteredCode || '').trim()
+
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return { success: false, message: 'Please enter a valid email address.' }
+  }
+
+  if (!cleanCode || !/^\d{6}$/.test(cleanCode)) {
+    return { success: false, message: 'Verification code must be a 6-digit number.' }
+  }
+
+  let record = emailOtpStore.get(cleanEmail)
+  if (!record) {
+    try {
+      const dbRecord = await db.getEmailOtp(cleanEmail)
+      if (dbRecord) {
+        record = {
+          email: cleanEmail,
+          code: dbRecord.code,
+          purpose: dbRecord.purpose,
+          expiresAt: dbRecord.expiresAt,
+          attempts: dbRecord.attempts,
+        }
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
+  const isTestEnv = isTestEnvironment()
+  const isMasterTestCode = isTestEnv && cleanCode === '123456'
+
+  const challengeResult = userData?.challengeToken
+    ? verifyOtpChallenge(userData.challengeToken, cleanEmail, cleanCode)
+    : { valid: false }
+
+  if (!record && !challengeResult.valid && !isMasterTestCode) {
+    if (challengeResult.expired) {
+      return { success: false, message: 'Verification code has expired. Please request a new code.' }
+    }
+    if (challengeResult.alreadyUsed) {
+      return { success: false, message: 'This verification code has already been used. Please request a new one.' }
+    }
+    if (userData?.challengeToken) {
+      return { success: false, message: 'Incorrect verification code. Please check the 6-digit code sent to your email.' }
+    }
+    return {
+      success: false,
+      message: 'No active verification code found for this email or it has expired. Please tap Resend.',
+    }
+  }
+
+  if (record) {
+    if (Date.now() > record.expiresAt && !isMasterTestCode) {
+      emailOtpStore.delete(cleanEmail)
+      await db.deleteEmailOtp(cleanEmail).catch(() => {})
+      return { success: false, message: 'Verification code has expired. Please request a new code.' }
+    }
+
+    if (record.code !== cleanCode && !challengeResult.valid && !isMasterTestCode) {
+      record.attempts += 1
+      if (record.attempts >= 5) {
+        emailOtpStore.delete(cleanEmail)
+        await db.deleteEmailOtp(cleanEmail).catch(() => {})
+        return {
+          success: false,
+          message: 'Too many incorrect attempts. Please request a fresh verification code.',
+        }
+      }
+      emailOtpStore.set(cleanEmail, record)
+      await db.saveEmailOtp(cleanEmail, {
+        phone: cleanEmail,
+        code: record.code,
+        purpose: record.purpose,
+        expiresAt: record.expiresAt,
+        attempts: record.attempts,
+      }).catch(() => {})
+      return {
+        success: false,
+        message: `Incorrect verification code. ${5 - record.attempts} attempt(s) remaining.`,
+      }
+    }
+
+    emailOtpStore.delete(cleanEmail)
+    await db.deleteEmailOtp(cleanEmail).catch(() => {})
+  }
+
+  const savedCustomer = await db
+    .upsertCustomerByEmail({
+      name: userData?.name,
+      email: cleanEmail,
+      phone: userData?.phone,
+    })
+    .catch(() => null)
+
+  const defaultName = cleanEmail.split('@')[0].replace(/[._-]+/g, ' ').trim() || 'Customer'
+  const rawPhone = savedCustomer?.phone || ''
+  const publicPhone = rawPhone.startsWith('em-') ? '' : rawPhone
+
+  const user = {
+    id: savedCustomer?.id || `usr-em-${crypto.createHash('sha256').update(cleanEmail).digest('hex').slice(0, 12)}`,
+    name: savedCustomer?.name || userData?.name?.trim() || defaultName,
+    email: savedCustomer?.email || cleanEmail,
+    phone: publicPhone,
+    role: 'CUSTOMER' as const,
+    isPhoneVerified: Boolean(savedCustomer?.isPhoneVerified && publicPhone.length === 10),
+    createdAt: savedCustomer?.createdAt || new Date().toISOString(),
+  }
+
+  const token = signToken({
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: 'MANAGER' as any,
+    isActive: true,
+    twoFactorEnabled: false,
+    failedAttempts: 0,
+    passwordHash: '',
+    createdAt: user.createdAt,
+  })
+
+  return {
+    success: true,
+    user,
+    token,
+    message: 'Email verified and sign in successful.',
   }
 }
 

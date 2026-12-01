@@ -5,8 +5,11 @@ import {
   checkRateLimitAndLogin,
   hashPassword,
   isSmsGatewayConfigured,
+  isEmailGatewayConfigured,
   sendMobileOtp,
   verifyMobileOtp,
+  sendEmailCode,
+  verifyEmailCode,
   sendOrderConfirmationSms,
 } from './lib/auth.ts'
 import { payments } from './lib/payments.ts'
@@ -89,6 +92,9 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
           },
           sms: {
             configured: isSmsGatewayConfigured(),
+          },
+          email: {
+            configured: isEmailGatewayConfigured(),
           },
           couriers: shipping.getConnectedCouriers(),
         },
@@ -1049,8 +1055,28 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
     }
 
     // ==========================================================================
-    // 6b. Customer Mobile OTP Authentication & Verification Endpoints
+    // 6b. Customer Email Verification Code & Mobile OTP Authentication Endpoints
     // ==========================================================================
+    if (path === '/auth/send-email-code' && method === 'POST') {
+      const { email, purpose } = JSON.parse(event.body || '{}')
+      if (!email) {
+        return makeResponse(400, { success: false, message: 'Email address is required' })
+      }
+
+      const result = await sendEmailCode(email, purpose || 'login')
+      return makeResponse(result.success ? 200 : 400, result)
+    }
+
+    if (path === '/auth/verify-email-code' && method === 'POST') {
+      const { email, code, name, phone, purpose, challengeToken } = JSON.parse(event.body || '{}')
+      if (!email || !code) {
+        return makeResponse(400, { success: false, message: 'Email address and 6-digit verification code are required' })
+      }
+
+      const result = await verifyEmailCode(email, code, { name, phone, purpose, challengeToken })
+      return makeResponse(result.success ? 200 : 400, result)
+    }
+
     if (path === '/auth/send-otp' && method === 'POST') {
       const { phone, purpose } = JSON.parse(event.body || '{}')
       if (!phone) {
@@ -1072,9 +1098,13 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
     }
 
     if (path === '/auth/register' && method === 'POST') {
-      const { phone, otp, name, email, challengeToken } = JSON.parse(event.body || '{}')
+      const { phone, otp, name, email, code, challengeToken } = JSON.parse(event.body || '{}')
+      if (email && code) {
+        const result = await verifyEmailCode(email, code, { name, phone, purpose: 'register', challengeToken })
+        return makeResponse(result.success ? 200 : 400, result)
+      }
       if (!phone || !otp) {
-        return makeResponse(400, { success: false, message: 'Mobile OTP verification is required to register.' })
+        return makeResponse(400, { success: false, message: 'Email verification code is required to register.' })
       }
 
       const result = await verifyMobileOtp(phone, otp, { name, email, purpose: 'register', challengeToken })
@@ -1083,6 +1113,14 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
 
     if (path === '/auth/login' && method === 'POST') {
       const body = JSON.parse(event.body || '{}')
+      if (body.email && body.code) {
+        const result = await verifyEmailCode(body.email, body.code, {
+          purpose: 'login',
+          challengeToken: body.challengeToken,
+        })
+        return makeResponse(result.success ? 200 : 400, result)
+      }
+
       if (body.phone && body.otp) {
         const result = await verifyMobileOtp(body.phone, body.otp, {
           purpose: 'login',
@@ -1111,7 +1149,7 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
         })
       }
 
-      return makeResponse(400, { success: false, message: 'Mobile number & OTP or Email & Password required.' })
+      return makeResponse(400, { success: false, message: 'Email & verification code or Email & Password required.' })
     }
 
     // ==========================================================================

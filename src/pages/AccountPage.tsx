@@ -60,24 +60,24 @@ export const AccountPage: React.FC = () => {
   if (!user) {
     return (
       <div className="min-h-[65vh] flex flex-col items-center justify-center p-6 text-center">
-        <div className="max-w-md w-full bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 sm:p-10 shadow-2xl">
-          <div className="w-14 h-14 rounded-full bg-amber-400/10 border border-amber-400/25 flex items-center justify-center mx-auto mb-4 text-amber-300">
-            <Package className="w-7 h-7" />
+        <div className="max-w-md w-full bg-neutral-900/80 border border-white/10 rounded-lg p-8 sm:p-10">
+          <div className="w-12 h-12 rounded-md bg-amber-400/10 border border-amber-400/25 flex items-center justify-center mx-auto mb-4 text-amber-300">
+            <Package className="w-6 h-6" />
           </div>
-          <h2 className="text-2xl font-serif text-white font-bold">Your Orders &amp; Account</h2>
+          <h2 className="text-2xl font-serif text-white font-semibold">Your Orders &amp; Account</h2>
           <p className="text-xs sm:text-sm text-neutral-300 mt-2 leading-relaxed">
-            Sign in with your mobile number to view your framed orders, live Shadowfax delivery updates, and saved addresses.
+            Sign in with your email address to view your framed orders, live Shadowfax delivery updates, and saved addresses.
           </p>
           <div className="mt-6 flex flex-col sm:flex-row gap-3">
             <Link
               to="/login"
-              className="flex-1 py-3 px-5 bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 hover:brightness-105 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md"
+              className="flex-1 py-3 px-5 bg-amber-400 hover:bg-amber-300 text-neutral-950 rounded-md text-xs font-bold uppercase tracking-wider transition-colors"
             >
               Sign In
             </Link>
             <Link
               to="/shop"
-              className="flex-1 py-3 px-5 bg-white/10 hover:bg-white/15 text-white border border-white/20 rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors flex items-center justify-center"
+              className="flex-1 py-3 px-5 bg-white/10 hover:bg-white/15 text-white border border-white/20 rounded-md text-xs font-semibold uppercase tracking-wider transition-colors flex items-center justify-center"
             >
               Explore Frames
             </Link>

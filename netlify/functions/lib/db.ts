@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { Pool as PgPool } from 'pg'
@@ -720,6 +721,15 @@ class DataStore {
 
       CREATE TABLE IF NOT EXISTS otp_records (
         phone VARCHAR(20) PRIMARY KEY,
+        code VARCHAR(10) NOT NULL,
+        purpose VARCHAR(20) NOT NULL DEFAULT 'login',
+        expires_at BIGINT NOT NULL,
+        attempts INT DEFAULT 0,
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS email_otp_records (
+        email VARCHAR(255) PRIMARY KEY,
         code VARCHAR(10) NOT NULL,
         purpose VARCHAR(20) NOT NULL DEFAULT 'login',
         expires_at BIGINT NOT NULL,
@@ -1504,9 +1514,160 @@ class DataStore {
     }
   }
 
+  public async saveEmailOtp(
+    email: string,
+    record: { phone: string; code: string; purpose: string; expiresAt: number; attempts: number }
+  ): Promise<void> {
+    const cleanEmail = email.trim().toLowerCase()
+    const key = `email:${cleanEmail}`
+    this.otps[key] = record
+    this.saveToFile()
+
+    if (this.isPostgresConnected && this.pool) {
+      try {
+        await this.pool.query(
+          `INSERT INTO email_otp_records (email, code, purpose, expires_at, attempts, updated_at)
+           VALUES ($1, $2, $3, $4, $5, NOW())
+           ON CONFLICT (email) DO UPDATE SET
+             code = EXCLUDED.code,
+             purpose = EXCLUDED.purpose,
+             expires_at = EXCLUDED.expires_at,
+             attempts = EXCLUDED.attempts,
+             updated_at = NOW()`,
+          [cleanEmail, record.code, record.purpose, record.expiresAt, record.attempts]
+        )
+      } catch (err) {
+        console.warn('Postgres saveEmailOtp failed, using fallback store:', err)
+      }
+    }
+  }
+
+  public async getEmailOtp(
+    email: string
+  ): Promise<{ phone: string; code: string; purpose: string; expiresAt: number; attempts: number } | null> {
+    const cleanEmail = email.trim().toLowerCase()
+    if (this.isPostgresConnected && this.pool) {
+      try {
+        const res = await this.pool.query(
+          'SELECT email, code, purpose, expires_at, attempts FROM email_otp_records WHERE email = $1',
+          [cleanEmail]
+        )
+        if (res.rows && res.rows.length > 0) {
+          const row = res.rows[0]
+          return {
+            phone: row.email,
+            code: row.code,
+            purpose: row.purpose,
+            expiresAt: Number(row.expires_at),
+            attempts: Number(row.attempts) || 0,
+          }
+        }
+      } catch (err) {
+        console.warn('Postgres getEmailOtp failed, checking fallback store:', err)
+      }
+    }
+
+    this.loadFromFile()
+    return this.otps[`email:${cleanEmail}`] || null
+  }
+
+  public async deleteEmailOtp(email: string): Promise<void> {
+    const cleanEmail = email.trim().toLowerCase()
+    delete this.otps[`email:${cleanEmail}`]
+    this.saveToFile()
+
+    if (this.isPostgresConnected && this.pool) {
+      try {
+        await this.pool.query('DELETE FROM email_otp_records WHERE email = $1', [cleanEmail])
+      } catch (err) {
+        console.warn('Postgres deleteEmailOtp failed:', err)
+      }
+    }
+  }
+
   // ----------------------------------------------------------------------------
   // Registered Customers & Patrons
   // ----------------------------------------------------------------------------
+  public async upsertCustomerByEmail(input: {
+    name?: string
+    email: string
+    phone?: string
+  }): Promise<DBCustomer | null> {
+    const cleanEmail = input.email.trim().toLowerCase()
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) return null
+
+    const cleanedPhone = (input.phone || '').replace(/\D/g, '').slice(-10)
+    if (cleanedPhone.length === 10) {
+      return this.upsertCustomer({
+        name: input.name,
+        email: cleanEmail,
+        phone: cleanedPhone,
+        isPhoneVerified: false,
+      })
+    }
+
+    const emailHash = crypto.createHash('sha256').update(cleanEmail).digest('hex').slice(0, 12)
+    const syntheticPhone = `em-${emailHash}`
+    const defaultName = cleanEmail.split('@')[0].replace(/[._-]+/g, ' ').trim() || 'Customer'
+    const now = new Date().toISOString()
+
+    const existing = this.customers.find((c) => c.email.toLowerCase() === cleanEmail)
+    let saved: DBCustomer
+    if (existing) {
+      if (input.name && input.name.trim()) existing.name = input.name.trim()
+      existing.lastLoginAt = now
+      saved = existing
+    } else {
+      saved = {
+        id: `usr-em-${emailHash}`,
+        name: input.name?.trim() || defaultName,
+        email: cleanEmail,
+        phone: syntheticPhone,
+        isPhoneVerified: false,
+        lastLoginAt: now,
+        createdAt: now,
+      }
+      this.customers.unshift(saved)
+    }
+    this.saveToFile()
+
+    if (this.isPostgresConnected && this.pool) {
+      try {
+        const existingPg = await this.pool.query(
+          `SELECT id, name, email, phone, is_phone_verified AS "isPhoneVerified", last_login_at AS "lastLoginAt", created_at AS "createdAt"
+           FROM customers WHERE LOWER(email) = LOWER($1) LIMIT 1`,
+          [cleanEmail]
+        )
+        if (existingPg.rows && existingPg.rows.length > 0) {
+          const row = existingPg.rows[0] as DBCustomer
+          const updated = await this.pool.query(
+            `UPDATE customers SET name = COALESCE(NULLIF($2, ''), name), last_login_at = NOW()
+             WHERE id = $1
+             RETURNING id, name, email, phone, is_phone_verified AS "isPhoneVerified", last_login_at AS "lastLoginAt", created_at AS "createdAt"`,
+            [row.id, input.name?.trim() || '']
+          )
+          return (updated.rows[0] || row) as DBCustomer
+        }
+
+        const inserted = await this.pool.query(
+          `INSERT INTO customers (id, name, email, phone, is_phone_verified, last_login_at, created_at)
+           VALUES ($1, $2, $3, $4, FALSE, NOW(), NOW())
+           ON CONFLICT (phone) DO UPDATE SET
+             name = COALESCE(NULLIF(EXCLUDED.name, ''), customers.name),
+             last_login_at = NOW()
+           RETURNING id, name, email, phone, is_phone_verified AS "isPhoneVerified", last_login_at AS "lastLoginAt", created_at AS "createdAt"`,
+          [saved.id, saved.name, cleanEmail, syntheticPhone]
+        )
+        if (inserted.rows && inserted.rows[0]) {
+          return inserted.rows[0] as DBCustomer
+        }
+      } catch (err) {
+        console.warn('Postgres upsertCustomerByEmail error, using fallback:', err)
+      }
+    }
+
+    return saved
+  }
   public async upsertCustomer(input: {
     id?: string
     name?: string

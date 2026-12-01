@@ -883,4 +883,46 @@ describe('Your Framies - Backend Serverless Architecture & APIs', () => {
     expect(framies50Data.shippingFeeINR).toBe(10)
     expect(framies50Data.totalINR).toBe(185)
   })
+
+  it('POST /auth/send-email-code and /auth/verify-email-code verify email login codes cleanly', async () => {
+    const invalidSend: any = await handler(
+      createEvent('/auth/send-email-code', 'POST', { email: 'not-an-email' }),
+      {} as any
+    )
+    expect(invalidSend.statusCode).toBe(400)
+
+    const sendRes: any = await handler(
+      createEvent('/auth/send-email-code', 'POST', { email: 'customer@example.com', purpose: 'login' }),
+      {} as any
+    )
+    expect(sendRes.statusCode).toBe(200)
+    const sendPayload = JSON.parse(sendRes.body)
+    expect(sendPayload.success).toBe(true)
+    expect(sendPayload.codePreview).toMatch(/^\d{6}$/)
+    expect(sendPayload).toHaveProperty('challengeToken')
+
+    const badVerify: any = await handler(
+      createEvent('/auth/verify-email-code', 'POST', {
+        email: 'customer@example.com',
+        code: '000000',
+        challengeToken: sendPayload.challengeToken,
+      }),
+      {} as any
+    )
+    expect(badVerify.statusCode).toBe(400)
+
+    const goodVerify: any = await handler(
+      createEvent('/auth/verify-email-code', 'POST', {
+        email: 'customer@example.com',
+        code: sendPayload.codePreview,
+        challengeToken: sendPayload.challengeToken,
+      }),
+      {} as any
+    )
+    expect(goodVerify.statusCode).toBe(200)
+    const verifyPayload = JSON.parse(goodVerify.body)
+    expect(verifyPayload.success).toBe(true)
+    expect(verifyPayload.user.email).toBe('customer@example.com')
+    expect(verifyPayload).toHaveProperty('token')
+  })
 })
