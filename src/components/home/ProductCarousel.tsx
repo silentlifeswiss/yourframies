@@ -1,8 +1,108 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Sparkles } from 'lucide-react'
 import { getStoreProducts, syncProductsFromApi } from '../../data/products'
 import { ProductCard } from '../product/ProductCard'
+import { Product } from '../../types'
+
+interface SlidingProductRowProps {
+  products: Product[]
+  intervalMs: number
+  initialDelayMs?: number
+}
+
+const SlidingProductRow: React.FC<SlidingProductRowProps> = ({
+  products,
+  intervalMs,
+  initialDelayMs = 0,
+}) => {
+  const count = products.length
+  const [stepIndex, setStepIndex] = useState(0)
+  const [animateTransition, setAnimateTransition] = useState(true)
+  const [isPaused, setIsPaused] = useState(false)
+  const touchStartXRef = useRef<number | null>(null)
+
+  const canSlide = count > 2
+  const displayItems = canSlide ? [...products, products[0], products[1]] : products
+
+  useEffect(() => {
+    setStepIndex(0)
+    setAnimateTransition(true)
+  }, [count])
+
+  useEffect(() => {
+    if (!canSlide || isPaused) return
+
+    let intervalId: number | undefined
+    const delayId = window.setTimeout(() => {
+      intervalId = window.setInterval(() => {
+        setAnimateTransition(true)
+        setStepIndex((prev) => prev + 1)
+      }, intervalMs)
+    }, initialDelayMs)
+
+    return () => {
+      window.clearTimeout(delayId)
+      if (intervalId) window.clearInterval(intervalId)
+    }
+  }, [canSlide, isPaused, intervalMs, initialDelayMs])
+
+  // Seamlessly reset after sliding onto the cloned wrap item
+  useEffect(() => {
+    if (!canSlide || stepIndex < count) return
+    const resetTimer = window.setTimeout(() => {
+      setAnimateTransition(false)
+      setStepIndex(0)
+    }, 720)
+    return () => window.clearTimeout(resetTimer)
+  }, [canSlide, stepIndex, count])
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setIsPaused(true)
+    touchStartXRef.current = e.touches[0]?.clientX ?? null
+  }
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (canSlide && touchStartXRef.current !== null) {
+      const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current
+      const dx = endX - touchStartXRef.current
+      if (Math.abs(dx) > 40) {
+        setAnimateTransition(true)
+        setStepIndex((prev) => {
+          if (dx < 0) return prev + 1
+          return prev > 0 ? prev - 1 : count - 1
+        })
+      }
+    }
+    touchStartXRef.current = null
+    window.setTimeout(() => setIsPaused(false), 2000)
+  }
+
+  return (
+    <div
+      className="overflow-hidden"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      <div
+        className={`flex ${
+          animateTransition ? 'transition-transform duration-700 ease-in-out' : ''
+        }`}
+        style={{
+          transform: `translate3d(-${stepIndex * 50}%, 0, 0)`,
+        }}
+      >
+        {displayItems.map((product, idx) => (
+          <div key={`${product.id}-${idx}`} className="w-1/2 shrink-0 px-1.5 sm:px-3">
+            <ProductCard product={product} />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export const ProductCarousel: React.FC = () => {
   const [productsList, setProductsList] = useState(() => getStoreProducts())
@@ -15,7 +115,20 @@ export const ProductCarousel: React.FC = () => {
   }, [])
 
   const activeProducts = productsList.filter((p) => p.isActive !== false)
-  const productsToShow = activeProducts.slice(0, 4)
+
+  // Split products into 2 staggered rows (Row 1: even indices, Row 2: odd indices)
+  const rowOneRaw = activeProducts.filter((_, idx) => idx % 2 === 0)
+  const rowTwoRaw = activeProducts.filter((_, idx) => idx % 2 === 1)
+  const rowOneProducts = rowOneRaw.length > 0 ? rowOneRaw : activeProducts
+  const rowTwoProducts =
+    rowTwoRaw.length >= 2
+      ? rowTwoRaw
+      : activeProducts.length > 1
+        ? [...activeProducts.slice(Math.ceil(activeProducts.length / 2)), ...rowTwoRaw].slice(
+            0,
+            Math.max(2, activeProducts.length)
+          )
+        : activeProducts
 
   return (
     <>
@@ -45,17 +158,18 @@ export const ProductCarousel: React.FC = () => {
             </Link>
           </div>
 
-          {/* Product Cards cleanly below A4 (no overlap) */}
+          {/* 2-Column x 2-Row Staggered Auto-Sliding Carousels */}
           <div className="mt-2 sm:mt-4">
-            {productsToShow.length === 0 ? (
+            {activeProducts.length === 0 ? (
               <div className="py-14 px-6 bg-white/5 border border-dashed border-white/20 rounded-xl text-center">
                 <p className="text-sm font-semibold text-neutral-200">Catalog coming soon</p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
-                {productsToShow.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
+              <div className="-mx-1.5 sm:-mx-3 space-y-3 sm:space-y-6">
+                <SlidingProductRow products={rowOneProducts} intervalMs={2400} initialDelayMs={0} />
+                {activeProducts.length > 1 && (
+                  <SlidingProductRow products={rowTwoProducts} intervalMs={3500} initialDelayMs={900} />
+                )}
               </div>
             )}
           </div>
