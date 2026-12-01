@@ -495,8 +495,8 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
         razorpaySignature,
       } = validation.data
 
-      // Server-Side PIN Serviceability Verification
-      const pinCheck = await shipping.checkPincode(shippingAddress.pincode, paymentMethod === 'COD')
+      // Server-Side PIN Serviceability Verification (fast synchronous postal check; Shadowfax booking follows)
+      const pinCheck = await shipping.checkPincode(shippingAddress.pincode, paymentMethod === 'COD', false)
       if (!pinCheck.isServiceable) {
         return makeResponse(400, {
           success: false,
@@ -512,13 +512,24 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
         shippingAddress.state = pinCheck.state || 'India'
       }
 
-      // Server-Side Price Verification (NEVER trust frontend price totals!)
+      // Server-Side Price Verification in parallel (NEVER trust frontend price totals!)
+      const uniqueProductIds = Array.from(
+        new Set(items.map((i) => i.productId).filter((id): id is string => Boolean(id)))
+      )
+      const fetchedProducts = await Promise.all(
+        uniqueProductIds.map((id) => db.getProductBySlug(id).catch(() => undefined))
+      )
+      const productMap = new Map<string, any>()
+      uniqueProductIds.forEach((id, idx) => {
+        if (fetchedProducts[idx]) productMap.set(id, fetchedProducts[idx])
+      })
+
       let subtotalINR = 0
       const validatedItems = []
 
       for (const item of items) {
-        // Look up true base price
-        const catalogProduct = item.productId ? await db.getProductBySlug(item.productId) : null
+        // Look up true base price from pre-fetched map
+        const catalogProduct = item.productId ? productMap.get(item.productId) || null : null
         const verifiedBasePrice = catalogProduct ? catalogProduct.basePriceINR : item.priceINR
 
         let sizeAddon = 0
@@ -603,6 +614,31 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
       const totalINR = subtotalINR - discountINR + shippingFeeINR + codChargeINR
       const orderNumber = `YF-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`
 
+      // Place shipment on Shadowfax 360 before DB insert so everything persists in a single DB write
+      let bookedAwb: string | undefined
+      let bookedCourier: DBOrder['courierPartner'] = 'SHADOWFAX'
+      let bookedTrackingUrl: string | undefined
+      try {
+        const booking = await shipping.bookShipment({
+          orderNumber,
+          shippingAddress,
+          totalINR,
+          isCod: paymentMethod === 'COD',
+          items: validatedItems.map((i) => ({
+            title: i.title,
+            quantity: i.quantity,
+            frameSize: i.customization?.frameSize,
+          })),
+        })
+        if (booking.awbCode) {
+          bookedAwb = booking.awbCode
+          bookedCourier = booking.courierPartner
+          bookedTrackingUrl = booking.trackingUrl
+        }
+      } catch (bookErr) {
+        console.warn('Automatic Shadowfax 360 booking error:', bookErr)
+      }
+
       const newOrder: DBOrder = {
         id: `ord-${Date.now()}`,
         orderNumber,
@@ -619,6 +655,8 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
         shippingAddress,
         items: validatedItems,
         notes,
+        awbCode: bookedAwb,
+        courierPartner: bookedCourier,
         razorpayOrderId: razorpayOrderId || undefined,
         razorpayPaymentId: razorpayPaymentId || undefined,
         createdAt: new Date().toISOString(),
@@ -626,35 +664,8 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
       }
 
       let savedOrder = await db.createOrder(newOrder)
-
-      // Automatically place shipment on Shadowfax 360 at order creation
-      try {
-        const booking = await shipping.bookShipment({
-          orderNumber: savedOrder.orderNumber,
-          shippingAddress: savedOrder.shippingAddress,
-          totalINR: savedOrder.totalINR,
-          isCod: savedOrder.paymentMethod === 'COD',
-          items: savedOrder.items.map((i) => ({
-            title: i.title,
-            quantity: i.quantity,
-            frameSize: i.customization?.frameSize,
-          })),
-        })
-
-        if (booking.awbCode) {
-          const updated = await db.updateOrderStatus(savedOrder.orderNumber, 'CONFIRMED', {
-            awbCode: booking.awbCode,
-            courierPartner: booking.courierPartner,
-          })
-          savedOrder = {
-            ...(updated || savedOrder),
-            awbCode: booking.awbCode,
-            courierPartner: booking.courierPartner,
-            trackingUrl: booking.trackingUrl,
-          }
-        }
-      } catch (bookErr) {
-        console.warn('Automatic Shadowfax 360 booking error:', bookErr)
+      if (bookedTrackingUrl) {
+        savedOrder = { ...savedOrder, trackingUrl: bookedTrackingUrl }
       }
 
       // Persist customer profile from checkout details for Admin Customers directory

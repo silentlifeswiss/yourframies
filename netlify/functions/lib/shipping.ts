@@ -135,7 +135,8 @@ export class ShippingManager {
   // ----------------------------------------------------------------------------
   public async checkPincode(
     pincode: string,
-    isCod = false
+    isCod = false,
+    useLiveApi = true
   ): Promise<PincodeData & { source: 'live_api' | 'postal_index' }> {
     const cleaned = String(pincode).trim()
     if (!/^[1-9][0-9]{5}$/.test(cleaned)) {
@@ -150,12 +151,13 @@ export class ShippingManager {
       }
     }
 
-    // 1. Live Shadowfax Serviceability Check if configured
-    if (this.shadowfaxToken && !this.shadowfaxToken.includes('your_api_token')) {
+    // 1. Live Shadowfax Serviceability Check if configured and requested
+    if (useLiveApi && this.shadowfaxToken && !this.shadowfaxToken.includes('your_api_token')) {
       try {
         const url = `${this.shadowfaxBaseUrl}/api/v1/clients/serviceability/?service=customer_delivery&pincodes=${cleaned}`
         const res = await fetch(url, {
           headers: { Authorization: `Token ${this.shadowfaxToken}` },
+          signal: AbortSignal.timeout(2200),
         })
 
         if (res.ok) {
@@ -398,7 +400,7 @@ export class ShippingManager {
             Authorization: `Token ${this.shadowfaxToken}`,
           },
           body: JSON.stringify(shadowfaxPayload),
-          signal: AbortSignal.timeout(7000),
+          signal: AbortSignal.timeout(3200),
         })
 
         const resData: any = await res.json().catch(() => null)

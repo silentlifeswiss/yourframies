@@ -100,6 +100,11 @@ export const CheckoutPage: React.FC = () => {
     return savedPin.length === 6 ? checkIndianPincode(savedPin) : null
   })
 
+  // Preload Razorpay checkout script on mount so Pay button responds immediately
+  useEffect(() => {
+    loadRazorpayScript().catch(() => {})
+  }, [])
+
   useEffect(() => {
     try {
       localStorage.setItem(
