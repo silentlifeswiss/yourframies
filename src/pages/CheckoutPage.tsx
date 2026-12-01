@@ -23,6 +23,8 @@ import { formatINR, isValidIndianPhone, normalizeIndianPhone } from '../utils/fo
 import { isInstagramOrMetaBrowser } from '../utils/browserEnv'
 import { PaymentMethod } from '../types'
 import { api } from '../services/api'
+import { CheckoutAuthModal } from '../components/checkout/CheckoutAuthModal'
+import { readSavedCustomerProfile, saveCustomerProfile } from '../utils/customerProfile'
 
 function loadRazorpayScript(): Promise<boolean> {
   return new Promise((resolve) => {
@@ -54,9 +56,11 @@ export const CheckoutPage: React.FC = () => {
   const navigate = useNavigate()
   const { items, subtotalINR, discountINR, shippingFeeINR, clearCart, appliedCoupon, applyCoupon, removeCoupon } = useCart()
   const { createOrder } = useOrders()
-  const { user, addresses } = useAuth()
+  const { user, isAuthenticated } = useAuth()
 
   const initialDraft = readCheckoutDraft()
+  const savedProfile = readSavedCustomerProfile()
+  const [authPopupDismissed, setAuthPopupDismissed] = useState(false)
 
   // Coupon State
   const [couponInput, setCouponInput] = useState('')
@@ -70,19 +74,35 @@ export const CheckoutPage: React.FC = () => {
     if (res.success) setCouponInput('')
   }
 
-  // Form Fields (persisted across page refresh)
-  const [fullName, setFullName] = useState(() => initialDraft.fullName ?? user?.name ?? '')
-  const [email, setEmail] = useState(() => initialDraft.email ?? user?.email ?? '')
-  const [phone, setPhone] = useState(() => initialDraft.phone ?? user?.phone ?? '')
-  const [addressLine1, setAddressLine1] = useState(() => initialDraft.addressLine1 ?? '')
-  const [addressLine2, setAddressLine2] = useState(() => initialDraft.addressLine2 ?? '')
-  const [city, setCity] = useState(() => initialDraft.city ?? '')
-  const [state, setState] = useState(() => initialDraft.state ?? '')
-  const [pincode, setPincode] = useState(() => initialDraft.pincode ?? '')
-  const [landmark, setLandmark] = useState(() => initialDraft.landmark ?? '')
+  // Form Fields (persisted across page refresh & return visits)
+  const [fullName, setFullName] = useState(
+    () => initialDraft.fullName || savedProfile.fullName || user?.name || ''
+  )
+  const [email, setEmail] = useState(
+    () => initialDraft.email || savedProfile.email || user?.email || ''
+  )
+  const [phone, setPhone] = useState(
+    () => initialDraft.phone || savedProfile.phone || user?.phone || ''
+  )
+  const [addressLine1, setAddressLine1] = useState(
+    () => initialDraft.addressLine1 || savedProfile.addressLine1 || ''
+  )
+  const [addressLine2, setAddressLine2] = useState(
+    () => initialDraft.addressLine2 || savedProfile.addressLine2 || ''
+  )
+  const [city, setCity] = useState(() => initialDraft.city || savedProfile.city || '')
+  const [state, setState] = useState(() => initialDraft.state || savedProfile.state || '')
+  const [pincode, setPincode] = useState(
+    () => initialDraft.pincode || savedProfile.pincode || ''
+  )
+  const [landmark, setLandmark] = useState(
+    () => initialDraft.landmark || savedProfile.landmark || ''
+  )
   const [orderNotes, setOrderNotes] = useState(() => initialDraft.orderNotes ?? '')
   const [verifiedEmail, setVerifiedEmail] = useState(() =>
-    (initialDraft.verifiedEmail || user?.email || '').trim().toLowerCase()
+    (initialDraft.verifiedEmail || savedProfile.verifiedEmail || user?.email || '')
+      .trim()
+      .toLowerCase()
   )
   const [emailCodeSent, setEmailCodeSent] = useState(false)
   const [emailCodeInput, setEmailCodeInput] = useState('')
@@ -111,7 +131,7 @@ export const CheckoutPage: React.FC = () => {
     state: string
     courierName: string
   } | null>(() => {
-    const savedPin = (initialDraft.pincode || '').replace(/\D/g, '')
+    const savedPin = (initialDraft.pincode || savedProfile.pincode || '').replace(/\D/g, '')
     return savedPin.length === 6 ? checkIndianPincode(savedPin) : null
   })
 
@@ -147,6 +167,32 @@ export const CheckoutPage: React.FC = () => {
           verifiedEmail,
         })
       )
+
+      if (
+        fullName ||
+        email ||
+        phone ||
+        addressLine1 ||
+        addressLine2 ||
+        city ||
+        state ||
+        pincode ||
+        landmark ||
+        verifiedEmail
+      ) {
+        saveCustomerProfile({
+          ...(fullName ? { fullName } : {}),
+          ...(email ? { email: email.trim().toLowerCase() } : {}),
+          ...(phone ? { phone } : {}),
+          ...(addressLine1 ? { addressLine1 } : {}),
+          ...(addressLine2 ? { addressLine2 } : {}),
+          ...(city ? { city } : {}),
+          ...(state ? { state } : {}),
+          ...(pincode ? { pincode } : {}),
+          ...(landmark ? { landmark } : {}),
+          ...(verifiedEmail ? { verifiedEmail } : {}),
+        })
+      }
     } catch {
       // Ignore storage quota errors
     }
@@ -579,6 +625,21 @@ export const CheckoutPage: React.FC = () => {
 
   return (
     <div className="min-h-screen py-4 sm:py-10">
+      <CheckoutAuthModal
+        isOpen={!isAuthenticated && !authPopupDismissed}
+        onClose={() => setAuthPopupDismissed(true)}
+        onAuthenticated={(info) => {
+          if (info.name) setFullName(info.name)
+          if (info.email) {
+            setEmail(info.email)
+            if (info.emailVerified) {
+              setVerifiedEmail(info.email.trim().toLowerCase())
+            }
+          }
+          if (info.phone) setPhone(info.phone)
+        }}
+      />
+
       {/* Fullscreen Please Wait Overlay while order is being processed */}
       {isProcessing && processingStage && (
         <div
@@ -601,9 +662,21 @@ export const CheckoutPage: React.FC = () => {
       )}
 
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
-        <h1 className="font-serif text-2xl sm:text-4xl text-white mb-4 sm:mb-8">
-          Checkout & Shipping
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-8">
+          <h1 className="font-serif text-2xl sm:text-4xl text-white">
+            Checkout & Shipping
+          </h1>
+          {!isAuthenticated && (
+            <button
+              type="button"
+              onClick={() => setAuthPopupDismissed(false)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] font-medium text-amber-300 transition-colors"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Sign Up / Log In to Save Details</span>
+            </button>
+          )}
+        </div>
 
         {isInAppBrowser && (
           <div className="mb-5 p-3.5 rounded-xl bg-amber-950/60 border border-amber-400/35 text-xs text-amber-200 flex items-start gap-2.5">

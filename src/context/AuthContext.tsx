@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import { Address, User } from '../types'
 import { api } from '../services/api'
+import { readSavedCustomerProfile, saveCustomerProfile } from '../utils/customerProfile'
 
 interface AuthContextType {
   user: User | null
@@ -108,6 +109,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const res = await api.verifyEmailCode({ email, code, purpose: 'login', challengeToken })
       if (res.success && res.user) {
         setUser(res.user)
+        saveCustomerProfile({
+          fullName: res.user.name,
+          email: res.user.email,
+          phone: res.user.phone,
+          verifiedEmail: res.user.email?.toLowerCase(),
+        })
         const jwt = res.token || `jwt-${res.user.id}`
         localStorage.setItem('yourframies_jwt', jwt)
         return { success: true, user: res.user }
@@ -136,6 +143,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       })
       if (res.success && res.user) {
         setUser(res.user)
+        saveCustomerProfile({
+          fullName: res.user.name,
+          email: res.user.email,
+          phone: res.user.phone,
+          verifiedEmail: res.user.email?.toLowerCase(),
+        })
         const jwt = res.token || `jwt-${res.user.id}`
         localStorage.setItem('yourframies_jwt', jwt)
         return { success: true, user: res.user }
@@ -148,33 +161,48 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = async (email: string, _password?: string) => {
     const cleanEmail = email.trim().toLowerCase()
+    const saved = readSavedCustomerProfile()
+    const matchingSaved = saved.email?.trim().toLowerCase() === cleanEmail
 
     // Standard Customer Account (Admin auth is isolated in AdminAuthContext)
     const customerUser: User = {
       id: `usr-${Date.now()}`,
-      name: cleanEmail.split('@')[0].toUpperCase(),
+      name: (matchingSaved && saved.fullName) || cleanEmail.split('@')[0].toUpperCase(),
       email: cleanEmail,
-      phone: '9876543210',
+      phone: (matchingSaved && saved.phone) || '',
       role: 'CUSTOMER',
-      isPhoneVerified: true,
+      isPhoneVerified: Boolean(matchingSaved && saved.phone),
       createdAt: new Date().toISOString(),
     }
     setUser(customerUser)
+    saveCustomerProfile({
+      fullName: customerUser.name,
+      email: cleanEmail,
+      ...(customerUser.phone ? { phone: customerUser.phone } : {}),
+    })
     localStorage.setItem('yourframies_jwt', `jwt-${customerUser.id}`)
     return { success: true }
   }
 
   const register = async (name: string, email: string, phone: string) => {
+    const cleanEmail = email.trim().toLowerCase()
+    const cleanName = name.trim()
+    const cleanPhone = phone.trim()
     const newUser: User = {
       id: `usr-${Date.now()}`,
-      name,
-      email: email.trim().toLowerCase(),
-      phone,
+      name: cleanName,
+      email: cleanEmail,
+      phone: cleanPhone,
       role: 'CUSTOMER',
-      isPhoneVerified: true,
+      isPhoneVerified: Boolean(cleanPhone),
       createdAt: new Date().toISOString(),
     }
     setUser(newUser)
+    saveCustomerProfile({
+      fullName: cleanName,
+      email: cleanEmail,
+      phone: cleanPhone,
+    })
     localStorage.setItem('yourframies_jwt', `jwt-${newUser.id}`)
     return { success: true }
   }

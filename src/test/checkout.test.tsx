@@ -328,4 +328,52 @@ describe('CheckoutPage end-to-end UI & verification', () => {
       })
     }
   })
+
+  it('shows Sign Up / Log In popup before ordering and retains customer info on client across second visit', async () => {
+    const firstRender = renderCheckout(true)
+
+    // Popup appears before placing an order when unauthenticated
+    expect(screen.getByRole('dialog', { name: /Sign up or log in before ordering/i })).toBeInTheDocument()
+
+    fireEvent.change(screen.getByPlaceholderText('Your full name'), { target: { value: 'Riya Kapoor' } })
+    fireEvent.change(screen.getByPlaceholderText('you@example.com'), { target: { value: 'riya@example.com' } })
+    fireEvent.change(screen.getByPlaceholderText('10-digit mobile number'), { target: { value: '9811122233' } })
+    fireEvent.click(screen.getByRole('button', { name: /Sign Up & Save Info/i }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: /Sign up or log in before ordering/i })).not.toBeInTheDocument()
+    })
+
+    // Fill shipping address & simulate draft removal after visit/order
+    fireEvent.change(screen.getByPlaceholderText('e.g. Flat 402, Prestige Towers, 8th Main'), {
+      target: { value: '45B Indiranagar 100ft Rd' },
+    })
+    fireEvent.change(screen.getByPlaceholderText('560001'), { target: { value: '560038' } })
+
+    firstRender.unmount()
+    localStorage.removeItem('yourframies_checkout_draft')
+
+    // Reopen page a second time (without clearing localStorage)
+    render(
+      <MemoryRouter initialEntries={['/checkout']}>
+        <AuthProvider>
+          <CartProvider>
+            <OrderProvider>
+              <Routes>
+                <Route path="/checkout" element={<CheckoutPage />} />
+              </Routes>
+            </OrderProvider>
+          </CartProvider>
+        </AuthProvider>
+      </MemoryRouter>
+    )
+
+    // Signed-in user does not see auth popup again and saved profile fields are retained
+    expect(screen.queryByRole('dialog', { name: /Sign up or log in before ordering/i })).not.toBeInTheDocument()
+    expect(screen.getByPlaceholderText("Recipient's Name")).toHaveValue('Riya Kapoor')
+    expect(screen.getByPlaceholderText('For Order Receipt & Verification Code')).toHaveValue('riya@example.com')
+    expect(screen.getByPlaceholderText('9876543210 (For Courier & Updates)')).toHaveValue('9811122233')
+    expect(screen.getByPlaceholderText('e.g. Flat 402, Prestige Towers, 8th Main')).toHaveValue('45B Indiranagar 100ft Rd')
+    expect(screen.getByPlaceholderText('560001')).toHaveValue('560038')
+  })
 })
