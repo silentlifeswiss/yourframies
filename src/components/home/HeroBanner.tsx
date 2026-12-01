@@ -29,7 +29,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
   const [isPaused, setIsPaused] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
   const [stepPx, setStepPx] = useState(() =>
-    typeof window !== 'undefined' && window.innerWidth < 640 ? 176 : 216
+    typeof window !== 'undefined' && window.innerWidth < 640 ? 224 : 296
   )
 
   const count = categoriesList.length
@@ -61,7 +61,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
   // Responsive step spacing
   useEffect(() => {
     const onResize = () => {
-      setStepPx(window.innerWidth < 640 ? 176 : 216)
+      setStepPx(window.innerWidth < 640 ? 224 : 296)
     }
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
@@ -242,7 +242,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
   return (
     <section
       aria-label="Categories showcase"
-      className="relative bg-neutral-950 text-white overflow-hidden min-h-[260px] sm:min-h-[310px] flex flex-col justify-center"
+      className="relative bg-neutral-950 text-white overflow-hidden min-h-[245px] sm:min-h-[290px] flex flex-col justify-center"
     >
       {/* Background Photography Slideshow with Seamless Bottom Blend into A4 Section */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
@@ -264,7 +264,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
 
       {/* Headless Circular Fisheye Categories Stage */}
       <div
-        className="relative z-10 w-full pt-5 pb-4 sm:pt-7 sm:pb-6"
+        className="relative z-10 w-full pt-4 pb-10 sm:pt-6 sm:pb-14"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
@@ -295,7 +295,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
             onPointerDown={handlePointerDown}
             onWheel={handleWheel}
             style={{ perspective: '1100px', touchAction: 'pan-y' }}
-            className={`relative w-full h-[215px] sm:h-[240px] select-none overflow-hidden ${
+            className={`relative w-full h-[168px] sm:h-[200px] select-none overflow-hidden ${
               isDragging ? 'cursor-grabbing' : 'cursor-grab'
             }`}
           >
@@ -339,7 +339,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
                     zIndex,
                     pointerEvents: absOffset > 1.8 ? 'none' : 'auto',
                   }}
-                  className={`absolute left-1/2 top-1/2 w-[196px] sm:w-[230px] h-[182px] sm:h-[206px] rounded-2xl overflow-hidden bg-neutral-950 flex flex-col justify-end p-4 will-change-transform ${
+                  className={`absolute left-1/2 top-1/2 w-[250px] sm:w-[330px] h-[136px] sm:h-[168px] rounded-lg overflow-hidden bg-neutral-950 flex flex-col justify-end p-4 will-change-transform ${
                     isFocused
                       ? 'border-2 border-amber-400/75 shadow-[0_14px_38px_rgba(0,0,0,0.8)]'
                       : 'border border-white/15 shadow-lg'
