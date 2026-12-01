@@ -12,10 +12,13 @@
     text-size-adjust: 100%;
     -webkit-text-size-adjust: 100%;
     font-family: var(--font-sans);
+    background-color: #0a0a0a;
+    color: #f5f5f5;
   }
 
   body {
     overflow-x: hidden;
+    overflow-x: clip;
     touch-action: manipulation;
     font-family: var(--font-sans);
     font-optical-sizing: auto;
@@ -23,6 +26,8 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    background-color: #0a0a0a;
+    color: #f5f5f5;
   }
 
   h1, h2, h3, h4, .font-serif {
@@ -39,10 +44,25 @@
   }
 }
 
-/* Defer rendering work for off-screen sections */
+/* Dynamic viewport height fallback for Instagram / iOS / Android in-app WebViews */
+@supports (min-height: 100dvh) {
+  .min-h-screen {
+    min-height: 100dvh;
+  }
+}
+
+/* Disable expensive GPU backdrop blur compositing inside Instagram/Meta WebViews to prevent blank tiles & scroll lag */
+html.is-inapp-browser [class*="backdrop-blur"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.is-inapp-browser header.sticky {
+  background-color: rgba(10, 10, 12, 0.96) !important;
+}
+
+/* Keep sections visible across all mobile WebViews (avoid content-visibility blanking) */
 .cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 420px;
+  content-visibility: visible;
 }
 
 /* Hide scrollbars while preserving momentum scroll */

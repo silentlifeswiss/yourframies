@@ -20,6 +20,7 @@ import { useOrders } from '../context/OrderContext'
 import { useAuth } from '../context/AuthContext'
 import { checkIndianPincode, lookupPincode } from '../data/pincodes'
 import { formatINR, isValidIndianPhone, normalizeIndianPhone } from '../utils/formatters'
+import { isInstagramOrMetaBrowser } from '../utils/browserEnv'
 import { PaymentMethod } from '../types'
 import { api } from '../services/api'
 
@@ -97,8 +98,10 @@ export const CheckoutPage: React.FC = () => {
     initialDraft.paymentMethod === 'COD' ? 'COD' : 'PREPAID_RAZORPAY'
   )
   const [isProcessing, setIsProcessing] = useState(false)
+  const [processingStage, setProcessingStage] = useState<string | null>(null)
   const [errorMsg, setErrorMsg] = useState('')
   const [showMobileSummary, setShowMobileSummary] = useState(false)
+  const isInAppBrowser = isInstagramOrMetaBrowser()
 
   // Pincode lookup trigger (restored immediately when 6-digit PIN is already saved)
   const [pincodeStatus, setPincodeStatus] = useState<{
@@ -321,6 +324,11 @@ export const CheckoutPage: React.FC = () => {
     }
 
     setIsProcessing(true)
+    setProcessingStage(
+      paymentMethod === 'COD'
+        ? 'Confirming address & placing your COD order...'
+        : 'Connecting to Razorpay payment gateway...'
+    )
 
     try {
       const cleanedPhone = phone.replace(/\D/g, '').slice(-10)
@@ -366,6 +374,7 @@ export const CheckoutPage: React.FC = () => {
         const orderRes = await api.createOrder(orderPayloadBase)
         if (!orderRes.success || !orderRes.data) {
           setErrorMsg(orderRes.message || 'Unable to place order. Please review your shipping details.')
+          setProcessingStage(null)
           setIsProcessing(false)
           return
         }
@@ -393,6 +402,7 @@ export const CheckoutPage: React.FC = () => {
 
         try { localStorage.removeItem(CHECKOUT_DRAFT_KEY) } catch {}
         clearCart()
+        setProcessingStage(null)
         setIsProcessing(false)
         navigate(`/order-confirmation/${createdOrder.orderNumber}`)
         return
@@ -403,6 +413,7 @@ export const CheckoutPage: React.FC = () => {
         const scriptReady = await loadRazorpayScript()
         if (!scriptReady || !(window as any).Razorpay) {
           setErrorMsg('Payment gateway could not be loaded. Please check your internet connection or ad-blocker settings.')
+          setProcessingStage(null)
           setIsProcessing(false)
           return
         }
@@ -412,6 +423,7 @@ export const CheckoutPage: React.FC = () => {
 
         if (!rzpOrderRes.success || !rzpOrderRes.data) {
           setErrorMsg(rzpOrderRes.message || 'Payment initiation failed. Please try again.')
+          setProcessingStage(null)
           setIsProcessing(false)
           return
         }
@@ -425,6 +437,8 @@ export const CheckoutPage: React.FC = () => {
           image: '/favicon.ico',
           order_id: rzpOrderRes.data.id,
           handler: async (resp: any) => {
+            setIsProcessing(true)
+            setProcessingStage('Confirming payment & creating your order...')
             try {
               // Confirm payment from Razorpay and place order in database atomically
               const orderRes = await api.createOrder({
@@ -436,6 +450,7 @@ export const CheckoutPage: React.FC = () => {
 
               if (!orderRes.success || !orderRes.data) {
                 setErrorMsg(orderRes.message || `Payment received (${resp.razorpay_payment_id}) but order recording failed. Please contact customer support.`)
+                setProcessingStage(null)
                 setIsProcessing(false)
                 return
               }
@@ -464,10 +479,12 @@ export const CheckoutPage: React.FC = () => {
 
               try { localStorage.removeItem(CHECKOUT_DRAFT_KEY) } catch {}
               clearCart()
+              setProcessingStage(null)
               setIsProcessing(false)
               navigate(`/order-confirmation/${createdOrder.orderNumber}`)
             } catch (err: any) {
               setErrorMsg(err.message || 'Failed to place order after payment verification.')
+              setProcessingStage(null)
               setIsProcessing(false)
             }
           },
@@ -512,6 +529,7 @@ export const CheckoutPage: React.FC = () => {
           },
           modal: {
             ondismiss: () => {
+              setProcessingStage(null)
               setIsProcessing(false)
               setErrorMsg('Payment was cancelled. No order was placed.')
             },
@@ -521,12 +539,15 @@ export const CheckoutPage: React.FC = () => {
         const rzp = new (window as any).Razorpay(razorpayOptions)
         rzp.on('payment.failed', (err: any) => {
           setErrorMsg(err.error?.description || 'Payment failed. No order was placed. Please retry or choose Cash on Delivery.')
+          setProcessingStage(null)
           setIsProcessing(false)
         })
+        setProcessingStage(null)
         rzp.open()
       }
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to place order. Please try again.')
+      setProcessingStage(null)
       setIsProcessing(false)
     }
   }
@@ -554,10 +575,40 @@ export const CheckoutPage: React.FC = () => {
 
   return (
     <div className="min-h-screen py-4 sm:py-10">
+      {/* Fullscreen Please Wait Overlay while order is being processed */}
+      {isProcessing && processingStage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Processing order"
+          className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div className="bg-neutral-900 border border-white/15 rounded-2xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl space-y-4">
+            <div className="w-12 h-12 rounded-full border-3 border-amber-400/25 border-t-amber-400 animate-spin mx-auto" />
+            <div className="space-y-1.5">
+              <h2 className="font-serif text-xl sm:text-2xl text-white">Please wait...</h2>
+              <p className="text-xs sm:text-sm text-amber-300 font-medium">{processingStage}</p>
+              <p className="text-[11px] text-neutral-400 pt-1">
+                Do not refresh or close this window while we confirm your order.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         <h1 className="font-serif text-2xl sm:text-4xl text-white mb-4 sm:mb-8">
           Checkout & Shipping
         </h1>
+
+        {isInAppBrowser && (
+          <div className="mb-5 p-3.5 rounded-xl bg-amber-950/60 border border-amber-400/35 text-xs text-amber-200 flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <p>
+              Browsing inside Instagram? Cards, UPI ID, and Cash on Delivery work smoothly here. If an external UPI app switch doesn&apos;t return cleanly, tap <strong>⋯ → Open in Browser</strong>.
+            </p>
+          </div>
+        )}
 
         {/* Mobile Collapsible Order Summary Accordion */}
         <div className="lg:hidden mb-5 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 overflow-hidden shadow-xs">

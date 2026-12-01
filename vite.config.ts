@@ -66,6 +66,8 @@ function netlifyFunctionsPlugin(): Plugin {
 export default defineConfig({
   plugins: [react(), tailwindcss(), netlifyFunctionsPlugin()],
   build: {
+    target: ['es2020', 'chrome87', 'safari14', 'edge88', 'firefox78'],
+    cssTarget: ['chrome87', 'safari14'],
     modulePreload: {
       resolveDependencies: (_filename, deps) =>
         deps.filter(

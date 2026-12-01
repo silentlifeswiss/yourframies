@@ -10,6 +10,7 @@ import { SiteContentProvider } from './context/SiteContentContext'
 import { MediaProvider } from './context/MediaContext'
 import { AdminAuthProvider } from './context/AdminAuthContext'
 import { ADMIN_CONFIG } from './config/adminConfig'
+import { applyInAppBrowserClass } from './utils/browserEnv'
 
 // Layout Components (Public Storefront)
 import { AnnouncementBar } from './components/layout/AnnouncementBar'
@@ -54,8 +55,9 @@ const AppContent: React.FC = () => {
     location.pathname.startsWith(ADMIN_CONFIG.basePath) ||
     location.pathname.startsWith('/admin')
 
-  // Warm catalog & category caches once at app startup
+  // Warm catalog & category caches once at app startup + apply Meta/Instagram WebView CSS class
   useEffect(() => {
+    applyInAppBrowserClass()
     if (!isAdminRoute) {
       syncProductsFromApi().catch(() => {})
       syncCategoriesFromApi().catch(() => {})
@@ -77,8 +79,8 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col text-neutral-100 font-sans selection:bg-white/20 selection:text-white bg-neutral-950">
-      {/* Fixed background image with dark gradient overlay (GPU-promoted to avoid scroll repaints) */}
-      <div className="fixed inset-0 z-0 pointer-events-none will-change-transform">
+      {/* Fixed background image with dark gradient overlay (lightweight layer for mobile & Instagram WebViews) */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{ backgroundImage: "url('/bg-frames.jpg')" }}

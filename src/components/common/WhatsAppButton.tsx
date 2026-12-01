@@ -1,8 +1,10 @@
 import React from 'react'
 import { useLocation } from 'react-router-dom'
+import { isInstagramOrMetaBrowser } from '../../utils/browserEnv'
 
 export const WhatsAppButton: React.FC = () => {
   const location = useLocation()
+  const inAppBrowser = isInstagramOrMetaBrowser()
 
   // Only hide on admin dashboard
   if (location.pathname.startsWith('/admin')) {
@@ -23,8 +25,8 @@ export const WhatsAppButton: React.FC = () => {
     >
       <a
         href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
+        target={inAppBrowser ? '_self' : '_blank'}
+        rel={inAppBrowser ? undefined : 'noopener noreferrer'}
         className="w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#20BA59] text-white flex items-center justify-center shadow-[0_8px_25px_rgba(37,211,102,0.6)] active:scale-90 hover:scale-105 transition-all duration-200 border-2 border-white/30"
         aria-label="Chat with us on WhatsApp"
       >

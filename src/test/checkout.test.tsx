@@ -6,6 +6,7 @@ import { CartProvider } from '../context/CartContext'
 import { OrderProvider } from '../context/OrderContext'
 import { CheckoutPage } from '../pages/CheckoutPage'
 import { api } from '../services/api'
+import { applyInAppBrowserClass, isInstagramOrMetaBrowser } from '../utils/browserEnv'
 
 const sampleCartItem = {
   id: 'cart-item-1',
@@ -254,5 +255,76 @@ describe('CheckoutPage end-to-end UI & verification', () => {
       )
       expect(screen.getByText('Order Confirmed Page')).toBeInTheDocument()
     })
+  })
+
+  it('displays Please wait loading screen popup while order request is in flight', async () => {
+    vi.spyOn(api, 'sendOtp').mockResolvedValue({ success: true, challengeToken: 'tok-wait', message: 'OTP sent' })
+    vi.spyOn(api, 'verifyOtp').mockResolvedValue({ success: true })
+
+    let resolveOrder!: (val: any) => void
+    vi.spyOn(api, 'createOrder').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveOrder = resolve
+        })
+    )
+
+    renderCheckout(true)
+    fillRequiredShippingFields('560001')
+
+    fireEvent.click(screen.getByRole('button', { name: /Send OTP/i }))
+    await waitFor(() => expect(screen.getByPlaceholderText('6-digit OTP')).toBeInTheDocument())
+    fireEvent.change(screen.getByPlaceholderText('6-digit OTP'), { target: { value: '654321' } })
+    fireEvent.click(screen.getByRole('button', { name: /Confirm/i }))
+    await waitFor(() => expect(screen.getByText('Verified')).toBeInTheDocument())
+
+    fireEvent.click(screen.getByText('Cash on Delivery (COD)'))
+    fireEvent.click(screen.getByRole('button', { name: /Place Order \(₹240\)/i }))
+
+    expect(screen.getByRole('dialog', { name: /Processing order/i })).toBeInTheDocument()
+    expect(screen.getByText(/Please wait\.\.\./i)).toBeInTheDocument()
+
+    resolveOrder({
+      success: true,
+      data: {
+        id: 'ord-wait',
+        orderNumber: 'YF-2026-7777',
+        status: 'CONFIRMED',
+        paymentMethod: 'COD',
+        paymentStatus: 'PENDING',
+        subtotalINR: 225,
+        discountINR: 0,
+        shippingFeeINR: 10,
+        codChargeINR: 5,
+        totalINR: 240,
+        shippingAddress: { fullName: 'Aarav Test', phone: '9876543210', pincode: '560001' },
+        items: [],
+      },
+    })
+
+    await waitFor(() => expect(screen.getByText('Order Confirmed Page')).toBeInTheDocument())
+  })
+
+  it('detects Instagram in-app browser and renders guidance notice on CheckoutPage', () => {
+    const origUa = navigator.userAgent
+    Object.defineProperty(navigator, 'userAgent', {
+      value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Instagram 310.0.0.0',
+      configurable: true,
+    })
+
+    try {
+      expect(isInstagramOrMetaBrowser()).toBe(true)
+      applyInAppBrowserClass()
+      expect(document.documentElement.classList.contains('is-inapp-browser')).toBe(true)
+
+      renderCheckout(true)
+      expect(screen.getByText(/Browsing inside Instagram\?/i)).toBeInTheDocument()
+    } finally {
+      document.documentElement.classList.remove('is-inapp-browser')
+      Object.defineProperty(navigator, 'userAgent', {
+        value: origUa,
+        configurable: true,
+      })
+    }
   })
 })

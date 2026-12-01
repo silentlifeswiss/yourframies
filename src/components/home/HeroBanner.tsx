@@ -327,7 +327,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
           <div
             onPointerDown={handlePointerDown}
             onWheel={handleWheel}
-            style={{ perspective: '1100px', touchAction: 'pan-y' }}
+            style={{ perspective: '1100px', WebkitPerspective: '1100px', touchAction: 'pan-y' }}
             className={`relative w-full h-[168px] sm:h-[200px] select-none overflow-hidden ${
               isDragging ? 'cursor-grabbing' : 'cursor-grab'
             }`}
@@ -350,6 +350,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
                       e.preventDefault()
                     }
                   }}
+                  style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
                   className="absolute left-1/2 top-1/2 w-[250px] sm:w-[330px] h-[136px] sm:h-[168px] rounded-lg overflow-hidden bg-neutral-950 border border-white/15 shadow-lg flex flex-col justify-end p-4 will-change-transform"
                 >
                   {cat.imageUrl && (
