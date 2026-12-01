@@ -194,10 +194,10 @@ export const ProductDetailPage: React.FC = () => {
           {/* Left: Gallery Images / Framed View */}
           <div className="lg:col-span-7 space-y-4">
             {/* Main Active Image with Frame Color Bevel */}
-            <div className={`relative aspect-[4/5] rounded-xl overflow-hidden bg-neutral-900 transition-all duration-300 ${
+            <div className={`relative aspect-[4/5] rounded-md overflow-hidden bg-neutral-900 transition-all duration-300 ${
               selectedMoulding === 'Minimalist White'
-                ? 'border-[14px] sm:border-[18px] border-white shadow-2xl ring-1 ring-neutral-200'
-                : 'border-[14px] sm:border-[18px] border-neutral-900 shadow-2xl ring-1 ring-white/20'
+                ? 'border-[14px] sm:border-[18px] border-white shadow-xl ring-1 ring-neutral-200'
+                : 'border-[14px] sm:border-[18px] border-neutral-900 shadow-xl ring-1 ring-white/20'
             }`}>
               {displayedImage ? (
                 <img
@@ -213,8 +213,8 @@ export const ProductDetailPage: React.FC = () => {
               )}
 
               {uploadedPhotoUrl && (
-                <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-neutral-950/90 backdrop-blur-md text-amber-300 text-xs font-semibold shadow-lg border border-white/10">
-                  <Sparkles className="w-3.5 h-3.5" />
+                <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-neutral-950/90 text-amber-300 text-xs font-medium border border-white/15">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Your Photo Framed</span>
                 </div>
               )}
@@ -222,7 +222,7 @@ export const ProductDetailPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => toggleWishlist(product.id)}
-                className="absolute top-4 right-4 p-2.5 rounded-full bg-neutral-950/80 backdrop-blur-md shadow-md text-neutral-300 hover:text-white border border-white/10"
+                className="absolute top-4 right-4 p-2 rounded-md bg-neutral-950/80 text-neutral-300 hover:text-white border border-white/15"
                 aria-label="Wishlist"
               >
                 <Heart className={`w-5 h-5 ${inWishlist ? 'fill-red-500 text-red-500' : ''}`} />
@@ -251,7 +251,7 @@ export const ProductDetailPage: React.FC = () => {
           </div>
 
           {/* Right: Specifications & Purchasing Controls */}
-          <div className="lg:col-span-5 space-y-5 sm:space-y-6 bg-white/5 backdrop-blur-md p-4 sm:p-8 rounded-2xl border border-white/10 shadow-xl text-neutral-100">
+          <div className="lg:col-span-5 space-y-5 sm:space-y-6 bg-neutral-900/75 p-5 sm:p-8 rounded-lg border border-white/10 text-neutral-100">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
                 {category?.name ? `${category.name} · A4 (21 × 29.7 cm) · ₹225` : 'A4 (21 × 29.7 cm) Framed Print · Flat ₹225'}
@@ -289,7 +289,7 @@ export const ProductDetailPage: React.FC = () => {
               </div>
               <div className="p-3.5 bg-white/5 border border-white/20 rounded-lg flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded bg-gradient-to-br from-amber-400 to-yellow-300 text-neutral-950 flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
+                  <div className="w-9 h-9 rounded bg-amber-400 text-neutral-950 flex items-center justify-center font-bold text-xs shrink-0">
                     A4
                   </div>
                   <div>
@@ -433,16 +433,16 @@ export const ProductDetailPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="w-full py-4 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-300 hover:brightness-105 text-neutral-950 text-xs uppercase tracking-widest font-bold rounded-xl shadow-[0_4px_20px_rgba(251,191,36,0.35)] transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
+                className="w-full py-3.5 bg-amber-400 hover:bg-amber-300 text-neutral-950 text-xs uppercase tracking-widest font-bold rounded-md transition-colors flex items-center justify-center gap-2 active:scale-[0.99]"
               >
-                <ShoppingBag className="w-4 h-4 stroke-[2.5]" />
+                <ShoppingBag className="w-4 h-4 stroke-[2.25]" />
                 <span>Add To Shopping Bag</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="w-full py-3.5 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs uppercase tracking-widest font-bold rounded-xl transition-all active:scale-[0.98]"
+                className="w-full py-3 bg-white/[0.04] hover:bg-white/[0.08] border border-amber-400/45 text-amber-300 text-xs uppercase tracking-widest font-bold rounded-md transition-colors active:scale-[0.99]"
               >
                 Buy Now (Fast Checkout)
               </button>
@@ -462,12 +462,12 @@ export const ProductDetailPage: React.FC = () => {
                     value={pincodeInput}
                     onChange={(e) => setPincodeInput(e.target.value.replace(/\D/g, ''))}
                     placeholder="Enter 6-digit PIN (e.g. 560001, 110001)"
-                    className="w-full pl-9 pr-3 py-2.5 border border-white/20 bg-black/30 rounded-xl text-base sm:text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                    className="w-full pl-9 pr-3 py-2.5 border border-white/20 bg-black/30 rounded-md text-base sm:text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:border-amber-400"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 text-xs font-bold uppercase tracking-wider rounded-xl hover:brightness-105 transition-colors shadow-sm"
+                  className="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-neutral-950 text-xs font-bold uppercase tracking-wider rounded-md transition-colors"
                 >
                   Check
                 </button>

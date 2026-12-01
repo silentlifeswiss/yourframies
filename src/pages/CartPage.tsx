@@ -44,7 +44,7 @@ export const CartPage: React.FC = () => {
         </p>
         <Link
           to="/shop"
-          className="mt-6 px-8 py-3 bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 rounded-full text-xs uppercase tracking-widest font-bold hover:brightness-105 transition-colors shadow-md"
+          className="mt-6 px-7 py-3 bg-amber-400 hover:bg-amber-300 text-neutral-950 rounded-md text-xs uppercase tracking-widest font-bold transition-colors"
         >
           Explore Catalog
         </Link>
@@ -61,7 +61,7 @@ export const CartPage: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 items-start">
           {/* Item List */}
-          <div className="lg:col-span-8 bg-white/5 backdrop-blur-sm p-3.5 sm:p-8 rounded-xl border border-white/10 space-y-4 sm:space-y-6">
+          <div className="lg:col-span-8 bg-neutral-900/75 p-4 sm:p-8 rounded-lg border border-white/10 space-y-4 sm:space-y-6">
             {items.map((item) => (
               <div
                 key={item.id}
@@ -70,7 +70,7 @@ export const CartPage: React.FC = () => {
                 <img
                   src={item.customization.photoUrl || item.product.images[0]}
                   alt={item.product.title}
-                  className="w-20 h-24 sm:w-24 sm:h-32 object-cover rounded border border-neutral-200 shrink-0"
+                  className="w-20 h-24 sm:w-24 sm:h-32 object-cover rounded border border-white/15 shrink-0"
                 />
 
                 <div className="flex-1 flex flex-col justify-between min-w-0">
@@ -135,7 +135,7 @@ export const CartPage: React.FC = () => {
 
           {/* Order Summary & Coupon */}
           <div className="lg:col-span-4 space-y-4 sm:space-y-6">
-            <div className="bg-white/5 backdrop-blur-sm p-4 sm:p-8 rounded-xl border border-white/10 space-y-4 sm:space-y-6">
+            <div className="bg-neutral-900/75 p-5 sm:p-8 rounded-lg border border-white/10 space-y-4 sm:space-y-6">
               <h2 className="text-base font-semibold uppercase tracking-wider text-white">
                 Order Summary
               </h2>
@@ -163,11 +163,11 @@ export const CartPage: React.FC = () => {
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
                       placeholder="Coupon Code (e.g. WELCOME10)"
-                      className="flex-1 px-3 py-2.5 bg-black/40 border border-white/20 rounded-xl text-xs text-white placeholder:text-neutral-500 uppercase tracking-wider focus:outline-none focus:border-amber-400"
+                      className="flex-1 px-3 py-2.5 bg-black/40 border border-white/20 rounded-md text-xs text-white placeholder:text-neutral-500 uppercase tracking-wider focus:outline-none focus:border-amber-400"
                     />
                     <button
                       type="submit"
-                      className="px-4 py-2.5 bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 text-xs font-bold uppercase tracking-wider rounded-xl hover:brightness-105 transition shadow-sm"
+                      className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-neutral-950 text-xs font-bold uppercase tracking-wider rounded-md transition-colors"
                     >
                       Apply
                     </button>
@@ -203,7 +203,7 @@ export const CartPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/checkout')}
-                className="w-full py-4 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-300 hover:brightness-105 text-neutral-950 text-xs uppercase tracking-widest font-bold rounded-xl shadow-[0_4px_20px_rgba(251,191,36,0.35)] transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
+                className="w-full py-3.5 bg-amber-400 hover:bg-amber-300 text-neutral-950 text-xs uppercase tracking-widest font-bold rounded-md transition-colors flex items-center justify-center gap-2 active:scale-[0.99]"
               >
                 <span>Proceed To Checkout</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />

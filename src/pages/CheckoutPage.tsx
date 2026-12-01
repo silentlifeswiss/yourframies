@@ -555,7 +555,7 @@ export const CheckoutPage: React.FC = () => {
   if (items.length === 0) {
     return (
       <div className="min-h-[65vh] flex flex-col items-center justify-center px-4 py-12 text-center">
-        <div className="bg-white/5 backdrop-blur-md p-8 sm:p-10 rounded-2xl border border-white/10 max-w-md w-full space-y-4">
+        <div className="bg-neutral-900/80 p-8 sm:p-10 rounded-lg border border-white/10 max-w-md w-full space-y-4">
           <ShoppingBag className="w-10 h-10 text-neutral-400 mx-auto" />
           <h1 className="font-serif text-2xl sm:text-3xl text-white">Your Cart Is Empty</h1>
           <p className="text-xs text-neutral-400">
@@ -563,7 +563,7 @@ export const CheckoutPage: React.FC = () => {
           </p>
           <Link
             to="/shop"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 text-xs font-bold uppercase tracking-wider hover:brightness-105 transition"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-amber-400 hover:bg-amber-300 text-neutral-950 text-xs font-bold uppercase tracking-wider transition-colors"
           >
             <span>Browse Gallery</span>
             <ArrowRight className="w-4 h-4" />
@@ -738,7 +738,7 @@ export const CheckoutPage: React.FC = () => {
           {/* Left Column: Delivery Address & Payment Method */}
           <div className="lg:col-span-8 space-y-5 sm:space-y-8">
             {/* 1. Contact & Delivery Details */}
-            <div className="bg-white/5 backdrop-blur-sm p-4 sm:p-8 rounded-xl border border-white/10 space-y-4 sm:space-y-5">
+            <div className="bg-neutral-900/75 p-5 sm:p-8 rounded-lg border border-white/10 space-y-4 sm:space-y-5">
               <div className="flex items-center gap-2 border-b border-white/10 pb-3">
                 <MapPin className="w-5 h-5 text-white" />
                 <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-white">
@@ -999,19 +999,19 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             {/* 2. Payment Method */}
-            <div className="bg-white p-6 sm:p-8 rounded-xl border border-neutral-200 space-y-4">
-              <div className="flex items-center gap-2 border-b border-neutral-100 pb-3">
-                <CreditCard className="w-5 h-5 text-neutral-800" />
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-neutral-900">
+            <div className="bg-neutral-900/75 p-5 sm:p-8 rounded-lg border border-white/10 space-y-4">
+              <div className="flex items-center gap-2 border-b border-white/10 pb-3">
+                <CreditCard className="w-4 h-4 text-neutral-300" />
+                <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-white">
                   2. Select Payment Method
                 </h2>
               </div>
 
               {/* Option A: Razorpay */}
               <label
-                className={`flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-all ${paymentMethod === 'PREPAID_RAZORPAY'
-                    ? 'border-neutral-900 bg-neutral-50 ring-1 ring-black'
-                    : 'border-neutral-200 hover:border-neutral-300'
+                className={`flex items-start gap-3 p-4 rounded-md border cursor-pointer transition-colors ${paymentMethod === 'PREPAID_RAZORPAY'
+                    ? 'border-amber-400/70 bg-white/[0.06]'
+                    : 'border-white/10 bg-black/25 hover:border-white/25'
                   }`}
               >
                 <input
@@ -1019,18 +1019,18 @@ export const CheckoutPage: React.FC = () => {
                   name="payment"
                   checked={paymentMethod === 'PREPAID_RAZORPAY'}
                   onChange={() => setPaymentMethod('PREPAID_RAZORPAY')}
-                  className="mt-1 accent-neutral-900"
+                  className="mt-1 accent-amber-400"
                 />
                 <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-bold text-neutral-900">
-                      Razorpay Online (UPI, Cards, NetBanking, Cred, Wallets)
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <p className="text-xs font-semibold text-white">
+                      Razorpay Online (UPI, Cards, NetBanking, Wallets)
                     </p>
-                    <span className="text-[10px] uppercase font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded">
-                      Fast & Recommended
+                    <span className="text-[10px] uppercase font-semibold text-emerald-300 bg-emerald-950/70 border border-emerald-500/35 px-2 py-0.5 rounded">
+                      Recommended
                     </span>
                   </div>
-                  <p className="text-[11px] text-neutral-500 mt-1">
+                  <p className="text-[11px] text-neutral-400 mt-1">
                     Instant confirmation via Razorpay.
                   </p>
                 </div>
@@ -1038,9 +1038,9 @@ export const CheckoutPage: React.FC = () => {
 
               {/* Option B: COD */}
               <label
-                className={`flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-all ${paymentMethod === 'COD'
-                    ? 'border-neutral-900 bg-neutral-50 ring-1 ring-black'
-                    : 'border-neutral-200 hover:border-neutral-300'
+                className={`flex items-start gap-3 p-4 rounded-md border cursor-pointer transition-colors ${paymentMethod === 'COD'
+                    ? 'border-amber-400/70 bg-white/[0.06]'
+                    : 'border-white/10 bg-black/25 hover:border-white/25'
                   }`}
               >
                 <input
@@ -1048,14 +1048,14 @@ export const CheckoutPage: React.FC = () => {
                   name="payment"
                   checked={paymentMethod === 'COD'}
                   onChange={() => setPaymentMethod('COD')}
-                  className="mt-1 accent-neutral-900"
+                  className="mt-1 accent-amber-400"
                 />
                 <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-bold text-neutral-900">Cash on Delivery (COD)</p>
-                    <span className="text-[10px] text-neutral-700 font-semibold">+₹5 Handling Fee</span>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <p className="text-xs font-semibold text-white">Cash on Delivery (COD)</p>
+                    <span className="text-[10px] text-amber-300 font-medium">+₹5 Handling Fee</span>
                   </div>
-                  <p className="text-[11px] text-neutral-500 mt-1">
+                  <p className="text-[11px] text-neutral-400 mt-1">
                     Pay in cash upon doorstep delivery by courier agent. Courier will verify delivery PIN.
                   </p>
                 </div>
@@ -1065,7 +1065,7 @@ export const CheckoutPage: React.FC = () => {
 
           {/* Right Column: Order Review & Submit */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="bg-white/5 backdrop-blur-md p-6 sm:p-8 rounded-2xl border border-white/10 text-white shadow-xl space-y-5">
+            <div className="bg-neutral-900/75 p-5 sm:p-8 rounded-lg border border-white/10 text-white space-y-5">
               <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
                 Order Items ({items.length})
               </h3>
@@ -1121,12 +1121,12 @@ export const CheckoutPage: React.FC = () => {
                           }
                         }}
                         placeholder="Discount Code (WELCOME10)"
-                        className="flex-1 px-3 py-2 bg-black/40 border border-white/20 rounded-xl text-xs text-white placeholder:text-neutral-500 uppercase tracking-wider outline-none focus:border-white"
+                        className="flex-1 px-3 py-2 bg-black/40 border border-white/20 rounded-md text-xs text-white placeholder:text-neutral-500 uppercase tracking-wider outline-none focus:border-amber-400"
                       />
                       <button
                         type="button"
                         onClick={handleApplyCoupon}
-                        className="px-4 py-2 bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 text-xs font-bold uppercase tracking-wider rounded-xl hover:brightness-105 transition shadow-sm"
+                        className="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-neutral-950 text-xs font-bold uppercase tracking-wider rounded-md transition-colors"
                       >
                         Apply
                       </button>
@@ -1171,7 +1171,7 @@ export const CheckoutPage: React.FC = () => {
               </div>
 
               {errorMsg && (
-                <div className="p-3 bg-red-500/10 border border-red-500/30 text-red-300 text-xs rounded-xl">
+                <div className="p-3 bg-red-500/10 border border-red-500/30 text-red-300 text-xs rounded-md">
                   {errorMsg}
                 </div>
               )}
@@ -1179,20 +1179,20 @@ export const CheckoutPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isProcessing}
-                className="w-full py-4 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-300 hover:brightness-105 text-neutral-950 text-xs uppercase tracking-widest font-bold rounded-xl shadow-[0_4px_20px_rgba(251,191,36,0.35)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.98]"
+                className="w-full py-3.5 bg-amber-400 hover:bg-amber-300 text-neutral-950 text-xs uppercase tracking-widest font-bold rounded-md transition-colors flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.99]"
               >
                 {isProcessing ? (
                   <span>Processing Order...</span>
                 ) : (
                   <>
-                    <Lock className="w-4 h-4 stroke-[2.5]" />
+                    <Lock className="w-4 h-4 stroke-[2.25]" />
                     <span>Place Order ({formatINR(totalPayable)})</span>
                   </>
                 )}
               </button>
 
               <div className="pt-2 text-center text-[10px] text-neutral-400 space-y-1">
-                <p>🔒 256-Bit SSL Encrypted Bank Level Security</p>
+                <p>256-Bit SSL Encrypted Checkout</p>
                 <p>By placing your order, you agree to Your Framies Terms & Policies.</p>
               </div>
             </div>

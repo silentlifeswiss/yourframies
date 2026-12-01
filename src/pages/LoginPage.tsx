@@ -127,9 +127,9 @@ export const LoginPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen py-16 flex items-center justify-center">
+    <div className="min-h-screen py-12 sm:py-16 flex items-center justify-center">
       <div className="max-w-md w-full mx-4">
-        <div className="bg-white/5 backdrop-blur-md p-8 sm:p-10 rounded-2xl border border-white/10 shadow-2xl space-y-6 text-white">
+        <div className="bg-neutral-900/80 p-7 sm:p-10 rounded-lg border border-white/10 space-y-6 text-white">
           <div className="text-center">
             <span className="font-serif text-2xl tracking-widest uppercase text-white">
               Your Framies
@@ -187,8 +187,8 @@ export const LoginPage: React.FC = () => {
                       10-Digit Mobile Number
                     </label>
                     <div className="relative flex">
-                      <span className="inline-flex items-center px-3 text-xs font-medium text-neutral-300 bg-white/10 border border-r-0 border-white/20 rounded-l-xl">
-                        +91 🇮🇳
+                      <span className="inline-flex items-center px-3 text-xs font-medium text-neutral-300 bg-white/10 border border-r-0 border-white/20 rounded-l-md">
+                        +91
                       </span>
                       <input
                         type="tel"
@@ -198,7 +198,7 @@ export const LoginPage: React.FC = () => {
                         value={phone}
                         onChange={(e) => setPhone(normalizeIndianPhone(e.target.value))}
                         placeholder="9876543210"
-                        className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-r-xl text-base sm:text-xs text-white placeholder:text-neutral-500 focus:ring-1 focus:ring-amber-400 outline-none font-mono"
+                        className="w-full px-3 py-2.5 bg-black/40 border border-white/20 rounded-r-md text-base sm:text-xs text-white placeholder:text-neutral-500 focus:border-amber-400 outline-none font-mono"
                       />
                     </div>
                     <p className="text-[11px] text-neutral-400 mt-1">
@@ -209,7 +209,7 @@ export const LoginPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={phone.replace(/\D/g, '').length !== 10 || isSendingOtp}
-                    className="w-full py-3 bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 disabled:from-white/15 disabled:to-white/15 disabled:text-neutral-500 text-neutral-950 text-xs uppercase tracking-widest font-extrabold rounded-xl shadow-[0_4px_16px_rgba(251,191,36,0.28)] transition-all flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-amber-400 hover:bg-amber-300 disabled:bg-white/10 disabled:text-neutral-500 text-neutral-950 text-xs uppercase tracking-widest font-bold rounded-md transition-colors flex items-center justify-center gap-2"
                   >
                     <span>{isSendingOtp ? 'Sending Code...' : 'Send OTP'}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -268,7 +268,7 @@ export const LoginPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={otp.length !== 6 || isVerifying}
-                    className="w-full py-3 bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 disabled:from-white/15 disabled:to-white/15 disabled:text-neutral-500 text-neutral-950 text-xs uppercase tracking-widest font-extrabold rounded-xl shadow-[0_4px_16px_rgba(251,191,36,0.28)] transition-all flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-amber-400 hover:bg-amber-300 disabled:bg-white/10 disabled:text-neutral-500 text-neutral-950 text-xs uppercase tracking-widest font-bold rounded-md transition-colors flex items-center justify-center gap-2"
                   >
                     <span>{isVerifying ? 'Verifying...' : 'Verify & Sign In'}</span>
                     <ShieldCheck className="w-4 h-4" />
@@ -322,7 +322,7 @@ export const LoginPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isPasswordSigningIn}
-                className="w-full py-3 bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 disabled:opacity-60 text-neutral-950 text-xs uppercase tracking-widest font-extrabold rounded-xl shadow-[0_4px_16px_rgba(251,191,36,0.28)] transition-all flex items-center justify-center gap-2"
+                className="w-full py-3 bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-neutral-950 text-xs uppercase tracking-widest font-bold rounded-md transition-colors flex items-center justify-center gap-2"
               >
                 <span>{isPasswordSigningIn ? 'Signing In...' : 'Sign In'}</span>
                 <ArrowRight className="w-4 h-4" />

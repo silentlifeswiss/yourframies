@@ -52,7 +52,7 @@ export const OrderConfirmationPage: React.FC = () => {
   return (
     <div className="min-h-screen py-10 sm:py-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white/5 backdrop-blur-md p-6 sm:p-12 rounded-2xl border border-white/10 shadow-2xl text-center text-white">
+        <div className="bg-neutral-900/80 p-6 sm:p-12 rounded-lg border border-white/10 text-center text-white">
           {/* Success Checkmark */}
           <div className="w-16 h-16 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle2 className="w-10 h-10" />

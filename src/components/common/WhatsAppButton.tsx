@@ -27,7 +27,7 @@ export const WhatsAppButton: React.FC = () => {
         href={whatsappUrl}
         target={inAppBrowser ? '_self' : '_blank'}
         rel={inAppBrowser ? undefined : 'noopener noreferrer'}
-        className="w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#20BA59] text-white flex items-center justify-center shadow-[0_8px_25px_rgba(37,211,102,0.6)] active:scale-90 hover:scale-105 transition-all duration-200 border-2 border-white/30"
+        className="w-13 h-13 rounded-full bg-[#25D366] hover:bg-[#20BA59] text-white flex items-center justify-center shadow-lg active:scale-95 transition-transform duration-150 border border-white/25"
         aria-label="Chat with us on WhatsApp"
       >
         <svg

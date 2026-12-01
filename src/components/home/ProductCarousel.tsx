@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Sparkles } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { getStoreProducts, syncProductsFromApi } from '../../data/products'
 import { ProductCard } from '../product/ProductCard'
 import { Product } from '../../types'
@@ -286,10 +286,10 @@ export const ProductCarousel: React.FC = () => {
 
             <Link
               to="/shop"
-              className="inline-flex items-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-300 hover:brightness-105 text-neutral-950 text-xs font-extrabold uppercase tracking-widest transition-transform active:scale-95 shrink-0 shadow-md"
+              className="inline-flex items-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-md bg-amber-400 hover:bg-amber-300 text-neutral-950 text-xs font-bold uppercase tracking-widest transition-colors active:scale-95 shrink-0"
             >
               <span>More</span>
-              <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+              <ArrowRight className="w-3.5 h-3.5 stroke-[2.25]" />
             </Link>
           </div>
 
@@ -324,16 +324,18 @@ export const ProductCarousel: React.FC = () => {
           </div>
 
           <div className="mt-2 sm:mt-4">
-            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-neutral-900/80 p-8 sm:p-12 text-center">
-              <div className="relative z-10 max-w-md mx-auto flex flex-col items-center">
-                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-widest bg-amber-400/10 text-amber-300 border border-amber-400/25 mb-3">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Coming Soon</span>
+            <div className="rounded-lg border border-white/10 bg-neutral-900/60 px-6 py-7 sm:px-10 sm:py-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-400 block mb-1">
+                  Upcoming Release
                 </span>
-                <h3 className="font-serif text-xl sm:text-2xl text-white font-bold">
+                <h3 className="font-serif text-xl sm:text-2xl text-white font-normal">
                   A3 Frames Dropping Soon
                 </h3>
               </div>
+              <span className="inline-block self-start sm:self-auto px-3 py-1.5 rounded border border-white/15 text-[11px] font-medium uppercase tracking-wider text-neutral-300">
+                Coming Soon
+              </span>
             </div>
           </div>
         </div>

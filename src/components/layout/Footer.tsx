@@ -19,46 +19,40 @@ export const Footer: React.FC = () => {
 
   return (
     <footer className="cv-auto bg-neutral-950 text-neutral-400 text-xs border-t border-neutral-800 pb-24 sm:pb-20">
-      {/* Value Badges Banner */}
-      <div className="border-b border-neutral-900 py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 text-center md:text-left">
-          <div className="flex flex-col md:flex-row items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-neutral-900 flex items-center justify-center text-neutral-200">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
+      {/* Value Badges Strip */}
+      <div className="border-b border-neutral-900 py-6 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8">
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
             <div>
-              <h4 className="text-sm font-semibold text-neutral-200 uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-neutral-200 uppercase tracking-wider">
                 Standard A4 (21 × 29.7 cm) • Flat ₹225
               </h4>
-              <p className="mt-1 text-neutral-400">
+              <p className="mt-1 text-neutral-400 leading-relaxed">
                 All A4 prints (21 × 29.7 cm) at flat ₹225, finished in Deep Black and Minimalist White.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-col md:flex-row items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-neutral-900 flex items-center justify-center text-neutral-200">
-              <Truck className="w-6 h-6" />
-            </div>
+          <div className="flex items-start gap-3">
+            <Truck className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" />
             <div>
-              <h4 className="text-sm font-semibold text-neutral-200 uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-neutral-200 uppercase tracking-wider">
                 Pan-India Express Shipping
               </h4>
-              <p className="mt-1 text-neutral-400">
+              <p className="mt-1 text-neutral-400 leading-relaxed">
                 Packed with protective layers for safe delivery across India.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-col md:flex-row items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-neutral-900 flex items-center justify-center text-neutral-200">
-              <Mail className="w-6 h-6" />
-            </div>
+          <div className="flex items-start gap-3">
+            <Mail className="w-4 h-4 text-neutral-300 mt-0.5 shrink-0" />
             <div>
-              <h4 className="text-sm font-semibold text-neutral-200 uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-neutral-200 uppercase tracking-wider">
                 Direct Atelier Support
               </h4>
-              <p className="mt-1 text-neutral-400">
+              <p className="mt-1 text-neutral-400 leading-relaxed">
                 Need assistance with your framing order? Connect directly via WhatsApp or email.
               </p>
             </div>
@@ -67,7 +61,7 @@ export const Footer: React.FC = () => {
       </div>
 
       {/* Main Footer Links */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 sm:gap-10">
         {/* Col 1: Brand Info */}
         <div className="lg:col-span-2 space-y-4">
           <span className="font-serif text-2xl tracking-widest text-neutral-100 uppercase">

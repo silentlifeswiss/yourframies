@@ -44,7 +44,7 @@ export const ContactPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-10 bg-white/5 backdrop-blur-md p-5 sm:p-10 rounded-2xl border border-white/10 shadow-xl">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-10 bg-neutral-900/75 p-5 sm:p-10 rounded-lg border border-white/10">
           {/* Left Info */}
           <div className="md:col-span-5 space-y-6">
             <h3 className="font-serif text-2xl text-white">Contact Details</h3>

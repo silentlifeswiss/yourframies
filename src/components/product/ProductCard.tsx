@@ -25,15 +25,15 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product }) 
   }
 
   return (
-    <div className="group relative flex flex-col justify-between bg-neutral-900/95 rounded-2xl border border-white/10 overflow-hidden shadow-lg hover:border-amber-400/30 transition-colors duration-200">
-      {/* Framed Image Container (edge-to-edge, no inner padding) */}
+    <div className="group relative flex flex-col justify-between bg-neutral-900 rounded-lg border border-white/10 overflow-hidden hover:border-amber-400/35 transition-colors duration-200">
+      {/* Framed Image Container (edge-to-edge) */}
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-neutral-950">
         <Link to={`/product/${product.slug}`} className="block w-full h-full">
           {product.images[0] ? (
             <img
               src={product.images[0]}
               alt={product.title}
-              className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300 ease-out"
+              className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300 ease-out"
               loading="lazy"
               decoding="async"
             />
@@ -44,7 +44,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product }) 
           )}
         </Link>
 
-        {/* Wishlist Button - Touchscreen-friendly 34px target with instant scale tap feedback */}
+        {/* Wishlist Button */}
         <button
           type="button"
           onClick={(e) => {
@@ -52,10 +52,10 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product }) 
             e.stopPropagation()
             toggleWishlist(product.id)
           }}
-          className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full flex items-center justify-center shadow-md active:scale-75 transition-transform ${
+          className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-md flex items-center justify-center active:scale-90 transition-all ${
             inWishlist
-              ? 'bg-red-950/90 text-red-400 border border-red-500/50'
-              : 'bg-black/75 text-white/90 border border-white/20'
+              ? 'bg-red-950/90 text-red-400 border border-red-500/40'
+              : 'bg-neutral-950/75 text-white/85 border border-white/15 hover:text-white'
           }`}
           aria-label={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
         >
@@ -63,15 +63,15 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product }) 
         </button>
       </div>
 
-      {/* Big Add Button - Flush against image */}
+      {/* Add to Bag Button */}
       <div>
         <button
           type="button"
           onClick={handleQuickAdd}
-          className="w-full py-3 sm:py-3.5 flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-neutral-950 font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-[0_4px_16px_rgba(251,191,36,0.3)] active:scale-[0.98] transition-all cursor-pointer"
+          className="w-full py-2.5 sm:py-3 flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-neutral-950 font-bold text-xs uppercase tracking-wider active:scale-[0.99] transition-colors cursor-pointer"
           aria-label={`Add ${product.title} to bag`}
         >
-          <ShoppingBag className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.5]" />
+          <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.25]" />
           <span>Add to Bag</span>
         </button>
       </div>

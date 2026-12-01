@@ -74,7 +74,7 @@ export const PolicyPage: React.FC = () => {
           <p className="mt-2 text-xs sm:text-sm text-neutral-300">{currentPolicy.subtitle}</p>
         </div>
 
-        <div className="bg-white/5 backdrop-blur-md p-6 sm:p-10 rounded-2xl border border-white/10 shadow-xl space-y-4">
+        <div className="bg-neutral-900/75 p-6 sm:p-10 rounded-lg border border-white/10 space-y-4">
           {currentPolicy.content.map((paragraph, idx) => (
             <p key={idx} className="text-neutral-200 text-xs sm:text-sm leading-relaxed">
               {paragraph}

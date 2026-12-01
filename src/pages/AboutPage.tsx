@@ -17,7 +17,7 @@ export const AboutPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="aspect-[16/9] rounded-2xl overflow-hidden bg-neutral-900 border border-white/10 shadow-2xl">
+        <div className="aspect-[16/9] rounded-lg overflow-hidden bg-neutral-900 border border-white/10">
           <img
             src="https://images.unsplash.com/photo-1582561424760-0321d75e81fa?auto=format&fit=crop&w=1200&q=80"
             alt="Your Framies A4 Wall Frames"
@@ -26,7 +26,7 @@ export const AboutPage: React.FC = () => {
           />
         </div>
 
-        <div className="bg-white/5 backdrop-blur-md p-6 sm:p-10 rounded-2xl border border-white/10 shadow-xl space-y-5 text-sm sm:text-base text-neutral-200 leading-relaxed">
+        <div className="bg-neutral-900/75 p-6 sm:p-10 rounded-lg border border-white/10 space-y-5 text-sm sm:text-base text-neutral-200 leading-relaxed">
           <p>
             Great photos belong on your desk, shelf, or bedroom wall — not buried in a phone gallery. At <strong className="text-white">Your Framies</strong>, we keep things simple so every frame feels sharp, consistent, and effortless to style.
           </p>
@@ -39,20 +39,20 @@ export const AboutPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 pt-8 border-t border-white/10 text-center">
-          <div className="p-6 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10">
-            <Award className="w-7 h-7 text-amber-300 mx-auto mb-2.5" />
-            <h4 className="font-bold text-xs uppercase tracking-wider text-white">Standard A4 (21 × 29.7 cm) · Flat ₹225</h4>
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/10 border border-white/10 rounded-lg bg-neutral-900/40">
+          <div className="p-5 sm:p-6">
+            <Award className="w-5 h-5 text-amber-300 mb-2.5" />
+            <h4 className="font-semibold text-xs uppercase tracking-wider text-white">Standard A4 (21 × 29.7 cm) · Flat ₹225</h4>
             <p className="text-xs text-neutral-400 mt-1">All A4 prints at flat ₹225 in Deep Black &amp; Minimalist White.</p>
           </div>
-          <div className="p-6 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10">
-            <ShieldCheck className="w-7 h-7 text-emerald-400 mx-auto mb-2.5" />
-            <h4 className="font-bold text-xs uppercase tracking-wider text-white">Transit Protection</h4>
+          <div className="p-5 sm:p-6">
+            <ShieldCheck className="w-5 h-5 text-emerald-400 mb-2.5" />
+            <h4 className="font-semibold text-xs uppercase tracking-wider text-white">Transit Protection</h4>
             <p className="text-xs text-neutral-400 mt-1">Multi-layer shock-absorbent protective packaging.</p>
           </div>
-          <div className="p-6 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10">
-            <Sparkles className="w-7 h-7 text-amber-300 mx-auto mb-2.5" />
-            <h4 className="font-bold text-xs uppercase tracking-wider text-white">Pan-India Delivery</h4>
+          <div className="p-5 sm:p-6">
+            <Sparkles className="w-5 h-5 text-amber-300 mb-2.5" />
+            <h4 className="font-semibold text-xs uppercase tracking-wider text-white">Pan-India Delivery</h4>
             <p className="text-xs text-neutral-400 mt-1">Prepaid &amp; Cash on Delivery across India.</p>
           </div>
         </div>

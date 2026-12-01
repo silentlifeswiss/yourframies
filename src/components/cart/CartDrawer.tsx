@@ -227,7 +227,7 @@ export const CartDrawer: React.FC = () => {
                     />
                     <button
                       type="submit"
-                      className="px-4 py-2 bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 text-xs font-bold uppercase tracking-wider rounded-sm hover:brightness-105 transition-colors shadow-sm"
+                      className="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-neutral-950 text-xs font-bold uppercase tracking-wider rounded-md transition-colors"
                     >
                       Apply
                     </button>
@@ -269,7 +269,7 @@ export const CartDrawer: React.FC = () => {
                   setIsCartOpen(false)
                   navigate('/checkout')
                 }}
-                className="w-full py-3.5 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-300 hover:brightness-105 text-neutral-950 text-xs uppercase tracking-widest font-bold rounded-xl shadow-[0_4px_20px_rgba(251,191,36,0.35)] transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
+                className="w-full py-3.5 bg-amber-400 hover:bg-amber-300 text-neutral-950 text-xs uppercase tracking-widest font-bold rounded-md transition-colors flex items-center justify-center gap-2 active:scale-[0.99]"
               >
                 <span>Proceed To Secure Checkout</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />

@@ -351,7 +351,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
                     }
                   }}
                   style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
-                  className="absolute left-1/2 top-1/2 w-[250px] sm:w-[330px] h-[136px] sm:h-[168px] rounded-lg overflow-hidden bg-neutral-950 border border-white/15 shadow-lg flex flex-col justify-end p-4 will-change-transform"
+                  className="absolute left-1/2 top-1/2 w-[250px] sm:w-[330px] h-[136px] sm:h-[168px] rounded-md overflow-hidden bg-neutral-950 border border-white/15 flex flex-col justify-end p-4 will-change-transform"
                 >
                   {cat.imageUrl && (
                     <img
@@ -366,10 +366,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = () => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/15" />
 
                   <div className="relative z-10 text-white">
-                    <span className="inline-block px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/35 text-[9px] uppercase tracking-wider text-amber-300 font-semibold">
+                    <span className="block text-[10px] uppercase tracking-[0.18em] text-amber-300/90 font-semibold">
                       {itemCount} {itemCount === 1 ? 'Design' : 'Designs'}
                     </span>
-                    <h2 className="font-serif text-base sm:text-lg font-normal text-white mt-1.5 leading-snug truncate">
+                    <h2 className="font-serif text-base sm:text-lg font-normal text-white mt-0.5 leading-snug truncate">
                       {cat.name}
                     </h2>
                   </div>

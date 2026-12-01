@@ -67,13 +67,13 @@ export const ShopPage: React.FC = () => {
 
         {/* Product Grid */}
         {filteredProducts.length === 0 ? (
-          <div className="py-24 text-center bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
-            <SlidersHorizontal className="w-10 h-10 text-neutral-500 mx-auto mb-3" />
-            <h3 className="text-sm font-semibold text-neutral-200">No frames found</h3>
+          <div className="py-20 text-center bg-neutral-900/60 rounded-lg border border-white/10">
+            <SlidersHorizontal className="w-8 h-8 text-neutral-500 mx-auto mb-3" />
+            <h3 className="text-sm font-medium text-neutral-200">No frames found</h3>
             <button
               type="button"
               onClick={() => setSearchParams({})}
-              className="mt-5 px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 text-xs uppercase tracking-wider font-bold shadow-md hover:brightness-105 transition-all"
+              className="mt-5 px-5 py-2.5 rounded-md bg-amber-400 hover:bg-amber-300 text-neutral-950 text-xs uppercase tracking-wider font-bold transition-colors"
             >
               Show All Frames
             </button>

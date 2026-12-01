@@ -61,15 +61,15 @@ export const MobileBottomNav: React.FC = () => {
           <Link
             to="/customize"
             onClick={handleNavClick}
-            className="flex flex-col items-center justify-center flex-1 py-1 -mt-3 group relative active:scale-95"
+            className="flex flex-col items-center justify-center flex-1 py-1 -mt-2.5 group relative active:scale-95"
             aria-label="Custom Frame Studio"
           >
-            <div className={`w-11 h-11 rounded-full flex items-center justify-center shadow-lg transition-all border-2 border-neutral-900 ${
+            <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors border-2 border-neutral-900 ${
               isActive('/customize')
-                ? 'bg-gradient-to-tr from-amber-400 to-yellow-300 text-neutral-950 shadow-amber-400/40 ring-2 ring-amber-400/50'
-                : 'bg-gradient-to-tr from-amber-400 to-yellow-300 text-neutral-950 shadow-amber-400/25'
+                ? 'bg-amber-300 text-neutral-950 ring-1 ring-amber-400/60'
+                : 'bg-amber-400 text-neutral-950'
             }`}>
-              <Sparkles className="w-5 h-5 text-neutral-950 stroke-[2.5]" />
+              <Sparkles className="w-4.5 h-4.5 text-neutral-950 stroke-[2.25]" />
             </div>
             <span className={`text-[10px] tracking-wider uppercase font-bold mt-1 ${
               isActive('/customize') ? 'text-amber-300' : 'text-amber-400'
