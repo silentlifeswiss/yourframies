@@ -19,19 +19,19 @@ export const ProductCarousel: React.FC = () => {
   return (
     <>
       {/* A4 Section - Seamless blend from Hero */}
-      <section className="relative z-10 pt-2 pb-12 sm:pt-4 sm:pb-16 bg-gradient-to-b from-neutral-950 via-neutral-950/90 to-neutral-950/70 overflow-x-clip">
+      <section className="relative z-10 pt-2 pb-20 sm:pt-4 sm:pb-28 md:pb-32 bg-gradient-to-b from-neutral-950 via-neutral-950/90 to-neutral-950/70 overflow-x-clip">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Oversized Left-Aligned Green A4 sitting high & readable with bottom tucked under Product Cards */}
+          {/* Oversized Left-Aligned Green A4 sitting high above & tucked behind Product Cards */}
           <div
             aria-hidden="true"
-            className="pointer-events-none select-none absolute -top-6 sm:-top-9 md:-top-12 lg:-top-14 left-4 sm:left-6 lg:left-8 z-0"
+            className="pointer-events-none select-none absolute -top-12 sm:-top-16 md:-top-20 lg:-top-24 left-4 sm:left-6 lg:left-8 z-0"
           >
             <h2 className="font-serif text-[130px] sm:text-[185px] md:text-[230px] lg:text-[260px] font-black leading-[0.88] tracking-tighter bg-gradient-to-b from-emerald-200 via-emerald-400/90 to-emerald-600/45 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(16,185,129,0.28)]">
               A4
             </h2>
           </div>
 
-          <div className="relative z-10 pt-20 sm:pt-28 md:pt-36 lg:pt-40">
+          <div className="relative z-10 pt-16 sm:pt-24 md:pt-28 lg:pt-32">
             {productsToShow.length === 0 ? (
               <div className="py-14 px-6 bg-white/5 border border-dashed border-white/20 rounded-xl text-center">
                 <p className="text-sm font-semibold text-neutral-200">Catalog coming soon</p>
@@ -47,19 +47,19 @@ export const ProductCarousel: React.FC = () => {
         </div>
       </section>
 
-      {/* A3 Section - Coming Soon */}
-      <section className="relative py-10 sm:py-14 bg-gradient-to-b from-neutral-950/70 to-white/[0.04] border-b border-white/10 overflow-x-clip">
+      {/* A3 Section - Matching High Left-Aligned Green A3 behind Coming Soon Card */}
+      <section className="relative z-10 pt-2 pb-12 sm:pt-4 sm:pb-16 bg-gradient-to-b from-neutral-950/70 to-white/[0.04] border-b border-white/10 overflow-x-clip">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div
             aria-hidden="true"
-            className="pointer-events-none select-none absolute -top-5 sm:-top-7 left-4 sm:left-6 lg:left-8 z-0"
+            className="pointer-events-none select-none absolute -top-12 sm:-top-16 md:-top-20 lg:-top-24 left-4 sm:left-6 lg:left-8 z-0"
           >
-            <h2 className="font-serif text-[105px] sm:text-[155px] md:text-[190px] font-black leading-[0.88] tracking-tighter bg-gradient-to-b from-emerald-300/70 via-emerald-500/45 to-emerald-800/20 bg-clip-text text-transparent">
+            <h2 className="font-serif text-[130px] sm:text-[185px] md:text-[230px] lg:text-[260px] font-black leading-[0.88] tracking-tighter bg-gradient-to-b from-emerald-200 via-emerald-400/90 to-emerald-600/45 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(16,185,129,0.28)]">
               A3
             </h2>
           </div>
 
-          <div className="relative z-10 pt-16 sm:pt-24 md:pt-28">
+          <div className="relative z-10 pt-16 sm:pt-24 md:pt-28 lg:pt-32">
             <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-8 sm:p-12 text-center backdrop-blur-md">
               <div className="relative z-10 max-w-md mx-auto flex flex-col items-center">
                 <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-widest bg-amber-400/10 text-amber-300 border border-amber-400/25 mb-3 shadow-[0_0_15px_rgba(251,191,36,0.15)]">
