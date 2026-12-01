@@ -38,7 +38,6 @@ export const AVAILABLE_COUPONS: Coupon[] = [
   },
   {
     code: 'FREESHIP',
-    discountAmountINR: 10,
     minOrderINR: 0,
     description: 'Free delivery on all orders',
   },
@@ -111,7 +110,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
       })
-      .catch(() => {})
+      .catch(() => { })
 
     return () => {
       isMounted = false
@@ -129,7 +128,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const customerId = user?.id || user?.phone
     if (customerId) {
       const timer = setTimeout(() => {
-        api.saveCart(customerId, items, appliedCoupon).catch(() => {})
+        api.saveCart(customerId, items, appliedCoupon).catch(() => { })
       }, 600)
       return () => clearTimeout(timer)
     }
@@ -195,7 +194,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAppliedCoupon(null)
     const customerId = user?.id || user?.phone
     if (customerId) {
-      api.clearCart(customerId).catch(() => {})
+      api.clearCart(customerId).catch(() => { })
     }
   }
 

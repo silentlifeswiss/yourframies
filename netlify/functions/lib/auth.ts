@@ -259,7 +259,7 @@ export async function checkRateLimitAndLogin(
 interface MobileOtpRecord {
   phone: string
   code: string
-  purpose: 'login' | 'register'
+  purpose: 'login' | 'register' | 'checkout'
   expiresAt: number
   attempts: number
 }
@@ -404,7 +404,8 @@ async function dispatchOtpSms(
       }
 
       const quickMsg = Array.isArray(quickData?.message) ? quickData.message.join(', ') : quickData?.message
-      errors.push(`Fast2SMS: ${quickMsg || otpRouteMsg || `HTTP ${quickRes.status}`}`)
+      const combinedFast2SmsError = [otpRouteMsg, quickMsg].filter(Boolean).join(' / ')
+      errors.push(`Fast2SMS: ${combinedFast2SmsError || `HTTP ${quickRes.status}`}`)
     } catch (err: any) {
       errors.push(`Fast2SMS: ${err?.message || 'Request failed'}`)
     }
@@ -476,7 +477,7 @@ async function dispatchOtpSms(
 
 export async function sendMobileOtp(
   phone: string,
-  purpose: 'login' | 'register' = 'login'
+  purpose: 'login' | 'register' | 'checkout' = 'login'
 ): Promise<{ success: boolean; message: string; challengeToken?: string; otpPreview?: string }> {
   const cleanPhone = phone.replace(/\D/g, '').slice(-10)
 
@@ -514,14 +515,19 @@ export async function sendMobileOtp(
       return {
         success: false,
         message:
-          'SMS OTP gateway is not configured on the server yet (missing FAST2SMS_API_KEY / SMS_API_KEY / TWOFACTOR_API_KEY). Please add an SMS API key in Vercel Environment Variables or sign in using Email & Password.',
+          purpose === 'checkout'
+            ? 'SMS OTP gateway is not configured on the server yet. Please contact support to complete verification.'
+            : 'SMS OTP gateway is not configured on the server yet (missing FAST2SMS_API_KEY / SMS_API_KEY / TWOFACTOR_API_KEY). Please add an SMS API key in Vercel Environment Variables or sign in using Email & Password.',
       }
     }
     if (!smsResult.dispatched) {
       console.error(`[OTP SMS Failed] +91 ${cleanPhone}:`, smsResult.error)
       return {
         success: false,
-        message: `Unable to send SMS to +91 ${cleanPhone} (${smsResult.error}). Please try again later or use Email & Password.`,
+        message:
+          purpose === 'checkout'
+            ? `Unable to send SMS OTP to +91 ${cleanPhone} (${smsResult.error}). Please enter an active non-DND number or try again shortly.`
+            : `Unable to send SMS to +91 ${cleanPhone} (${smsResult.error}). Please try again later or use Email & Password.`,
       }
     }
   }
@@ -584,7 +590,7 @@ export async function sendOrderConfirmationSms(order: any): Promise<void> {
 export async function verifyMobileOtp(
   phone: string,
   enteredOtp: string,
-  userData?: { name?: string; email?: string; purpose?: 'login' | 'register'; challengeToken?: string }
+  userData?: { name?: string; email?: string; purpose?: 'login' | 'register' | 'checkout'; challengeToken?: string }
 ): Promise<{ success: boolean; user?: any; token?: string; message?: string }> {
   const cleanPhone = phone.replace(/\D/g, '').slice(-10)
   const cleanOtp = enteredOtp.trim()

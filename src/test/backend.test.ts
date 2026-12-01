@@ -837,4 +837,50 @@ describe('Your Framies - Backend Serverless Architecture & APIs', () => {
     const deliveredOrder = JSON.parse(checkDeliveredRes.body).data
     expect(deliveredOrder.status).toBe('DELIVERED')
   })
+
+  it('POST /orders applies FREESHIP and FRAMIES50 coupon rules matching frontend CartContext', async () => {
+    const baseShipping = {
+      fullName: 'Priya Nair',
+      email: 'priya@example.com',
+      phone: '9876543210',
+      addressLine1: '10 Church Street',
+      city: 'Bengaluru',
+      state: 'Karnataka',
+      pincode: '560001',
+    }
+
+    const freeShipRes: any = await handler(
+      createEvent('/orders', 'POST', {
+        items: [{ title: 'A4 Art Frame', priceINR: 225, quantity: 1 }],
+        shippingAddress: baseShipping,
+        paymentMethod: 'COD',
+        couponCode: 'FREESHIP',
+      }),
+      {} as any
+    )
+    expect(freeShipRes.statusCode).toBe(201)
+    const freeShipData = JSON.parse(freeShipRes.body).data
+    expect(freeShipData.shippingFeeINR).toBe(0)
+    expect(freeShipData.discountINR).toBe(0)
+    expect(freeShipData.codChargeINR).toBe(5)
+    expect(freeShipData.totalINR).toBe(230)
+
+    const framies50Res: any = await handler(
+      createEvent('/orders', 'POST', {
+        items: [{ title: 'A4 Art Frame', priceINR: 225, quantity: 1 }],
+        shippingAddress: baseShipping,
+        paymentMethod: 'PREPAID_RAZORPAY',
+        razorpayOrderId: 'order_test_coupon50',
+        razorpayPaymentId: 'pay_test_coupon50',
+        razorpaySignature: 'test_signature_valid',
+        couponCode: 'FRAMIES50',
+      }),
+      {} as any
+    )
+    expect(framies50Res.statusCode).toBe(201)
+    const framies50Data = JSON.parse(framies50Res.body).data
+    expect(framies50Data.discountINR).toBe(50)
+    expect(framies50Data.shippingFeeINR).toBe(10)
+    expect(framies50Data.totalINR).toBe(185)
+  })
 })

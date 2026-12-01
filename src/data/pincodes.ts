@@ -102,6 +102,8 @@ const REGIONAL_STATE_DEFAULTS: Record<string, { state: string; days: number }> =
   '8': { state: 'Bihar / Jharkhand', days: 4 },
 }
 
+const HIGH_RISK_COD_PINS = new Set(['110006', '700024', '400009', '500002', '600001'])
+
 /**
  * Synchronously checks and resolves any Indian Postal PIN code
  */
@@ -121,12 +123,14 @@ export function checkIndianPincode(pincode: string): PincodeServiceability {
     }
   }
 
+  const isCodAvailable = !HIGH_RISK_COD_PINS.has(cleanPin)
+
   // Goa special prefix 403xxx
   if (cleanPin.startsWith('403')) {
     return {
       pincode: cleanPin,
       isServiceable: true,
-      isCodAvailable: true,
+      isCodAvailable,
       estimatedDays: 3,
       courierName: 'Express Delivery',
       city: 'Panaji / Margao',
@@ -147,7 +151,7 @@ export function checkIndianPincode(pincode: string): PincodeServiceability {
   return {
     pincode: cleanPin,
     isServiceable: true,
-    isCodAvailable: true,
+    isCodAvailable,
     estimatedDays,
     courierName: 'Express Delivery',
     city,

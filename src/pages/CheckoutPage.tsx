@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import {
   ShieldCheck,
   CreditCard,
   Banknote,
   MapPin,
   CheckCircle2,
+  AlertCircle,
   Lock,
   Truck,
   ArrowRight,
@@ -60,8 +61,8 @@ export const CheckoutPage: React.FC = () => {
   const [couponInput, setCouponInput] = useState('')
   const [couponMsg, setCouponMsg] = useState<{ text: string; isError: boolean } | null>(null)
 
-  const handleApplyCoupon = (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleApplyCoupon = (e?: React.SyntheticEvent) => {
+    e?.preventDefault()
     if (!couponInput.trim()) return
     const res = applyCoupon(couponInput.trim())
     setCouponMsg({ text: res.message, isError: !res.success })
@@ -185,18 +186,16 @@ export const CheckoutPage: React.FC = () => {
         verifiedPhone === cleanPhone)
   )
 
-  const handleSendCheckoutOtp = async () => {
+  const handleSendCheckoutOtp = async (): Promise<{ ok: boolean; message?: string }> => {
     if (!isNumberFormatValid) {
-      setOtpFeedback({
-        text: 'Enter a valid 10-digit Indian mobile number (starting with 6–9).',
-        isError: true,
-      })
-      return
+      const msg = 'Enter a valid 10-digit Indian mobile number (starting with 6–9).'
+      setOtpFeedback({ text: msg, isError: true })
+      return { ok: false, message: msg }
     }
     setIsSendingOtp(true)
     setOtpFeedback(null)
     try {
-      const res = await api.sendOtp(cleanPhone, 'login')
+      const res = await api.sendOtp(cleanPhone, 'checkout')
       if (res.success) {
         setOtpChallengeToken(res.challengeToken || '')
         setOtpSent(true)
@@ -206,11 +205,15 @@ export const CheckoutPage: React.FC = () => {
           text: res.message || `OTP sent via SMS to +91 ${cleanPhone}.`,
           isError: false,
         })
-      } else {
-        setOtpFeedback({ text: res.message || 'Unable to send OTP right now.', isError: true })
+        return { ok: true, message: res.message }
       }
+      const errText = res.message || 'Unable to send OTP right now.'
+      setOtpFeedback({ text: errText, isError: true })
+      return { ok: false, message: errText }
     } catch {
-      setOtpFeedback({ text: 'Connection error while sending OTP.', isError: true })
+      const errText = 'Connection error while sending OTP.'
+      setOtpFeedback({ text: errText, isError: true })
+      return { ok: false, message: errText }
     } finally {
       setIsSendingOtp(false)
     }
@@ -228,7 +231,9 @@ export const CheckoutPage: React.FC = () => {
       const res = await api.verifyOtp({
         phone: cleanPhone,
         otp: cleanOtp,
-        purpose: 'login',
+        name: fullName.trim() || undefined,
+        email: email.trim() || undefined,
+        purpose: 'checkout',
         challengeToken: otpChallengeToken || undefined,
       })
       if (res.success) {
@@ -260,8 +265,16 @@ export const CheckoutPage: React.FC = () => {
       return
     }
 
-    if (!fullName || !email || !phone || !addressLine1 || !pincode) {
+    const cleanedPincode = pincode.replace(/\D/g, '').slice(0, 6)
+    const trimmedEmail = email.trim()
+
+    if (!fullName.trim() || !trimmedEmail || !phone.trim() || !addressLine1.trim() || !cleanedPincode) {
       setErrorMsg('Please complete all required shipping fields.')
+      return
+    }
+
+    if (!/^\S+@\S+\.\S+$/.test(trimmedEmail)) {
+      setErrorMsg('Please enter a valid email address for order updates.')
       return
     }
 
@@ -270,14 +283,8 @@ export const CheckoutPage: React.FC = () => {
       return
     }
 
-    if (!isPhoneVerified) {
-      phoneSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      if (!otpSent) {
-        await handleSendCheckoutOtp()
-        setErrorMsg('OTP sent to your mobile number. Enter the 6-digit code to verify before placing your order.')
-      } else {
-        setErrorMsg('Please enter and confirm the 6-digit OTP sent to your mobile number first.')
-      }
+    if (!/^[1-9]\d{5}$/.test(cleanedPincode)) {
+      setErrorMsg('Please enter a valid 6-digit Indian PIN code.')
       return
     }
 
@@ -286,8 +293,30 @@ export const CheckoutPage: React.FC = () => {
       return
     }
 
+    if (!city.trim() || !state.trim()) {
+      setErrorMsg('Please enter your delivery City and State.')
+      return
+    }
+
     if (paymentMethod === 'COD' && pincodeStatus && !pincodeStatus.isCodAvailable) {
       setErrorMsg('Cash on Delivery is not available for this PIN code. Please select Razorpay online payment.')
+      return
+    }
+
+    if (!isPhoneVerified) {
+      phoneSectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+      if (!otpSent) {
+        setIsProcessing(true)
+        const otpRes = await handleSendCheckoutOtp()
+        setIsProcessing(false)
+        if (otpRes.ok) {
+          setErrorMsg('OTP sent to your mobile number. Enter the 6-digit code to verify before placing your order.')
+        } else {
+          setErrorMsg(otpRes.message || 'Please verify your mobile number via OTP before placing your order.')
+        }
+      } else {
+        setErrorMsg('Please enter and confirm the 6-digit OTP sent to your mobile number first.')
+      }
       return
     }
 
@@ -434,7 +463,7 @@ export const CheckoutPage: React.FC = () => {
               } as any)
 
               try { localStorage.removeItem(CHECKOUT_DRAFT_KEY) } catch {}
-        clearCart()
+              clearCart()
               setIsProcessing(false)
               navigate(`/order-confirmation/${createdOrder.orderNumber}`)
             } catch (err: any) {
@@ -500,6 +529,27 @@ export const CheckoutPage: React.FC = () => {
       setErrorMsg(err.message || 'Failed to place order. Please try again.')
       setIsProcessing(false)
     }
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="min-h-[65vh] flex flex-col items-center justify-center px-4 py-12 text-center">
+        <div className="bg-white/5 backdrop-blur-md p-8 sm:p-10 rounded-2xl border border-white/10 max-w-md w-full space-y-4">
+          <ShoppingBag className="w-10 h-10 text-neutral-400 mx-auto" />
+          <h1 className="font-serif text-2xl sm:text-3xl text-white">Your Cart Is Empty</h1>
+          <p className="text-xs text-neutral-400">
+            Add a framed print or custom memory to your cart before proceeding to checkout.
+          </p>
+          <Link
+            to="/shop"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-neutral-950 text-xs font-bold uppercase tracking-wider hover:brightness-105 transition"
+          >
+            <span>Browse Gallery</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -575,6 +625,12 @@ export const CheckoutPage: React.FC = () => {
                         type="text"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault()
+                            handleApplyCoupon()
+                          }
+                        }}
                         placeholder="Promo Code (e.g. WELCOME10)"
                         className="flex-1 px-2.5 py-1.5 bg-black/40 border border-white/20 rounded-lg text-xs text-white placeholder:text-neutral-500 uppercase tracking-wider outline-none focus:border-white"
                       />
@@ -700,7 +756,7 @@ export const CheckoutPage: React.FC = () => {
                             ? resendTimer > 0
                               ? `${resendTimer}s`
                               : 'Resend'
-                            : 'Verify'}
+                            : 'Send OTP'}
                       </button>
                     )}
                   </div>
@@ -714,6 +770,12 @@ export const CheckoutPage: React.FC = () => {
                         maxLength={6}
                         value={otpInput}
                         onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ''))}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault()
+                            handleVerifyCheckoutOtp()
+                          }
+                        }}
                         placeholder="6-digit OTP"
                         className="flex-1 min-w-0 px-3 py-2 bg-black/60 border border-white/20 rounded text-white text-base sm:text-xs font-mono tracking-widest text-center focus:ring-1 focus:ring-amber-400 outline-none"
                       />
@@ -851,11 +913,22 @@ export const CheckoutPage: React.FC = () => {
                       : 'bg-red-950/60 text-red-300 border border-red-500/40'
                     }`}
                 >
-                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
-                  <span>
-                    Delivery via Shadowfax 360 available to <strong>{pincodeStatus.city}</strong>. Cash on Delivery (COD) is{' '}
-                    <strong>{pincodeStatus.isCodAvailable ? 'Available' : 'Unavailable'}</strong>.
-                  </span>
+                  {pincodeStatus.isServiceable ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+                      <span>
+                        Delivery via Shadowfax 360 available to <strong>{pincodeStatus.city}</strong>. Cash on Delivery (COD) is{' '}
+                        <strong>{pincodeStatus.isCodAvailable ? 'Available' : 'Unavailable'}</strong>.
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+                      <span>
+                        PIN code <strong>{pincode}</strong> is currently unserviceable for courier delivery. Please check your 6-digit PIN.
+                      </span>
+                    </>
+                  )}
                 </div>
               )}
 
@@ -990,6 +1063,12 @@ export const CheckoutPage: React.FC = () => {
                         type="text"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault()
+                            handleApplyCoupon()
+                          }
+                        }}
                         placeholder="Discount Code (WELCOME10)"
                         className="flex-1 px-3 py-2 bg-black/40 border border-white/20 rounded-xl text-xs text-white placeholder:text-neutral-500 uppercase tracking-wider outline-none focus:border-white"
                       />

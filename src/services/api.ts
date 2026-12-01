@@ -331,7 +331,7 @@ export const api = {
   // ----------------------------------------------------------------------------
   // Customer Mobile OTP Authentication
   // ----------------------------------------------------------------------------
-  async sendOtp(phone: string, purpose: 'login' | 'register' = 'login') {
+  async sendOtp(phone: string, purpose: 'login' | 'register' | 'checkout' = 'login') {
     const cleanPhone = phone.replace(/\D/g, '').slice(-10)
     try {
       const res = await fetch(`${API_BASE}/auth/send-otp`, {
@@ -358,7 +358,7 @@ export const api = {
     otp: string
     name?: string
     email?: string
-    purpose?: 'login' | 'register'
+    purpose?: 'login' | 'register' | 'checkout'
     challengeToken?: string
   }) {
     const cleanPhone = payload.phone.replace(/\D/g, '').slice(-10)

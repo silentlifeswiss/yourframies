@@ -561,19 +561,24 @@ export const handler: Handler = async (event: HandlerEvent, _context?: HandlerCo
         })
       }
 
-      // Discount calculation (e.g. WELCOME10 for 10% off)
+      // Discount & coupon rules (must match CartContext pricing rules)
+      const normalizedCoupon = couponCode?.trim().toUpperCase() || ''
       let discountINR = 0
-      if (couponCode && couponCode.toUpperCase() === 'WELCOME10') {
+      if (normalizedCoupon === 'WELCOME10' || normalizedCoupon === 'FIRST10') {
         discountINR = Math.round(subtotalINR * 0.1)
+      } else if (normalizedCoupon === 'FRAMIES100' && subtotalINR >= 499) {
+        discountINR = 100
+      } else if (normalizedCoupon === 'FRAMIES50') {
+        discountINR = Math.min(50, subtotalINR)
       }
 
-      // Shipping rate calculation
+      // Shipping rate calculation (waive delivery fee when FREESHIP coupon is active)
       const rateCalc = shipping.calculateShippingRate(
         validatedItems.map((i) => ({ frameSize: i.customization?.frameSize, quantity: i.quantity })),
         subtotalINR,
         shippingAddress.pincode
       )
-      const shippingFeeINR = rateCalc.shippingFeeINR
+      const shippingFeeINR = normalizedCoupon === 'FREESHIP' ? 0 : rateCalc.shippingFeeINR
 
       // COD Handling validation
       let codChargeINR = 0
