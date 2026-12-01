@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { Sparkles } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, Sparkles } from 'lucide-react'
 import { getStoreProducts, syncProductsFromApi } from '../../data/products'
 import { ProductCard } from '../product/ProductCard'
 
@@ -21,17 +22,27 @@ export const ProductCarousel: React.FC = () => {
       {/* A4 Section - Seamless blend from Hero */}
       <section className="relative z-10 pt-2 pb-12 sm:pt-3 sm:pb-16 bg-gradient-to-b from-neutral-950 via-neutral-950/90 to-neutral-950/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Left-Aligned Green A4 + Slightly Raised Yellow-Gradient Rs 225 (unclipped line-height & padding for bg-clip-text) */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none select-none flex items-baseline gap-2.5 sm:gap-5"
-          >
-            <h2 className="font-serif text-[88px] sm:text-[135px] md:text-[175px] lg:text-[200px] font-black leading-[1.1] py-1 pr-2 tracking-tight bg-gradient-to-b from-emerald-200 via-emerald-400/90 to-emerald-600/45 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(16,185,129,0.28)]">
-              A4
-            </h2>
-            <span className="relative -top-2 sm:-top-3 md:-top-4 font-serif text-[36px] sm:text-[54px] md:text-[70px] lg:text-[82px] font-black leading-[1.15] py-1 pr-2 tracking-tight whitespace-nowrap bg-gradient-to-b from-yellow-200 via-yellow-400/95 to-amber-600/50 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(250,204,21,0.3)]">
-              Rs 225
-            </span>
+          {/* Header Row: Left Green A4 + Yellow-Gradient Rs 225 | Right-Aligned More Button */}
+          <div className="flex items-center justify-between gap-3">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none select-none flex items-baseline gap-2.5 sm:gap-5"
+            >
+              <h2 className="font-serif text-[88px] sm:text-[135px] md:text-[175px] lg:text-[200px] font-black leading-[1.1] py-1 pr-2 tracking-tight bg-gradient-to-b from-emerald-200 via-emerald-400/90 to-emerald-600/45 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(16,185,129,0.28)]">
+                A4
+              </h2>
+              <span className="relative -top-2 sm:-top-3 md:-top-4 font-serif text-[36px] sm:text-[54px] md:text-[70px] lg:text-[82px] font-black leading-[1.15] py-1 pr-2 tracking-tight whitespace-nowrap bg-gradient-to-b from-yellow-200 via-yellow-400/95 to-amber-600/50 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(250,204,21,0.3)]">
+                Rs 225
+              </span>
+            </div>
+
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-white/10 hover:bg-amber-400 hover:text-neutral-950 text-white border border-white/20 hover:border-amber-400 text-xs font-bold uppercase tracking-widest transition-all active:scale-95 shrink-0 shadow-md"
+            >
+              <span>More</span>
+              <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+            </Link>
           </div>
 
           {/* Product Cards cleanly below A4 (no overlap) */}
