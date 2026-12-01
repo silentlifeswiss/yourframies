@@ -22,8 +22,8 @@ const SlidingProductRow: React.FC<SlidingProductRowProps> = ({
   const count = loopItems.length
   const canSlide = count > 2
 
-  const [virtualPos, setVirtualPos] = useState(0)
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const slotRefs = useRef<(HTMLDivElement | null)[]>([])
   const currentPosRef = useRef(0)
   const targetPosRef = useRef(0)
   const rafRef = useRef<number | null>(null)
@@ -36,6 +36,32 @@ const SlidingProductRow: React.FC<SlidingProductRowProps> = ({
   const lastInteractionRef = useRef(0)
   const wheelSnapRef = useRef<number | null>(null)
 
+  // Direct DOM GPU transform updates (0 React re-renders per frame)
+  const applySlotTransforms = useCallback(
+    (pos: number) => {
+      if (!canSlide) return
+      const wrappedVirtual = ((pos % count) + count) % count
+      for (let idx = 0; idx < count; idx++) {
+        const el = slotRefs.current[idx]
+        if (!el) continue
+
+        let offset = (((idx - wrappedVirtual) % count) + count) % count
+        if (offset > count - 1.5) {
+          offset -= count
+        }
+        const isOffScreen = offset <= -1.2 || offset >= 2.2
+        el.style.transform = `translate3d(${(offset * 100).toFixed(3)}%, 0, 0)`
+        el.style.visibility = isOffScreen ? 'hidden' : 'visible'
+        el.style.pointerEvents = isOffScreen ? 'none' : 'auto'
+      }
+    },
+    [canSlide, count]
+  )
+
+  useEffect(() => {
+    applySlotTransforms(currentPosRef.current)
+  }, [loopItems, applySlotTransforms])
+
   const startLoop = useCallback(() => {
     if (rafRef.current !== null) return
     lastFrameRef.current = performance.now()
@@ -45,6 +71,7 @@ const SlidingProductRow: React.FC<SlidingProductRowProps> = ({
       lastFrameRef.current = now
 
       if (isDraggingRef.current) {
+        applySlotTransforms(currentPosRef.current)
         rafRef.current = requestAnimationFrame(tick)
         return
       }
@@ -52,7 +79,7 @@ const SlidingProductRow: React.FC<SlidingProductRowProps> = ({
       const diff = targetPosRef.current - currentPosRef.current
       if (Math.abs(diff) < 0.0015) {
         currentPosRef.current = targetPosRef.current
-        setVirtualPos(targetPosRef.current)
+        applySlotTransforms(targetPosRef.current)
         rafRef.current = null
         return
       }
@@ -60,12 +87,12 @@ const SlidingProductRow: React.FC<SlidingProductRowProps> = ({
       const factor = 1 - Math.exp(-9.5 * dt)
       const next = currentPosRef.current + diff * factor
       currentPosRef.current = next
-      setVirtualPos(next)
+      applySlotTransforms(next)
       rafRef.current = requestAnimationFrame(tick)
     }
 
     rafRef.current = requestAnimationFrame(tick)
-  }, [])
+  }, [applySlotTransforms])
 
   useEffect(() => {
     return () => {
@@ -74,7 +101,7 @@ const SlidingProductRow: React.FC<SlidingProductRowProps> = ({
     }
   }, [])
 
-  // Staggered idle auto-slide (respects hover, touch, and recent manual interaction)
+  // Staggered idle auto-slide
   useEffect(() => {
     if (!canSlide) return
 
@@ -118,7 +145,7 @@ const SlidingProductRow: React.FC<SlidingProductRowProps> = ({
       const nextPos = dragStartPosRef.current - dx / cardWidth
       targetPosRef.current = nextPos
       currentPosRef.current = nextPos
-      setVirtualPos(nextPos)
+      applySlotTransforms(nextPos)
     }
 
     const handleUp = () => {
@@ -151,7 +178,7 @@ const SlidingProductRow: React.FC<SlidingProductRowProps> = ({
     const nextPos = targetPosRef.current + e.deltaX / cardWidth
     targetPosRef.current = nextPos
     currentPosRef.current = nextPos
-    setVirtualPos(nextPos)
+    applySlotTransforms(nextPos)
 
     if (wheelSnapRef.current) window.clearTimeout(wheelSnapRef.current)
     wheelSnapRef.current = window.setTimeout(() => {
@@ -171,8 +198,6 @@ const SlidingProductRow: React.FC<SlidingProductRowProps> = ({
       </div>
     )
   }
-
-  const wrappedVirtual = ((virtualPos % count) + count) % count
 
   return (
     <div
@@ -199,28 +224,17 @@ const SlidingProductRow: React.FC<SlidingProductRowProps> = ({
         <ProductCard product={loopItems[0]} />
       </div>
 
-      {/* Circular GPU-translated cards (wrapping strictly off-screen outside [-1.5, +2.5]) */}
-      {loopItems.map((product, idx) => {
-        let offset = (((idx - wrappedVirtual) % count) + count) % count
-        if (offset > count - 1.5) {
-          offset -= count
-        }
-        const isOffScreen = offset <= -1.2 || offset >= 2.2
-
-        return (
-          <div
-            key={`${product.id}-${idx}`}
-            style={{
-              transform: `translate3d(${(offset * 100).toFixed(3)}%, 0, 0)`,
-              visibility: isOffScreen ? 'hidden' : 'visible',
-              pointerEvents: isOffScreen ? 'none' : 'auto',
-            }}
-            className="absolute top-0 left-0 w-1/2 px-1.5 sm:px-3 will-change-transform"
-          >
-            <ProductCard product={product} />
-          </div>
-        )
-      })}
+      {loopItems.map((product, idx) => (
+        <div
+          key={`${product.id}-${idx}`}
+          ref={(el) => {
+            slotRefs.current[idx] = el
+          }}
+          className="absolute top-0 left-0 w-1/2 px-1.5 sm:px-3 will-change-transform"
+        >
+          <ProductCard product={product} />
+        </div>
+      ))}
     </div>
   )
 }
@@ -237,7 +251,7 @@ export const ProductCarousel: React.FC = () => {
 
   const activeProducts = productsList.filter((p) => p.isActive !== false)
 
-  // Split products into 2 staggered rows (Row 1: even indices, Row 2: odd indices)
+  // Split products into 2 staggered rows
   const rowOneRaw = activeProducts.filter((_, idx) => idx % 2 === 0)
   const rowTwoRaw = activeProducts.filter((_, idx) => idx % 2 === 1)
   const rowOneProducts = rowOneRaw.length > 0 ? rowOneRaw : activeProducts
@@ -262,24 +276,24 @@ export const ProductCarousel: React.FC = () => {
               aria-hidden="true"
               className="pointer-events-none select-none flex items-baseline gap-2.5 sm:gap-5"
             >
-              <h2 className="font-serif text-[88px] sm:text-[135px] md:text-[175px] lg:text-[200px] font-black leading-[1.1] py-1 pr-2 tracking-tight bg-gradient-to-b from-emerald-200 via-emerald-400/90 to-emerald-600/45 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(16,185,129,0.28)]">
+              <h2 className="font-serif text-[88px] sm:text-[135px] md:text-[175px] lg:text-[200px] font-black leading-[1.1] py-1 pr-2 tracking-tight bg-gradient-to-b from-emerald-200 via-emerald-400/90 to-emerald-600/45 bg-clip-text text-transparent">
                 A4
               </h2>
-              <span className="relative -top-2 sm:-top-3 md:-top-4 font-serif text-[36px] sm:text-[54px] md:text-[70px] lg:text-[82px] font-black leading-[1.15] py-1 pr-2 tracking-tight whitespace-nowrap bg-gradient-to-b from-yellow-200 via-yellow-400/95 to-amber-600/50 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(250,204,21,0.3)]">
+              <span className="relative -top-2 sm:-top-3 md:-top-4 font-serif text-[36px] sm:text-[54px] md:text-[70px] lg:text-[82px] font-black leading-[1.15] py-1 pr-2 tracking-tight whitespace-nowrap bg-gradient-to-b from-yellow-200 via-yellow-400/95 to-amber-600/50 bg-clip-text text-transparent">
                 Rs 225
               </span>
             </div>
 
             <Link
               to="/shop"
-              className="inline-flex items-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-300 hover:brightness-105 text-neutral-950 text-xs font-extrabold uppercase tracking-widest transition-all active:scale-95 shrink-0 shadow-[0_4px_16px_rgba(251,191,36,0.3)]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-300 hover:brightness-105 text-neutral-950 text-xs font-extrabold uppercase tracking-widest transition-transform active:scale-95 shrink-0 shadow-md"
             >
               <span>More</span>
               <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
             </Link>
           </div>
 
-          {/* 2-Column x 2-Row Staggered Circular GPU Carousels */}
+          {/* 2-Column x 2-Row Staggered Direct-DOM GPU Carousels */}
           <div className="mt-2 sm:mt-4">
             {activeProducts.length === 0 ? (
               <div className="py-14 px-6 bg-white/5 border border-dashed border-white/20 rounded-xl text-center">
@@ -298,21 +312,21 @@ export const ProductCarousel: React.FC = () => {
       </section>
 
       {/* A3 Section - Clean Left-Aligned Green A3 above Coming Soon Card */}
-      <section className="relative z-10 pt-4 pb-12 sm:pt-6 sm:pb-16 bg-gradient-to-b from-neutral-950/70 to-white/[0.04] border-b border-white/10">
+      <section className="relative z-10 pt-4 pb-12 sm:pt-6 sm:pb-16 bg-gradient-to-b from-neutral-950/70 to-neutral-950 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div
             aria-hidden="true"
             className="pointer-events-none select-none flex items-baseline"
           >
-            <h2 className="font-serif text-[88px] sm:text-[135px] md:text-[175px] lg:text-[200px] font-black leading-[1.1] py-1 pr-2 tracking-tight bg-gradient-to-b from-emerald-200 via-emerald-400/90 to-emerald-600/45 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(16,185,129,0.28)]">
+            <h2 className="font-serif text-[88px] sm:text-[135px] md:text-[175px] lg:text-[200px] font-black leading-[1.1] py-1 pr-2 tracking-tight bg-gradient-to-b from-emerald-200 via-emerald-400/90 to-emerald-600/45 bg-clip-text text-transparent">
               A3
             </h2>
           </div>
 
           <div className="mt-2 sm:mt-4">
-            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-8 sm:p-12 text-center backdrop-blur-md">
+            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-neutral-900/80 p-8 sm:p-12 text-center">
               <div className="relative z-10 max-w-md mx-auto flex flex-col items-center">
-                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-widest bg-amber-400/10 text-amber-300 border border-amber-400/25 mb-3 shadow-[0_0_15px_rgba(251,191,36,0.15)]">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-widest bg-amber-400/10 text-amber-300 border border-amber-400/25 mb-3">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Coming Soon</span>
                 </span>

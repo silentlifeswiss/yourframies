@@ -77,8 +77,8 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col text-neutral-100 font-sans selection:bg-white/20 selection:text-white bg-neutral-950">
-      {/* Fixed background image with dark gradient overlay */}
-      <div className="fixed inset-0 z-0">
+      {/* Fixed background image with dark gradient overlay (GPU-promoted to avoid scroll repaints) */}
+      <div className="fixed inset-0 z-0 pointer-events-none will-change-transform">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{ backgroundImage: "url('/bg-frames.jpg')" }}
