@@ -18,18 +18,18 @@ import { MobileBottomNav } from './components/layout/MobileBottomNav'
 import { WhatsAppButton } from './components/common/WhatsAppButton'
 import { ScrollToTop } from './components/common/ScrollToTop'
 
-// Primary Home & Auth Routes (eager for instant First Contentful Paint & zero-latency Login)
+// Primary Home, Auth & Checkout Routes (eager for instant First Contentful Paint & glitch-free refresh)
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { AccountPage } from './pages/AccountPage'
+import { CheckoutPage } from './pages/CheckoutPage'
 
 // Code-split secondary routes & admin portal for fast mobile loading
 const ShopPage = lazy(() => import('./pages/ShopPage').then((m) => ({ default: m.ShopPage })))
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })))
 const CustomizerPage = lazy(() => import('./pages/CustomizerPage').then((m) => ({ default: m.CustomizerPage })))
 const CartPage = lazy(() => import('./pages/CartPage').then((m) => ({ default: m.CartPage })))
-const CheckoutPage = lazy(() => import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })))
 const OrderConfirmationPage = lazy(() => import('./pages/OrderConfirmationPage').then((m) => ({ default: m.OrderConfirmationPage })))
 const OrderDetailPage = lazy(() => import('./pages/OrderDetailPage').then((m) => ({ default: m.OrderDetailPage })))
 const WishlistPage = lazy(() => import('./pages/WishlistPage').then((m) => ({ default: m.WishlistPage })))

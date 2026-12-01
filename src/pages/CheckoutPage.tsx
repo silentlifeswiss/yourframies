@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ShieldCheck,
@@ -37,11 +37,24 @@ function loadRazorpayScript(): Promise<boolean> {
   })
 }
 
+const CHECKOUT_DRAFT_KEY = 'yourframies_checkout_draft'
+
+function readCheckoutDraft(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(CHECKOUT_DRAFT_KEY)
+    return raw ? JSON.parse(raw) : {}
+  } catch {
+    return {}
+  }
+}
+
 export const CheckoutPage: React.FC = () => {
   const navigate = useNavigate()
   const { items, subtotalINR, discountINR, shippingFeeINR, clearCart, appliedCoupon, applyCoupon, removeCoupon } = useCart()
   const { createOrder } = useOrders()
   const { user, addresses } = useAuth()
+
+  const initialDraft = readCheckoutDraft()
 
   // Coupon State
   const [couponInput, setCouponInput] = useState('')
@@ -55,32 +68,60 @@ export const CheckoutPage: React.FC = () => {
     if (res.success) setCouponInput('')
   }
 
-  // Form Fields
-  const [fullName, setFullName] = useState(user?.name || '')
-  const [email, setEmail] = useState(user?.email || '')
-  const [phone, setPhone] = useState(user?.phone || '')
-  const [addressLine1, setAddressLine1] = useState('')
-  const [addressLine2, setAddressLine2] = useState('')
-  const [city, setCity] = useState('')
-  const [state, setState] = useState('')
-  const [pincode, setPincode] = useState('')
-  const [landmark, setLandmark] = useState('')
-  const [orderNotes, setOrderNotes] = useState('')
+  // Form Fields (persisted across page refresh)
+  const [fullName, setFullName] = useState(() => initialDraft.fullName ?? user?.name ?? '')
+  const [email, setEmail] = useState(() => initialDraft.email ?? user?.email ?? '')
+  const [phone, setPhone] = useState(() => initialDraft.phone ?? user?.phone ?? '')
+  const [addressLine1, setAddressLine1] = useState(() => initialDraft.addressLine1 ?? '')
+  const [addressLine2, setAddressLine2] = useState(() => initialDraft.addressLine2 ?? '')
+  const [city, setCity] = useState(() => initialDraft.city ?? '')
+  const [state, setState] = useState(() => initialDraft.state ?? '')
+  const [pincode, setPincode] = useState(() => initialDraft.pincode ?? '')
+  const [landmark, setLandmark] = useState(() => initialDraft.landmark ?? '')
+  const [orderNotes, setOrderNotes] = useState(() => initialDraft.orderNotes ?? '')
 
   // Payment Selection
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('PREPAID_RAZORPAY')
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(() =>
+    initialDraft.paymentMethod === 'COD' ? 'COD' : 'PREPAID_RAZORPAY'
+  )
   const [isProcessing, setIsProcessing] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [showMobileSummary, setShowMobileSummary] = useState(false)
 
-  // Pincode lookup trigger
+  // Pincode lookup trigger (restored immediately when 6-digit PIN is already saved)
   const [pincodeStatus, setPincodeStatus] = useState<{
     isServiceable: boolean
     isCodAvailable: boolean
     city: string
     state: string
     courierName: string
-  } | null>(null)
+  } | null>(() => {
+    const savedPin = (initialDraft.pincode || '').replace(/\D/g, '')
+    return savedPin.length === 6 ? checkIndianPincode(savedPin) : null
+  })
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        CHECKOUT_DRAFT_KEY,
+        JSON.stringify({
+          fullName,
+          email,
+          phone,
+          addressLine1,
+          addressLine2,
+          city,
+          state,
+          pincode,
+          landmark,
+          orderNotes,
+          paymentMethod,
+        })
+      )
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [fullName, email, phone, addressLine1, addressLine2, city, state, pincode, landmark, orderNotes, paymentMethod])
 
   const handlePincodeChange = async (val: string) => {
     const cleaned = val.replace(/\D/g, '').slice(0, 6)
@@ -215,6 +256,7 @@ export const CheckoutPage: React.FC = () => {
           courierPartner: createdOrder.courierPartner,
         } as any)
 
+        try { localStorage.removeItem(CHECKOUT_DRAFT_KEY) } catch {}
         clearCart()
         setIsProcessing(false)
         navigate(`/order-confirmation/${createdOrder.orderNumber}`)
@@ -285,7 +327,8 @@ export const CheckoutPage: React.FC = () => {
                 courierPartner: createdOrder.courierPartner,
               } as any)
 
-              clearCart()
+              try { localStorage.removeItem(CHECKOUT_DRAFT_KEY) } catch {}
+        clearCart()
               setIsProcessing(false)
               navigate(`/order-confirmation/${createdOrder.orderNumber}`)
             } catch (err: any) {
@@ -630,11 +673,10 @@ export const CheckoutPage: React.FC = () => {
 
               {pincodeStatus && (
                 <div
-                  className={`p-3 rounded text-xs flex items-center gap-2 ${
-                    pincodeStatus.isServiceable
+                  className={`p-3 rounded text-xs flex items-center gap-2 ${pincodeStatus.isServiceable
                       ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-500/40'
                       : 'bg-red-950/60 text-red-300 border border-red-500/40'
-                  }`}
+                    }`}
                 >
                   <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
                   <span>
@@ -670,11 +712,10 @@ export const CheckoutPage: React.FC = () => {
 
               {/* Option A: Razorpay */}
               <label
-                className={`flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-all ${
-                  paymentMethod === 'PREPAID_RAZORPAY'
+                className={`flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-all ${paymentMethod === 'PREPAID_RAZORPAY'
                     ? 'border-neutral-900 bg-neutral-50 ring-1 ring-black'
                     : 'border-neutral-200 hover:border-neutral-300'
-                }`}
+                  }`}
               >
                 <input
                   type="radio"
@@ -700,11 +741,10 @@ export const CheckoutPage: React.FC = () => {
 
               {/* Option B: COD */}
               <label
-                className={`flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-all ${
-                  paymentMethod === 'COD'
+                className={`flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-all ${paymentMethod === 'COD'
                     ? 'border-neutral-900 bg-neutral-50 ring-1 ring-black'
                     : 'border-neutral-200 hover:border-neutral-300'
-                }`}
+                  }`}
               >
                 <input
                   type="radio"
