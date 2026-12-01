@@ -147,7 +147,10 @@ export const AccountPage: React.FC = () => {
               Customer Portal
             </span>
             <h1 className="font-serif text-2xl sm:text-3xl text-white mt-1">Hello, {user.name}</h1>
-            <p className="text-xs text-neutral-400">{user.email} • +91 {user.phone}</p>
+            <p className="text-xs text-neutral-400">
+              {user.email}
+              {user.phone ? ` • +91 ${user.phone}` : ''}
+            </p>
           </div>
 
           <div className="flex items-center gap-3">
@@ -157,7 +160,7 @@ export const AccountPage: React.FC = () => {
                 logout()
                 navigate('/')
               }}
-              className="px-4 py-2 bg-white/10 border border-white/20 text-white rounded-xl text-xs font-semibold uppercase tracking-wider hover:bg-white/20 transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 bg-white/10 border border-white/20 text-white rounded-md text-xs font-semibold uppercase tracking-wider hover:bg-white/20 transition-colors flex items-center gap-1.5"
             >
               <LogOut className="w-3.5 h-3.5" />
               Sign Out
@@ -206,13 +209,13 @@ export const AccountPage: React.FC = () => {
         {activeTab === 'orders' && (
           <div className="space-y-4">
             {orders.length === 0 ? (
-              <div className="bg-white/5 backdrop-blur-md p-12 text-center rounded-2xl border border-white/10">
-                <Package className="w-12 h-12 text-neutral-400 mx-auto mb-3" />
+              <div className="bg-neutral-900/75 p-12 text-center rounded-lg border border-white/10">
+                <Package className="w-10 h-10 text-neutral-500 mx-auto mb-3" />
                 <h3 className="text-sm font-semibold text-white">No orders yet</h3>
                 <p className="text-xs text-neutral-400 mt-1">Explore our A4 collections and frame your first piece.</p>
                 <Link
                   to="/shop"
-                  className="mt-4 inline-block px-5 py-2.5 bg-white text-neutral-950 hover:bg-neutral-200 rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors"
+                  className="mt-4 inline-block px-5 py-2.5 bg-amber-400 text-neutral-950 hover:bg-amber-300 rounded-md text-xs font-bold uppercase tracking-wider transition-colors"
                 >
                   Start Shopping
                 </Link>
@@ -228,12 +231,12 @@ export const AccountPage: React.FC = () => {
                   <Link
                     key={order.id}
                     to={`/account/orders/${encodeURIComponent(order.orderNumber)}`}
-                    className="block bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 hover:border-amber-400/50 hover:bg-white/[0.07] transition-all overflow-hidden text-white p-4 sm:p-5 group"
+                    className="block bg-neutral-900/75 rounded-lg border border-white/10 hover:border-amber-400/50 hover:bg-neutral-900 transition-colors overflow-hidden text-white p-4 sm:p-5 group"
                   >
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
                         {/* Ordered Product Thumbnail */}
-                        <div className="relative w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden bg-neutral-900 border border-white/15 shrink-0 flex items-center justify-center">
+                        <div className="relative w-16 h-20 sm:w-20 sm:h-24 rounded-md overflow-hidden bg-neutral-950 border border-white/15 shrink-0 flex items-center justify-center">
                           {primaryThumb ? (
                             <img
                               src={primaryThumb}
@@ -316,7 +319,7 @@ export const AccountPage: React.FC = () => {
             {showAddAddr && (
               <form
                 onSubmit={handleCreateAddress}
-                className="bg-white/5 backdrop-blur-md p-6 rounded-2xl border border-white/10 space-y-4 text-white"
+                className="bg-neutral-900/75 p-6 rounded-lg border border-white/10 space-y-4 text-white"
               >
                 <h3 className="text-xs font-bold uppercase tracking-wider text-white">
                   New Shipping Destination
@@ -328,7 +331,7 @@ export const AccountPage: React.FC = () => {
                     placeholder="Recipient Full Name"
                     value={addrName}
                     onChange={(e) => setAddrName(e.target.value)}
-                    className="p-2.5 bg-black/40 border border-white/20 rounded-xl text-xs text-white placeholder:text-neutral-500 outline-none focus:ring-1 focus:ring-white"
+                    className="p-2.5 bg-black/40 border border-white/20 rounded-md text-xs text-white placeholder:text-neutral-500 outline-none focus:border-amber-400"
                   />
                   <input
                     type="tel"
@@ -337,7 +340,7 @@ export const AccountPage: React.FC = () => {
                     placeholder="10-Digit Mobile"
                     value={addrPhone}
                     onChange={(e) => setAddrPhone(e.target.value)}
-                    className="p-2.5 bg-black/40 border border-white/20 rounded-xl text-xs text-white placeholder:text-neutral-500 outline-none focus:ring-1 focus:ring-white font-mono"
+                    className="p-2.5 bg-black/40 border border-white/20 rounded-md text-xs text-white placeholder:text-neutral-500 outline-none focus:border-amber-400 font-mono"
                   />
                 </div>
                 <input
@@ -346,7 +349,7 @@ export const AccountPage: React.FC = () => {
                   placeholder="House No, Building & Street"
                   value={addrLine1}
                   onChange={(e) => setAddrLine1(e.target.value)}
-                  className="w-full p-2.5 bg-black/40 border border-white/20 rounded-xl text-xs text-white placeholder:text-neutral-500 outline-none focus:ring-1 focus:ring-white"
+                  className="w-full p-2.5 bg-black/40 border border-white/20 rounded-md text-xs text-white placeholder:text-neutral-500 outline-none focus:border-amber-400"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <input
@@ -356,21 +359,21 @@ export const AccountPage: React.FC = () => {
                     placeholder="PIN Code"
                     value={addrPin}
                     onChange={(e) => handleAddrPinChange(e.target.value)}
-                    className="p-2.5 bg-black/40 border border-white/20 rounded-xl text-xs text-white placeholder:text-neutral-500 outline-none focus:ring-1 focus:ring-white font-mono"
+                    className="p-2.5 bg-black/40 border border-white/20 rounded-md text-xs text-white placeholder:text-neutral-500 outline-none focus:border-amber-400 font-mono"
                   />
                   <input
                     type="text"
                     placeholder="City"
                     value={addrCity}
                     onChange={(e) => setAddrCity(e.target.value)}
-                    className="p-2.5 bg-black/40 border border-white/20 rounded-xl text-xs text-white placeholder:text-neutral-500 outline-none focus:ring-1 focus:ring-white"
+                    className="p-2.5 bg-black/40 border border-white/20 rounded-md text-xs text-white placeholder:text-neutral-500 outline-none focus:border-amber-400"
                   />
                   <input
                     type="text"
                     placeholder="State"
                     value={addrState}
                     onChange={(e) => setAddrState(e.target.value)}
-                    className="p-2.5 bg-black/40 border border-white/20 rounded-xl text-xs text-white placeholder:text-neutral-500 outline-none focus:ring-1 focus:ring-white"
+                    className="p-2.5 bg-black/40 border border-white/20 rounded-md text-xs text-white placeholder:text-neutral-500 outline-none focus:border-amber-400"
                   />
                 </div>
                 <div className="flex justify-end gap-3 pt-2">
@@ -383,7 +386,7 @@ export const AccountPage: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2 bg-white text-neutral-950 hover:bg-neutral-200 rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors"
+                    className="px-6 py-2 bg-amber-400 hover:bg-amber-300 text-neutral-950 rounded-md text-xs font-bold uppercase tracking-wider transition-colors"
                   >
                     Save Address
                   </button>
@@ -395,10 +398,10 @@ export const AccountPage: React.FC = () => {
               {addresses.map((addr, idx) => (
                 <div
                   key={addr.id || idx}
-                  className="bg-white/5 backdrop-blur-md p-6 rounded-2xl border border-white/10 relative space-y-2 text-xs text-white shadow-xl"
+                  className="bg-neutral-900/75 p-6 rounded-lg border border-white/10 relative space-y-2 text-xs text-white"
                 >
                   {addr.isDefault && (
-                    <span className="absolute top-4 right-4 text-[10px] font-bold uppercase tracking-wider bg-white/20 text-white px-2 py-0.5 rounded-full">
+                    <span className="absolute top-4 right-4 text-[10px] font-bold uppercase tracking-wider bg-white/15 text-white px-2 py-0.5 rounded">
                       Default
                     </span>
                   )}
@@ -432,7 +435,7 @@ export const AccountPage: React.FC = () => {
 
         {/* Tab 3: Profile Settings */}
         {activeTab === 'profile' && (
-          <div className="max-w-lg bg-white/5 backdrop-blur-md p-8 rounded-2xl border border-white/10 space-y-6 text-xs text-white shadow-xl">
+          <div className="max-w-lg bg-neutral-900/75 p-8 rounded-lg border border-white/10 space-y-6 text-xs text-white">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-white border-b border-white/10 pb-3">
               Account Details
             </h2>
@@ -447,7 +450,9 @@ export const AccountPage: React.FC = () => {
               </div>
               <div>
                 <span className="text-neutral-400 block mb-1">Mobile Number</span>
-                <p className="font-semibold text-white text-sm">+91 {user.phone}</p>
+                <p className="font-semibold text-white text-sm">
+                  {user.phone ? `+91 ${user.phone}` : 'Verified at Checkout'}
+                </p>
               </div>
             </div>
           </div>

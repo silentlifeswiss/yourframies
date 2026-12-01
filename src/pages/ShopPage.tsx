@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { SlidersHorizontal } from 'lucide-react'
+import { SlidersHorizontal, X } from 'lucide-react'
 import { getStoreProducts, syncProductsFromApi } from '../data/products'
 import { getStoreCategories, syncCategoriesFromApi, Category } from '../data/categories'
 import { ProductCard } from '../components/product/ProductCard'
@@ -49,20 +49,85 @@ export const ShopPage: React.FC = () => {
     })
   }, [productsList, categoriesList, activeCategorySlug, searchQuery])
 
+  const setCategory = (slug: string) => {
+    const next = new URLSearchParams(searchParams)
+    if (slug === 'all') {
+      next.delete('category')
+    } else {
+      next.set('category', slug)
+    }
+    setSearchParams(next)
+  }
+
   return (
-    <div className="min-h-screen py-4 sm:py-10 bg-gradient-to-b from-neutral-950 via-neutral-950/90 to-neutral-950/75">
+    <div className="min-h-screen py-6 sm:py-10 bg-neutral-950">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Exact Home-Style Green A4 + Yellow-Gradient Rs 225 */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none select-none flex items-baseline gap-2.5 sm:gap-5 mb-2 sm:mb-4"
-        >
-          <h1 className="font-serif text-[88px] sm:text-[135px] md:text-[175px] lg:text-[200px] font-black leading-[1.1] py-1 pr-2 tracking-tight bg-gradient-to-b from-emerald-200 via-emerald-400/90 to-emerald-600/45 bg-clip-text text-transparent">
-            A4
-          </h1>
-          <span className="relative -top-2 sm:-top-3 md:-top-4 font-serif text-[36px] sm:text-[54px] md:text-[70px] lg:text-[82px] font-black leading-[1.15] py-1 pr-2 tracking-tight whitespace-nowrap bg-gradient-to-b from-yellow-200 via-yellow-400/95 to-amber-600/50 bg-clip-text text-transparent">
-            Rs 225
-          </span>
+        {/* Clean A4 + Rs 225 Header & Interactive Collection Filter Rail */}
+        <div className="pb-4 border-b border-white/10 mb-5 sm:mb-7 space-y-4">
+          <div className="flex items-end justify-between gap-4 flex-wrap">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none select-none flex items-baseline gap-2.5 sm:gap-4"
+            >
+              <h1 className="font-serif text-5xl sm:text-7xl md:text-8xl font-bold leading-none tracking-tight text-emerald-400">
+                A4
+              </h1>
+              <span className="font-serif text-2xl sm:text-4xl md:text-5xl font-bold leading-none tracking-tight whitespace-nowrap text-amber-300">
+                Rs 225
+              </span>
+            </div>
+
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  const next = new URLSearchParams(searchParams)
+                  next.delete('search')
+                  setSearchParams(next)
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-neutral-900 border border-white/15 text-xs text-neutral-300 hover:text-white transition-colors"
+              >
+                <span>Search: &ldquo;{searchQuery}&rdquo;</span>
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {categoriesList.length > 0 && (
+            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1 -mx-1 px-1">
+              <button
+                type="button"
+                onClick={() => setCategory('all')}
+                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+                  activeCategorySlug === 'all'
+                    ? 'bg-amber-400 text-neutral-950'
+                    : 'bg-neutral-900 text-neutral-300 border border-white/10 hover:border-white/25 hover:text-white'
+                }`}
+              >
+                All ({productsList.filter((p) => p.isActive !== false).length})
+              </button>
+              {categoriesList.map((cat) => {
+                const count = productsList.filter(
+                  (p) => p.categoryId === cat.id && p.isActive !== false
+                ).length
+                const isActive = activeCategorySlug === cat.slug
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setCategory(cat.slug)}
+                    className={`px-3.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                      isActive
+                        ? 'bg-amber-400 text-neutral-950 font-semibold'
+                        : 'bg-neutral-900 text-neutral-300 border border-white/10 hover:border-white/25 hover:text-white'
+                    }`}
+                  >
+                    {cat.name} ({count})
+                  </button>
+                )
+              })}
+            </div>
+          )}
         </div>
 
         {/* Product Grid */}

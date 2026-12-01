@@ -83,7 +83,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     basePriceINR: 1299,
     compareAtPriceINR: 1899,
     images: [
-      'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=800&q=80',
       'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80',
     ],
     availableSizes: ['A4'],
@@ -173,8 +173,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     basePriceINR: 3499,
     compareAtPriceINR: 4999,
     images: [
-      'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=800&q=80',
       'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=800&q=80',
       'https://images.unsplash.com/photo-1582561424760-0321d75e81fa?auto=format&fit=crop&w=800&q=80',
     ],
     availableSizes: ['A4'],

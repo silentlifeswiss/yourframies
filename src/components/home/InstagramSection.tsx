@@ -71,8 +71,11 @@ export const InstagramSection: React.FC = () => {
                 src={p.img}
                 alt={p.caption}
                 className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                loading="lazy"
+                loading="eager"
                 decoding="async"
+                onError={(e) => {
+                  e.currentTarget.src = '/bg-frames.jpg'
+                }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent flex items-end p-3 sm:p-3.5 text-left">
                 <p className="text-[11px] sm:text-xs text-neutral-200 leading-snug line-clamp-2">{p.caption}</p>

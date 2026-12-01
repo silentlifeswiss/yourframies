@@ -260,26 +260,26 @@ export const ProductCarousel: React.FC = () => {
       ? rowTwoRaw
       : activeProducts.length > 1
         ? [...activeProducts.slice(Math.ceil(activeProducts.length / 2)), ...rowTwoRaw].slice(
-            0,
-            Math.max(2, activeProducts.length)
-          )
+          0,
+          Math.max(2, activeProducts.length)
+        )
         : activeProducts
 
   return (
     <>
-      {/* A4 Section - Seamless blend from Hero */}
-      <section className="relative z-10 pt-2 pb-12 sm:pt-3 sm:pb-16 bg-gradient-to-b from-neutral-950 via-neutral-950/90 to-neutral-950/70">
+      {/* A4 Section - Crisp Catalog Showcase */}
+      <section className="relative z-10 pt-6 pb-10 sm:pt-10 sm:pb-14 bg-neutral-950 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header Row: Left Green A4 + Yellow-Gradient Rs 225 | Right-Aligned More Button */}
-          <div className="flex items-center justify-between gap-3">
+          {/* Editorial Header: A4 + Rs 225 | Right-Aligned Catalog Link */}
+          <div className="flex items-end justify-between gap-4 pb-4 border-b border-white/10 mb-5 sm:mb-7">
             <div
               aria-hidden="true"
-              className="pointer-events-none select-none flex items-baseline gap-2.5 sm:gap-5"
+              className="pointer-events-none select-none flex items-baseline gap-2.5 sm:gap-4"
             >
-              <h2 className="font-serif text-[88px] sm:text-[135px] md:text-[175px] lg:text-[200px] font-black leading-[1.1] py-1 pr-2 tracking-tight bg-gradient-to-b from-emerald-200 via-emerald-400/90 to-emerald-600/45 bg-clip-text text-transparent">
+              <h2 className="font-serif text-5xl sm:text-7xl md:text-8xl font-bold leading-none tracking-tight text-emerald-400">
                 A4
               </h2>
-              <span className="relative -top-2 sm:-top-3 md:-top-4 font-serif text-[36px] sm:text-[54px] md:text-[70px] lg:text-[82px] font-black leading-[1.15] py-1 pr-2 tracking-tight whitespace-nowrap bg-gradient-to-b from-yellow-200 via-yellow-400/95 to-amber-600/50 bg-clip-text text-transparent">
+              <span className="font-serif text-2xl sm:text-4xl md:text-5xl font-bold leading-none tracking-tight whitespace-nowrap text-amber-300">
                 Rs 225
               </span>
             </div>
@@ -294,10 +294,10 @@ export const ProductCarousel: React.FC = () => {
           </div>
 
           {/* 2-Column x 2-Row Staggered Direct-DOM GPU Carousels */}
-          <div className="mt-2 sm:mt-4">
+          <div>
             {activeProducts.length === 0 ? (
-              <div className="py-14 px-6 bg-white/5 border border-dashed border-white/20 rounded-xl text-center">
-                <p className="text-sm font-semibold text-neutral-200">Catalog coming soon</p>
+              <div className="py-14 px-6 bg-neutral-900/50 border border-dashed border-white/15 rounded-lg text-center">
+                <p className="text-sm font-medium text-neutral-300">Catalog coming soon</p>
               </div>
             ) : (
               <div className="-mx-1.5 sm:-mx-3 space-y-3 sm:space-y-6">
@@ -311,32 +311,31 @@ export const ProductCarousel: React.FC = () => {
         </div>
       </section>
 
-      {/* A3 Section - Clean Left-Aligned Green A3 above Coming Soon Card */}
-      <section className="relative z-10 pt-4 pb-12 sm:pt-6 sm:pb-16 bg-gradient-to-b from-neutral-950/70 to-neutral-950 border-b border-white/10">
+      {/* A3 Section - Compact Editorial Upcoming Format Strip */}
+      <section className="relative z-10 py-8 sm:py-10 bg-neutral-950 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none select-none flex items-baseline"
-          >
-            <h2 className="font-serif text-[88px] sm:text-[135px] md:text-[175px] lg:text-[200px] font-black leading-[1.1] py-1 pr-2 tracking-tight bg-gradient-to-b from-emerald-200 via-emerald-400/90 to-emerald-600/45 bg-clip-text text-transparent">
-              A3
-            </h2>
-          </div>
-
-          <div className="mt-2 sm:mt-4">
-            <div className="rounded-lg border border-white/10 bg-neutral-900/60 px-6 py-7 sm:px-10 sm:py-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="rounded-lg border border-white/10 bg-neutral-900/45 p-5 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="flex items-baseline gap-4">
+              <h2 className="font-serif text-4xl sm:text-6xl font-bold leading-none tracking-tight text-emerald-400">
+                A3
+              </h2>
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-400 block mb-1">
-                  Upcoming Release
+                <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-amber-400 block">
+                  Next Format · Coming Soon
                 </span>
-                <h3 className="font-serif text-xl sm:text-2xl text-white font-normal">
+                <h3 className="font-serif text-lg sm:text-2xl text-white font-normal mt-0.5">
                   A3 Frames Dropping Soon
                 </h3>
               </div>
-              <span className="inline-block self-start sm:self-auto px-3 py-1.5 rounded border border-white/15 text-[11px] font-medium uppercase tracking-wider text-neutral-300">
-                Coming Soon
-              </span>
             </div>
+
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2.5 rounded-md border border-white/15 hover:border-white/35 text-xs font-semibold uppercase tracking-wider text-neutral-200 hover:text-white transition-colors"
+            >
+              <span>Shop A4 Available Now</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
       </section>

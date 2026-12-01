@@ -228,11 +228,11 @@ export const OrderDetailPage: React.FC = () => {
         </div>
 
         {/* Main Order Detail Container */}
-        <div className="bg-white/5 backdrop-blur-md p-5 sm:p-8 rounded-2xl border border-white/10 shadow-2xl space-y-8 text-neutral-100">
+        <div className="bg-neutral-900/75 p-5 sm:p-8 rounded-lg border border-white/10 space-y-8 text-neutral-100">
           {/* Product-First Header */}
           <div className="flex flex-col sm:flex-row justify-between sm:items-center pb-6 border-b border-white/10 gap-5">
             <div className="flex items-center gap-4 min-w-0">
-              <div className="w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden bg-neutral-900 border border-white/15 shrink-0 flex items-center justify-center">
+              <div className="w-16 h-20 sm:w-20 sm:h-24 rounded-md overflow-hidden bg-neutral-950 border border-white/15 shrink-0 flex items-center justify-center">
                 {primaryThumb ? (
                   <img
                     src={primaryThumb}

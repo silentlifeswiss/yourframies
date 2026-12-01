@@ -59,7 +59,7 @@ export const CATEGORIES: Category[] = [
     name: 'Wall Art Collections',
     slug: 'wall-art',
     description: 'Matching 3-piece A4 frame sets built for clean bedroom and workspace walls.',
-    imageUrl: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=800&q=80',
+    imageUrl: 'https://images.unsplash.com/photo-1582561424760-0321d75e81fa?auto=format&fit=crop&w=800&q=80',
     itemCount: 1,
     featured: false,
   },

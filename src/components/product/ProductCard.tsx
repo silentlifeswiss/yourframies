@@ -34,8 +34,11 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product }) 
               src={product.images[0]}
               alt={product.title}
               className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300 ease-out"
-              loading="lazy"
+              loading="eager"
               decoding="async"
+              onError={(e) => {
+                e.currentTarget.src = '/bg-frames.jpg'
+              }}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-neutral-900 text-neutral-500">
